@@ -54,6 +54,16 @@ const initialSampleUsers: AppUser[] = [
     faculty: 'Administration',
     status: 'active',
     createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'adminUser2',
+    name: 'Mouhamed Salah',
+    familyName: 'Soudani',
+    email: 'soudani.mouhamedsalah@univ-tebessa.dz',
+    role: UserRole.ADMIN,
+    faculty: 'Administration',
+    status: 'active',
+    createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
   }
 ];
 
@@ -85,3 +95,4 @@ export const saveUsers = (updatedUsers: AppUser[]): void => {
   }
   console.log("Users saved (simulated):", updatedUsers);
 };
+

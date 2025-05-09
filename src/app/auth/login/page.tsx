@@ -33,6 +33,11 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
     return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
   }
   
+  if (data.email === "soudani.mouhamedsalah@univ-tebessa.dz" && data.password === "incubatorADMIN") {
+    console.log("Admin 'soudani.mouhamedsalah@univ-tebessa.dz' logging in:", data.email);
+    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
+  }
+  
   if (data.email === "student@example.com" && data.password === "Password123!") {
     console.log("Student 'student@example.com' logging in");
     return { success: true, messageKey: "loginForm.toast.loginSuccess.description.student", role: UserRole.STUDENT, email: data.email };

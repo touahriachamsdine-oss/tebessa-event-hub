@@ -258,6 +258,7 @@
   "loginForm.toast.loginSuccess.description.general": "Login successful! Redirecting...",
   "loginForm.toast.loginFailed.title": "Login Failed",
   "loginForm.toast.loginFailed.description": "An unexpected error occurred.",
+  "loginForm.toast.invalidCredentials.description": "Invalid email or password. Please try again.",
   "auth.dontHaveAccount": "Don't have an account?",
   "auth.signUpLink": "Sign up",
   "forgotPassword.title": "Forgot Password?",

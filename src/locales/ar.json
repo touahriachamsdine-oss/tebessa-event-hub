@@ -258,6 +258,7 @@
   "loginForm.toast.loginSuccess.description.general": "تم تسجيل الدخول بنجاح! جاري التوجيه...",
   "loginForm.toast.loginFailed.title": "فشل تسجيل الدخول",
   "loginForm.toast.loginFailed.description": "حدث خطأ غير متوقع.",
+  "loginForm.toast.invalidCredentials.description": "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
   "auth.dontHaveAccount": "ليس لديك حساب؟",
   "auth.signUpLink": "إنشاء حساب",
   "forgotPassword.title": "هل نسيت كلمة المرور؟",
@@ -407,3 +408,4 @@
   "eventDetail.qrCodeDataLabel": "البيانات",
   "eventDetail.imageAlt.qrCode": "رمز QR لـ {{eventName}}"
 }
+

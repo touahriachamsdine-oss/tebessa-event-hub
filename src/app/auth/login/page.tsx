@@ -25,7 +25,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 
 // Placeholder for server action
 async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string }> {
-  console.log("Logging in user:", data);
+  console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1500));
 
   if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
@@ -34,13 +34,16 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
   }
   
   if (data.email === "student@example.com" && data.password === "Password123!") {
+    console.log("Student 'student@example.com' logging in");
     return { success: true, messageKey: "loginForm.toast.loginSuccess.description.student", role: UserRole.STUDENT, email: data.email };
   }
   if (data.email === "teacher@example.com" && data.password === "Password123!") {
+    console.log("Teacher 'teacher@example.com' logging in");
     return { success: true, messageKey: "loginForm.toast.loginSuccess.description.teacher", role: UserRole.TEACHER, email: data.email };
   }
   
-  return { success: true, messageKey: "loginForm.toast.loginSuccess.description.general", role: UserRole.STUDENT, email: data.email }; 
+  console.log("Login failed for:", data.email);
+  return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" }; 
 }
 
 export default function LoginPage() {
@@ -78,7 +81,7 @@ export default function LoginPage() {
       } else {
          toast({
           title: t('loginForm.toast.loginFailed.title'),
-          description: t(result.messageKey), // Assuming messageKey is for failure too
+          description: t(result.messageKey),
           variant: "destructive",
         });
       }

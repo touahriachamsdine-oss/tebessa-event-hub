@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -224,12 +225,7 @@ export default function RegisterForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.values(UserRole).filter(role => role === UserRole.STUDENT || role === UserRole.TEACHER).map((role) => (
-                        <SelectItem key={role} value={role}>
-                          {role}
-                        </SelectItem>
-                      ))}
-                       {Object.values(UserRole).filter(role => role !== UserRole.STUDENT && role !== UserRole.TEACHER).map((role) => (
+                      {Object.values(UserRole).map((role) => (
                         <SelectItem key={role} value={role}>
                           {role}
                         </SelectItem>

@@ -1,44 +1,64 @@
+
+"use client"; // Needs to be client component to use useEffect for localStorage access
+
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, PlusCircle } from "lucide-react";
+import { CalendarDays, MapPin, PlusCircle, Loader2 } from "lucide-react";
+import type { Event } from '@/types/event'; // Import Event type
+import { getEvents } from '@/data/events'; // Use shared data fetching
+import { format } from "date-fns";
 
-// Placeholder event data
-const events = [
-  {
-    id: "1",
-    title: "Tech Innovators Meetup",
-    date: "October 26, 2024",
-    time: "6:00 PM - 8:00 PM",
-    location: "Innovation Hub, Tebessa University",
-    description: "Join us for an evening of networking and inspiring talks from local tech leaders.",
-    imageUrl: "https://picsum.photos/seed/event1/400/250",
-    imageHint: "technology conference"
-  },
-  {
-    id: "2",
-    title: "Startup Pitch Competition",
-    date: "November 5, 2024",
-    time: "2:00 PM - 5:00 PM",
-    location: "Main Auditorium, City Center",
-    description: "Witness the next generation of entrepreneurs pitch their groundbreaking ideas.",
-    imageUrl: "https://picsum.photos/seed/event2/400/250",
-    imageHint: "startup pitch"
-  },
-  {
-    id: "3",
-    title: "AI & Future Tech Workshop",
-    date: "November 12, 2024",
-    time: "9:00 AM - 4:00 PM",
-    location: "Faculty of Sciences, Tebessa",
-    description: "A full-day hands-on workshop exploring the latest advancements in AI.",
-    imageUrl: "https://picsum.photos/seed/event3/400/250",
-    imageHint: "AI workshop"
-  },
-];
+// Helper function to format HH:MM time to AM/PM
+const formatTimeToAMPM = (timeStr: string | undefined): string => {
+  if (!timeStr) return "N/A";
+  const [hours, minutes] = timeStr.split(':');
+  const h = parseInt(hours, 10);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const formattedHours = h % 12 || 12;
+  return `${formattedHours}:${minutes} ${ampm}`;
+};
+
+// Helper function to format YYYY-MM-DD date string
+const formatDateDisplay = (dateStr: string | undefined): string => {
+  if (!dateStr) return "N/A";
+  try {
+    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+  } catch (error) {
+    console.error("Error formatting date:", dateStr, error);
+    return dateStr;
+  }
+};
 
 export default function EventsPage() {
+  const [events, setEvents] = useState<Event[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Fetch events on the client side because getEvents might use localStorage
+    setEvents(getEvents());
+    setIsLoading(false);
+
+    // Listen for updates to events (e.g., from admin actions)
+    const handleEventsUpdated = () => {
+      setEvents(getEvents());
+    };
+    window.addEventListener('eventsUpdated', handleEventsUpdated);
+    return () => {
+      window.removeEventListener('eventsUpdated', handleEventsUpdated);
+    };
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-[60vh]">
+        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
@@ -48,6 +68,9 @@ export default function EventsPage() {
             Discover exciting events happening in Tebessa.
           </p>
         </div>
+        {/* The "Create Event" button might be admin-only. 
+            For now, keeping it here, but it links to /events/create which is fine.
+            Could be conditionally rendered based on user role. */}
         <Button asChild className="shadow-md hover:shadow-lg transition-shadow">
           <Link href="/events/create">
             <PlusCircle className="mr-2 h-5 w-5" /> Create Event
@@ -71,21 +94,26 @@ export default function EventsPage() {
             <Card key={event.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="relative w-full h-48">
                 <Image
-                  src={event.imageUrl}
+                  src={event.imageUrl || "https://picsum.photos/400/250"} // Fallback image
                   alt={event.title}
                   layout="fill"
                   objectFit="cover"
-                  data-ai-hint={event.imageHint}
+                  data-ai-hint={event.imageHint || "event placeholder"}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.onerror = null; // prevent infinite loop if fallback also fails
+                    target.src="https://picsum.photos/seed/fallback/400/250"; // generic fallback
+                  }}
                 />
               </div>
               <CardHeader>
                 <CardTitle className="text-xl text-primary">{event.title}</CardTitle>
-                <CardDescription className="text-sm text-foreground/70 line-clamp-3">{event.description}</CardDescription>
+                <CardDescription className="text-sm text-foreground/70 line-clamp-3 h-[3.75rem]">{event.description}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow space-y-2 text-sm">
                 <div className="flex items-center text-muted-foreground">
                   <CalendarDays className="h-4 w-4 mr-2 shrink-0" />
-                  <span>{event.date} &bull; {event.time}</span>
+                  <span>{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</span>
                 </div>
                 <div className="flex items-center text-muted-foreground">
                   <MapPin className="h-4 w-4 mr-2 shrink-0" />

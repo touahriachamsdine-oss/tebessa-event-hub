@@ -24,6 +24,10 @@ import { format } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
+import type { Event } from "@/types/event";
+import { getEvents, saveEvents } from "@/data/events";
+import { useRouter } from "next/navigation";
+
 
 const eventFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
@@ -40,6 +44,7 @@ type EventFormData = z.infer<typeof eventFormSchema>;
 export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
+  const router = useRouter();
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
@@ -56,15 +61,27 @@ export default function CreateEventPage() {
 
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
-    console.log("Creating event:", values);
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1500));
     try {
+      const currentEvents = getEvents();
+      const newEvent: Event = {
+        id: String(Date.now()), // Simple unique ID for demo purposes
+        ...values,
+        date: format(values.date, "yyyy-MM-dd"), // Store date as YYYY-MM-DD string
+        capacity: values.capacity ?? undefined,
+        imageUrl: values.imageUrl ?? '',
+      };
+      
+      const updatedEvents = [...currentEvents, newEvent];
+      saveEvents(updatedEvents); // Simulate saving
+
       toast({
         title: "Event Created!",
-        description: `${values.title} has been successfully created. (This is a demo)`,
+        description: `${values.title} has been successfully created.`,
       });
       form.reset();
+      // Optionally redirect after creation, e.g., to admin events or the new event's page
+      router.push("/admin/events"); 
+
     } catch (error) {
       toast({
         title: "Event Creation Failed",

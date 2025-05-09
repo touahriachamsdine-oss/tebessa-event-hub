@@ -1,11 +1,12 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   AlertDialog,
@@ -21,76 +22,68 @@ import {
 import { PlusCircle, Edit, Trash2, Search, ImageOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
+import type { Event } from '@/types/event';
+import { getEvents, saveEvents } from '@/data/events';
+import { format } from 'date-fns';
 
-interface Event {
-  id: string;
-  title: string;
-  date: string;
-  time: string;
-  location: string;
-  description: string;
-  imageUrl: string;
-  imageHint?: string;
-}
+const formatTimeToAMPM = (timeStr: string | undefined): string => {
+  if (!timeStr) return "N/A";
+  const [hours, minutes] = timeStr.split(':');
+  const h = parseInt(hours, 10);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const formattedHours = h % 12 || 12;
+  return `${formattedHours}:${minutes} ${ampm}`;
+};
 
-const initialEventsData: Event[] = [
-  {
-    id: "1",
-    title: "Tech Innovators Meetup",
-    date: "October 26, 2024",
-    time: "6:00 PM - 8:00 PM",
-    location: "Innovation Hub, Tebessa University",
-    description: "Join us for an evening of networking and inspiring talks from local tech leaders.",
-    imageUrl: "https://picsum.photos/seed/event1/400/250",
-    imageHint: "technology conference"
-  },
-  {
-    id: "2",
-    title: "Startup Pitch Competition",
-    date: "November 5, 2024",
-    time: "2:00 PM - 5:00 PM",
-    location: "Main Auditorium, City Center",
-    description: "Witness the next generation of entrepreneurs pitch their groundbreaking ideas.",
-    imageUrl: "https://picsum.photos/seed/event2/400/250",
-    imageHint: "startup pitch"
-  },
-  {
-    id: "3",
-    title: "AI & Future Tech Workshop",
-    date: "November 12, 2024",
-    time: "9:00 AM - 4:00 PM",
-    location: "Faculty of Sciences, Tebessa",
-    description: "A full-day hands-on workshop exploring the latest advancements in AI.",
-    imageUrl: "https://picsum.photos/seed/event3/400/250",
-    imageHint: "AI workshop"
-  },
-];
+const formatDateDisplay = (dateStr: string | undefined): string => {
+  if (!dateStr) return "N/A";
+  // Assuming dateStr is 'YYYY-MM-DD'. Add 'T00:00:00' to ensure correct date parsing across timezones.
+  try {
+    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+  } catch (error) {
+    console.error("Error formatting date:", dateStr, error);
+    return dateStr; // Fallback to original string if formatting fails
+  }
+};
+
 
 export default function AdminEventsPage() {
-  const [events, setEvents] = useState<Event[]>(initialEventsData);
+  const [events, setEvents] = useState<Event[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
+  const router = useRouter();
+
+  useEffect(() => {
+    setEvents(getEvents());
+    
+    const handleEventsUpdated = () => {
+      setEvents(getEvents());
+    };
+    window.addEventListener('eventsUpdated', handleEventsUpdated);
+    return () => {
+      window.removeEventListener('eventsUpdated', handleEventsUpdated);
+    };
+  }, []);
 
   const handleDeleteEvent = (eventId: string) => {
-    setEvents(prevEvents => prevEvents.filter(event => event.id !== eventId));
+    const updatedEvents = events.filter(event => event.id !== eventId);
+    setEvents(updatedEvents);
+    saveEvents(updatedEvents); // Persist changes (simulated)
     toast({
       title: "Event Deleted",
-      description: `Event (ID: ${eventId}) has been removed. (This is a demo and changes are not persisted)`,
+      description: `Event (ID: ${eventId}) has been removed.`,
       variant: "default"
     });
   };
 
-  const handleEditEvent = (eventTitle: string) => {
-    toast({
-      title: "Edit Event",
-      description: `Edit functionality for "${eventTitle}" is coming soon. For now, you can delete and re-add the event with new details.`,
-    });
+  const handleEditEventNavigation = (eventId: string) => {
+    router.push(`/admin/events/${eventId}/edit`);
   };
 
   const filteredEvents = events.filter(event =>
     event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     event.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    event.date.toLowerCase().includes(searchTerm.toLowerCase())
+    (event.date && formatDateDisplay(event.date).toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
@@ -102,7 +95,6 @@ export default function AdminEventsPage() {
             Add, view, edit, and delete events.
           </p>
         </div>
-        {/* Add New Event button moved to CardHeader */}
       </div>
 
       <Card className="shadow-xl">
@@ -119,7 +111,7 @@ export default function AdminEventsPage() {
                     />
                 </div>
                 <Button asChild className="shadow-md hover:shadow-lg transition-shadow w-full sm:w-auto">
-                  <Link href="/events/create">
+                  <Link href="/events/create"> {/* Consider making this /admin/events/create if admin specific */}
                     <PlusCircle className="mr-2 h-5 w-5" /> Add New Event
                   </Link>
                 </Button>
@@ -160,28 +152,28 @@ export default function AdminEventsPage() {
                             className="rounded-md object-cover aspect-[16/10]"
                             data-ai-hint={event.imageHint || "event image"}
                             onError={(e) => {
-                              // Fallback for broken images
-                              e.currentTarget.style.display = 'none';
-                              const parent = e.currentTarget.parentElement;
-                              if (parent) {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none'; // Hide broken image
+                              const parent = target.parentElement;
+                              if (parent && !parent.querySelector('.fallback-image-placeholder')) { // Prevent multiple fallbacks
                                 const fallback = document.createElement('div');
-                                fallback.className = "w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md";
+                                fallback.className = "w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md fallback-image-placeholder";
                                 fallback.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-off h-6 w-6 text-muted-foreground"><path d="M21.44 21.44a1 1 0 0 1-1.41 0L2.59 4.03A1 1 0 0 1 4 2.59l17.41 17.41a1 1 0 0 1 0 1.44Z"/><path d="M10.5 10.5a4 4 0 1 1-5.03-5.03"/><path d="M14 14a3 3 0 0 1-4.12-.1L4.5 19.27A2 2 0 0 0 6.33 21h11.34A2 2 0 0 0 19.5 19.27l-2.88-4.32"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
                                 parent.appendChild(fallback);
                               }
                             }}
                           />
                         ) : (
-                          <div className="w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md" data-ai-hint="placeholder image">
+                          <div className="w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md fallback-image-placeholder" data-ai-hint="placeholder image">
                              <ImageOff className="h-6 w-6 text-muted-foreground" />
                           </div>
                         )}
                       </TableCell>
                       <TableCell className="font-medium min-w-[150px]">{event.title}</TableCell>
-                      <TableCell className="min-w-[180px]">{event.date} &bull; {event.time}</TableCell>
+                      <TableCell className="min-w-[180px]">{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</TableCell>
                       <TableCell className="min-w-[200px]">{event.location}</TableCell>
                       <TableCell className="text-right space-x-1 sm:space-x-2">
-                        <Button variant="outline" size="sm" onClick={() => handleEditEvent(event.title)}>
+                        <Button variant="outline" size="sm" onClick={() => handleEditEventNavigation(event.id)}>
                           <Edit className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">Edit</span>
                         </Button>
                         <AlertDialog>

@@ -6,55 +6,47 @@ import Link from "next/link";
 import { CalendarDays, MapPin, QrCode, ArrowLeft } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { notFound } from "next/navigation";
+import type { Event } from "@/types/event"; // Import Event type
+import { getEventById as fetchEventById } from "@/data/events"; // Use shared data fetching
+import { format } from "date-fns";
 
-// Placeholder event data - in a real app, this would come from a database or API
-const events = [
-  {
-    id: "1",
-    title: "Tech Innovators Meetup",
-    date: "October 26, 2024",
-    time: "6:00 PM - 8:00 PM",
-    location: "Innovation Hub, Tebessa University",
-    description: "Join us for an evening of networking and inspiring talks from local tech leaders.",
-    imageUrl: "https://picsum.photos/seed/event1/400/250",
-    imageHint: "technology conference"
-  },
-  {
-    id: "2",
-    title: "Startup Pitch Competition",
-    date: "November 5, 2024",
-    time: "2:00 PM - 5:00 PM",
-    location: "Main Auditorium, City Center",
-    description: "Witness the next generation of entrepreneurs pitch their groundbreaking ideas.",
-    imageUrl: "https://picsum.photos/seed/event2/400/250",
-    imageHint: "startup pitch"
-  },
-  {
-    id: "3",
-    title: "AI & Future Tech Workshop",
-    date: "November 12, 2024",
-    time: "9:00 AM - 4:00 PM",
-    location: "Faculty of Sciences, Tebessa",
-    description: "A full-day hands-on workshop exploring the latest advancements in AI.",
-    imageUrl: "https://picsum.photos/seed/event3/400/250",
-    imageHint: "AI workshop"
-  },
-];
+// Helper function to format HH:MM time to AM/PM
+const formatTimeToAMPM = (timeStr: string | undefined): string => {
+  if (!timeStr) return "N/A";
+  const [hours, minutes] = timeStr.split(':');
+  const h = parseInt(hours, 10);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const formattedHours = h % 12 || 12;
+  return `${formattedHours}:${minutes} ${ampm}`;
+};
 
-async function getEventById(id: string) {
-  // Simulate API call
-  // await new Promise(resolve => setTimeout(resolve, 500));
-  return events.find(event => event.id === id);
-}
+// Helper function to format YYYY-MM-DD date string
+const formatDateDisplay = (dateStr: string | undefined): string => {
+  if (!dateStr) return "N/A";
+  try {
+    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+  } catch (error) {
+    console.error("Error formatting date:", dateStr, error);
+    return dateStr;
+  }
+};
 
+// This is now an async Server Component by default in App Router
 export default async function EventDetailPage({ params }: { params: { eventId: string } }) {
-  const event = await getEventById(params.eventId);
+  // Fetch event data using the new shared function
+  // Note: getEventById from data/events.ts is synchronous for the demo.
+  // In a real app, this would be an async call to a database/API.
+  // Forcing it to be async-like for Server Component structure:
+  const event: Event | undefined = await (async () => {
+    return fetchEventById(params.eventId);
+  })();
+
 
   if (!event) {
-    notFound(); // Triggers the not-found.tsx or Next.js default 404 page
+    notFound();
   }
 
-  const qrCodeData = `event_id:${event.id}`;
+  const qrCodeData = `event_id:${event.id},title:${event.title}`; // Example data
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrCodeData)}`;
 
   return (
@@ -77,7 +69,7 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
               <CalendarDays className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
               <div>
                 <p className="font-semibold text-foreground">Date & Time</p>
-                <p className="text-foreground/80">{event.date} &bull; {event.time}</p>
+                <p className="text-foreground/80">{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</p>
               </div>
             </div>
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
@@ -120,9 +112,14 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
   );
 }
 
-// Optional: Generate static paths if you have a fixed number of events and want to pre-render them
+// If using getEvents from data/events.ts which relies on localStorage,
+// generateStaticParams might not be suitable if event list is dynamic during build time.
+// For a demo with localStorage, we'd typically not use generateStaticParams.
+// If events were truly static and fetched from a non-localStorage source:
 // export async function generateStaticParams() {
+//   const events = await (async () => getPublicEvents())(); // Assuming getPublicEvents fetches static list
 //   return events.map(event => ({
 //     eventId: event.id,
 //   }));
 // }
+

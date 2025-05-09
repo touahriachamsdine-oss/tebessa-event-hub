@@ -91,7 +91,7 @@ export default function EventAttendanceDetailPage() {
           lastCheckInTime = parseISO(log.timestamp);
         } else if (log.status === 'checked_out' && lastCheckInTime) {
           totalDurationMs += parseISO(log.timestamp).getTime() - lastCheckInTime.getTime();
-          lastCheckInTime = null;
+          lastCheckInTime = null; // Reset for the next check-in/check-out pair
         }
       });
       
@@ -203,3 +203,5 @@ export default function EventAttendanceDetailPage() {
     </div>
   );
 }
+
+    

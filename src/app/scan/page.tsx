@@ -71,6 +71,7 @@ export default function ScanQrPage() {
     }
 
     const latestRecord = getLatestUserAttendanceForEvent(userId, eventId);
+    // Toggle status: if no record or last was 'checked_out', new is 'checked_in'. Otherwise, new is 'checked_out'.
     const newStatus: AttendanceStatus =
       !latestRecord || latestRecord.status === 'checked_out' ? 'checked_in' : 'checked_out';
 
@@ -90,8 +91,10 @@ export default function ScanQrPage() {
         variant: 'destructive',
       });
     }
-    setIsScanning(false);
-  }, [t, toast]); // Dependencies for useCallback
+    // Stop scanning after processing one QR code successfully or with error.
+    // User can press "Start Scan" again for another scan.
+    setIsScanning(false); 
+  }, [t, toast]); 
 
   const startScan = () => {
     if (!currentUser) {
@@ -205,7 +208,7 @@ export default function ScanQrPage() {
         return;
       }
       
-      const MAX_SCAN_DIMENSION = 640; // Reduced from 800 for potentially better performance on mobile
+      const MAX_SCAN_DIMENSION = 640; 
       let scanCanvasWidth = video.videoWidth;
       let scanCanvasHeight = video.videoHeight;
 
@@ -234,7 +237,7 @@ export default function ScanQrPage() {
             setScannedData(code.data);
             if (currentUser && code.data.startsWith("event_id:")) {
               const eventId = code.data.substring("event_id:".length);
-              processAttendance(currentUser.email, eventId); // processAttendance will call setIsScanning(false)
+              processAttendance(currentUser.email, eventId); 
             } else {
               setError(t('scanQr.error.invalidQr.description'));
               toast({
@@ -312,9 +315,9 @@ export default function ScanQrPage() {
             <video
               ref={videoRef}
               className="w-full h-full object-cover"
-              playsInline // Important for iOS
-              muted // Important for autoplay
-              autoPlay // Attempt autoplay
+              playsInline 
+              muted 
+              autoPlay 
             />
             {isInitializingCamera && (
               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4">
@@ -364,7 +367,7 @@ export default function ScanQrPage() {
               </AlertDescription>
             </Alert>
           )}
-          {error && !isScanning && ( // Display general errors when not actively scanning or if scan failed
+          {error && !isScanning && ( 
              <Alert variant="destructive" className="w-full">
               <AlertTitle>{t('scanQr.error.generic.title') || "Error"}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>

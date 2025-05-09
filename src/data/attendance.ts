@@ -65,3 +65,5 @@ export const getLatestUserAttendanceForEvent = (userId: string, eventId: string)
   
   return userEventRecords[0];
 };
+
+    

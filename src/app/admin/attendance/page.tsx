@@ -11,9 +11,10 @@ import type { Event } from '@/types/event';
 import { getEvents } from '@/data/events';
 import { format, parseISO } from 'date-fns';
 import { Input } from '@/components/ui/input';
+import { useTranslation } from '@/hooks/useTranslation';
 
-const formatDateDisplay = (dateStr: string | undefined): string => {
-  if (!dateStr) return "N/A";
+const formatDateDisplay = (dateStr: string | undefined, t: (key: string) => string): string => {
+  if (!dateStr) return t('general.na');
   try {
     return format(parseISO(dateStr + 'T00:00:00'), "MMMM d, yyyy");
   } catch (error) {
@@ -22,6 +23,7 @@ const formatDateDisplay = (dateStr: string | undefined): string => {
 };
 
 export default function AttendanceRecordsPage() {
+  const { t } = useTranslation();
   const [events, setEvents] = useState<Event[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -42,7 +44,7 @@ export default function AttendanceRecordsPage() {
       <Button asChild variant="outline">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Admin Panel
+          {t('admin.attendance.backToAdmin')}
         </Link>
       </Button>
 
@@ -51,9 +53,9 @@ export default function AttendanceRecordsPage() {
           <div className="flex items-center gap-4">
             <ListChecks className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-3xl font-bold text-primary">Event Attendance Records</CardTitle>
+              <CardTitle className="text-3xl font-bold text-primary">{t('admin.attendance.title')}</CardTitle>
               <CardDescription className="text-foreground/80">
-                Select an event to view detailed attendance logs.
+                {t('admin.attendance.description')}
               </CardDescription>
             </div>
           </div>
@@ -63,7 +65,7 @@ export default function AttendanceRecordsPage() {
             <Search className="h-5 w-5 text-muted-foreground" />
             <Input
               type="text"
-              placeholder="Search events..."
+              placeholder={t('admin.attendance.searchPlaceholder')}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="max-w-md"
@@ -74,7 +76,7 @@ export default function AttendanceRecordsPage() {
             <div className="text-center py-12 text-muted-foreground">
               <CalendarDays className="h-12 w-12 mx-auto mb-2" />
               <p>
-                {events.length === 0 ? "No events found." : "No events match your search criteria."}
+                {events.length === 0 ? t('admin.attendance.noEventsFound') : t('admin.attendance.noEventsMatchSearch')}
               </p>
             </div>
           ) : (
@@ -82,22 +84,22 @@ export default function AttendanceRecordsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Event Title</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t('admin.attendance.table.eventTitle')}</TableHead>
+                    <TableHead>{t('admin.attendance.table.date')}</TableHead>
+                    <TableHead>{t('admin.attendance.table.location')}</TableHead>
+                    <TableHead className="text-right">{t('admin.attendance.table.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredEvents.map((event) => (
                     <TableRow key={event.id}>
                       <TableCell className="font-medium">{event.title}</TableCell>
-                      <TableCell>{formatDateDisplay(event.date)}</TableCell>
+                      <TableCell>{formatDateDisplay(event.date, t)}</TableCell>
                       <TableCell>{event.location}</TableCell>
                       <TableCell className="text-right">
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/admin/attendance/${event.id}`}>
-                            <Eye className="mr-2 h-4 w-4" /> View Logs
+                            <Eye className="mr-2 h-4 w-4" /> {t('admin.attendance.viewLogs')}
                           </Link>
                         </Button>
                       </TableCell>

@@ -7,13 +7,14 @@ import { useParams, notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, ListChecks, User, Clock, CalendarDays, MapPin, CheckCircle, XCircle, Info } from 'lucide-react';
+import { ArrowLeft, ListChecks, Clock, CalendarDays, MapPin, CheckCircle, XCircle, Info } from 'lucide-react';
 import type { Event } from '@/types/event';
 import type { AppUser, AttendanceRecord, AttendanceStatus } from '@/types';
 import { getEventById } from '@/data/events';
 import { getAttendanceRecords } from '@/data/attendance';
 import { getUsers } from '@/data/users';
 import { format, parseISO } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface ProcessedAttendanceEntry {
   user: AppUser | { id: string, name: string, familyName: string, email: string };
@@ -23,11 +24,11 @@ interface ProcessedAttendanceEntry {
   lastActivity?: string;
 }
 
-const formatDateTime = (isoString: string): string => {
+const formatDateTime = (isoString: string, t: (key: string) => string): string => {
   try {
     return format(parseISO(isoString), "MMM d, yyyy 'at' HH:mm:ss");
   } catch (e) {
-    return "Invalid Date";
+    return t('general.invalidDate');
   }
 };
 
@@ -50,19 +51,19 @@ const formatDuration = (ms: number): string => {
 export default function EventAttendanceDetailPage() {
   const params = useParams();
   const eventId = params.eventId as string;
+  const { t } = useTranslation();
 
   const [event, setEvent] = useState<Event | null>(null);
   const [processedAttendance, setProcessedAttendance] = useState<ProcessedAttendanceEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const allUsers = useMemo(() => getUsers(), []); // Fetch all users once
+  const allUsers = useMemo(() => getUsers(), []); 
 
   useEffect(() => {
     if (!eventId) return;
 
     const eventData = getEventById(eventId);
     if (!eventData) {
-      // This will be caught by the check after useEffect, leading to notFound()
       setIsLoading(false);
       return;
     }
@@ -93,11 +94,8 @@ export default function EventAttendanceDetailPage() {
           lastCheckInTime = null;
         }
       });
-
-      // If the last log is a check_in, it means the user is currently checked in or forgot to check out.
-      // For simplicity, we don't calculate ongoing duration here.
       
-      const userDetail = allUsers.find(u => u.email === userId) || { id: userId, name: 'Unknown', familyName: 'User', email: userId };
+      const userDetail = allUsers.find(u => u.email === userId) || { id: userId, name: t('general.unknown'), familyName: t('general.user'), email: userId };
       
       processedData.push({
         user: userDetail,
@@ -114,14 +112,20 @@ export default function EventAttendanceDetailPage() {
         return aName.localeCompare(bName);
     }));
     setIsLoading(false);
-  }, [eventId, allUsers]);
+  }, [eventId, allUsers, t]);
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Clock className="h-8 w-8 animate-spin text-primary" /></div>;
   }
 
   if (!event) {
-    notFound(); // Trigger 404 if event not found after loading
+    notFound(); 
+  }
+
+  const getStatusText = (status: AttendanceStatus) => {
+    if (status === 'checked_in') return t('attendance.status.checkedIn');
+    if (status === 'checked_out') return t('attendance.status.checkedOut');
+    return status;
   }
 
   return (
@@ -129,7 +133,7 @@ export default function EventAttendanceDetailPage() {
       <Button asChild variant="outline">
         <Link href="/admin/attendance">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Event List
+          {t('admin.attendanceDetail.backToList')}
         </Link>
       </Button>
 
@@ -138,34 +142,34 @@ export default function EventAttendanceDetailPage() {
           <div className="flex items-center gap-4 mb-2">
              <ListChecks className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-2xl md:text-3xl font-bold text-primary">Attendance: {event.title}</CardTitle>
+              <CardTitle className="text-2xl md:text-3xl font-bold text-primary">{t('admin.attendanceDetail.titlePrefix')} {event.title}</CardTitle>
               <CardDescription className="text-foreground/80">
-                Detailed logs for participants of this event.
+                {t('admin.attendanceDetail.description')}
               </CardDescription>
             </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
-            <div className="flex items-center"><CalendarDays className="mr-2 h-4 w-4 text-primary/70" /> Date: {format(parseISO(event.date + 'T00:00:00'), "MMMM d, yyyy")}</div>
-            <div className="flex items-center"><MapPin className="mr-2 h-4 w-4 text-primary/70" /> Location: {event.location}</div>
+            <div className="flex items-center"><CalendarDays className="mr-2 h-4 w-4 text-primary/70" /> {t('admin.attendanceDetail.dateLabel')}: {format(parseISO(event.date + 'T00:00:00'), "MMMM d, yyyy")}</div>
+            <div className="flex items-center"><MapPin className="mr-2 h-4 w-4 text-primary/70" /> {t('admin.attendanceDetail.locationLabel')}: {event.location}</div>
           </div>
         </CardHeader>
         <CardContent>
           {processedAttendance.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <Info className="h-12 w-12 mx-auto mb-2" />
-              <p>No attendance records found for this event.</p>
+              <p>{t('admin.attendanceDetail.noRecords')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Participant</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>First Check-In</TableHead>
-                    <TableHead>Last Activity</TableHead>
-                    <TableHead>Total Duration</TableHead>
-                    <TableHead>Status Logs</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.participant')}</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.email')}</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.firstCheckIn')}</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.lastActivity')}</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.totalDuration')}</TableHead>
+                    <TableHead>{t('admin.attendanceDetail.table.statusLogs')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -173,8 +177,8 @@ export default function EventAttendanceDetailPage() {
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.name} {user.familyName}</TableCell>
                       <TableCell>{user.email}</TableCell>
-                      <TableCell>{firstCheckIn ? formatDateTime(firstCheckIn) : 'N/A'}</TableCell>
-                      <TableCell>{lastActivity ? formatDateTime(lastActivity) : 'N/A'}</TableCell>
+                      <TableCell>{firstCheckIn ? formatDateTime(firstCheckIn, t) : t('general.na')}</TableCell>
+                      <TableCell>{lastActivity ? formatDateTime(lastActivity, t) : t('general.na')}</TableCell>
                       <TableCell>{formatDuration(totalDurationMs)}</TableCell>
                       <TableCell>
                         <ul className="space-y-1 text-xs">
@@ -183,7 +187,7 @@ export default function EventAttendanceDetailPage() {
                               {log.status === 'checked_in' ? 
                                 <CheckCircle className="h-3 w-3 mr-1 text-green-500" /> : 
                                 <XCircle className="h-3 w-3 mr-1 text-red-500" />}
-                              {log.status.replace('_', ' ')} at {format(parseISO(log.timestamp), "HH:mm:ss")}
+                              {getStatusText(log.status)} {t('general.atTime')} {format(parseISO(log.timestamp), "HH:mm:ss")}
                             </li>
                           ))}
                         </ul>

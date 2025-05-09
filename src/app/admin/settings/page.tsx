@@ -19,10 +19,10 @@ export default function SystemSettingsPage() {
 
   // Mock state for settings
   const [settings, setSettings] = useState({
-    siteName: "Tebessa Event Hub",
+    siteName: "Tebessa College Incubator",
     defaultEventCapacity: 100,
     allowPublicSubmissions: true,
-    notificationEmail: "admin@tebessahub.dz",
+    notificationEmail: "admin@tebessaincubator.dz", // Updated domain
     maintenanceMode: false,
     timezone: "Africa/Algiers",
     themeColor: "purple",

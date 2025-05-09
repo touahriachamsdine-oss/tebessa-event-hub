@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -118,4 +119,22 @@
   .dark body {
      @apply bg-[hsl(var(--page-level-background-dark))] text-[hsl(var(--page-level-foreground-dark))];
   }
+
+  /* Basic RTL/LTR layout classes that can be applied to body by HtmlUpdaterClient */
+  .ltr-layout {
+    direction: ltr;
+  }
+  .rtl-layout {
+    direction: rtl;
+  }
+
+  /* Example: if you need to flip specific elements not covered by Tailwind's dir attribute handling */
+  /* .rtl-layout .some-specific-class {
+    margin-left: auto;
+    margin-right: theme('spacing.2');
+  }
+  .ltr-layout .some-specific-class {
+    margin-right: auto;
+    margin-left: theme('spacing.2');
+  } */
 }

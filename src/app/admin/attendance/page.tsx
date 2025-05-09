@@ -1,0 +1,114 @@
+
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ArrowLeft, ListChecks, Eye, CalendarDays, Search } from 'lucide-react';
+import type { Event } from '@/types/event';
+import { getEvents } from '@/data/events';
+import { format, parseISO } from 'date-fns';
+import { Input } from '@/components/ui/input';
+
+const formatDateDisplay = (dateStr: string | undefined): string => {
+  if (!dateStr) return "N/A";
+  try {
+    return format(parseISO(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+  } catch (error) {
+    return dateStr;
+  }
+};
+
+export default function AttendanceRecordsPage() {
+  const [events, setEvents] = useState<Event[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  useEffect(() => {
+    setEvents(getEvents());
+    const handleEventsUpdated = () => setEvents(getEvents());
+    window.addEventListener('eventsUpdated', handleEventsUpdated);
+    return () => window.removeEventListener('eventsUpdated', handleEventsUpdated);
+  }, []);
+
+  const filteredEvents = events.filter(event =>
+    event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    event.location.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <Button asChild variant="outline">
+        <Link href="/admin">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Admin Panel
+        </Link>
+      </Button>
+
+      <Card className="shadow-xl">
+        <CardHeader>
+          <div className="flex items-center gap-4">
+            <ListChecks className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle className="text-3xl font-bold text-primary">Event Attendance Records</CardTitle>
+              <CardDescription className="text-foreground/80">
+                Select an event to view detailed attendance logs.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-2">
+            <Search className="h-5 w-5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search events..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-md"
+            />
+          </div>
+
+          {filteredEvents.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <CalendarDays className="h-12 w-12 mx-auto mb-2" />
+              <p>
+                {events.length === 0 ? "No events found." : "No events match your search criteria."}
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event Title</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredEvents.map((event) => (
+                    <TableRow key={event.id}>
+                      <TableCell className="font-medium">{event.title}</TableCell>
+                      <TableCell>{formatDateDisplay(event.date)}</TableCell>
+                      <TableCell>{event.location}</TableCell>
+                      <TableCell className="text-right">
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/admin/attendance/${event.id}`}>
+                            <Eye className="mr-2 h-4 w-4" /> View Logs
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

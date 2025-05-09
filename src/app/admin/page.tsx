@@ -2,7 +2,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, BarChart3, Settings, Building, CalendarCog } from "lucide-react";
+import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks } from "lucide-react";
 
 const adminSections = [
   {
@@ -22,6 +22,12 @@ const adminSections = [
     description: "Add, edit, delete, and manage all event details.",
     href: "/admin/events",
     icon: CalendarCog,
+  },
+  {
+    title: "Attendance Records",
+    description: "View event attendance logs and participant engagement.",
+    href: "/admin/attendance",
+    icon: ListChecks,
   },
   {
     title: "Analytics Hub",

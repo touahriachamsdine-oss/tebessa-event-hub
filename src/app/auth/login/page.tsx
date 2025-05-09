@@ -19,37 +19,35 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-import { UserRole } from "@/types"; // Import UserRole
-import { useRouter } from "next/navigation"; // Import useRouter
+import { UserRole } from "@/types"; 
+import { useRouter } from "next/navigation"; 
 
 // Placeholder for server action
-async function loginUser(data: LoginFormData): Promise<{ success: boolean; message: string; role?: UserRole }> {
+async function loginUser(data: LoginFormData): Promise<{ success: boolean; message: string; role?: UserRole; email?: string }> {
   console.log("Logging in user:", data);
   await new Promise(resolve => setTimeout(resolve, 1500));
 
   if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
     console.log("Admin 'chams' logging in:", data.email);
-    return { success: true, message: "Admin login successful! Redirecting...", role: UserRole.ADMIN };
+    return { success: true, message: "Admin login successful! Redirecting...", role: UserRole.ADMIN, email: data.email };
   }
   
-  // Simulate success for other users
-  // For a real app, you'd have actual user validation here
   if (data.email === "student@example.com" && data.password === "Password123!") {
-    return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT };
+    return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT, email: data.email };
   }
   if (data.email === "teacher@example.com" && data.password === "Password123!") {
-    return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER };
+    return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER, email: data.email };
   }
   
   // Default generic success for demo purposes if not admin and not explicitly other roles
-  return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT }; // Default to student for other demo logins
+  return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT, email: data.email }; // Default to student for other demo logins
 }
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
-  const router = useRouter(); // Initialize useRouter
+  const router = useRouter(); 
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -63,10 +61,15 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       const result = await loginUser(values);
-      if (result.success) {
+      if (result.success && result.role && result.email) {
+        localStorage.setItem('loggedInUser', JSON.stringify({ email: result.email, role: result.role }));
+        // Dispatch a custom event that the header can listen to for immediate update
+        window.dispatchEvent(new CustomEvent('authChange'));
+
+
         let toastMessage = "Redirecting...";
         let toastTitle = "Login Successful!";
-        let redirectPath = "/events"; // Default redirect path
+        let redirectPath = "/events"; 
 
         if (result.role === UserRole.ADMIN) {
           toastMessage = "Admin successfully logged in! Redirecting to Admin Panel...";
@@ -86,7 +89,7 @@ export default function LoginPage() {
         });
         
         router.push(redirectPath); 
-        form.reset();
+        // form.reset(); // Let user see details until redirect
       } else {
          toast({
           title: "Login Failed",
@@ -160,10 +163,6 @@ export default function LoginPage() {
                 )}
               />
               <div className="flex items-center justify-between">
-                {/* <div className="flex items-center space-x-2">
-                  <Checkbox id="remember-me" />
-                  <Label htmlFor="remember-me" className="text-sm">Remember me</Label>
-                </div> */}
                 <Link href="/auth/forgot-password" className="text-sm text-primary hover:underline">
                   Forgot password?
                 </Link>
@@ -180,23 +179,6 @@ export default function LoginPage() {
               </Button>
             </form>
           </Form>
-          {/* Placeholder for Social Logins */}
-          {/* <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background px-2 text-muted-foreground">
-                  Or continue with
-                </span>
-              </div>
-            </div>
-            <div className="mt-6 grid grid-cols-2 gap-3">
-              <Button variant="outline">Google</Button>
-              <Button variant="outline">Phone</Button>
-            </div>
-          </div> */}
         </CardContent>
       </Card>
       <p className="mt-8 text-center text-sm text-foreground/80">

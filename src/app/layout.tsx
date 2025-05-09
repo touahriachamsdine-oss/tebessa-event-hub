@@ -19,8 +19,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'Tebessa College Incubator', // This could be t('appName') if server-side i18n is available
-  description: 'Your central hub for innovation and events at Tebessa College. Discover, manage, and participate in university events and startup initiatives.', // This could be t('appDescription')
+  title: 'Tebessa University Incubator', // This could be t('appName') if server-side i18n is available
+  description: 'Your central hub for innovation and events at Tebessa University. Discover, manage, and participate in university events and startup initiatives.', // This could be t('appDescription')
 };
 
 export default function RootLayout({

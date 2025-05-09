@@ -46,7 +46,7 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
     notFound();
   }
 
-  const qrCodeData = `event_id:${event.id},title:${event.title}`; // Example data
+  const qrCodeData = `event_id:${event.id}`; // Simplified QR Code Data
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrCodeData)}`;
 
   return (

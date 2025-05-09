@@ -28,3 +28,13 @@ export interface Startup {
   status: 'pending_approval' | 'approved' | 'rejected';
   submittedAt: string; // ISO date string
 }
+
+export type AttendanceStatus = 'checked_in' | 'checked_out';
+
+export interface AttendanceRecord {
+  id: string;
+  userId: string; // User's email
+  eventId: string;
+  timestamp: string; // ISO date string
+  status: AttendanceStatus;
+}

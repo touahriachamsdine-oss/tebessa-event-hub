@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart3, ArrowLeft, Users, Calendar, TrendingUp, Activity, UserCheck, PieChart as PieChartIcon, FileText } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line } from "recharts";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line, PieChart } from "recharts";
 
 const sampleMonthlyData = [
   { month: "Jan", users: 65, events: 5, attendance: 350 },

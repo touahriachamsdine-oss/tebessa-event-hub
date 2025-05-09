@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile"; // Assuming this hook exists
 
 const navItems = [
   { href: "/", label: "Home" },
   { href: "/events", label: "Events" },
+  { href: "/scan", label: "Scan QR", icon: QrCode },
   // { href: "/dashboard", label: "Dashboard" }, // Example for authenticated users
 ];
 
@@ -53,8 +54,9 @@ export default function Header() {
                   <Link
                     key={item.label}
                     href={item.href}
-                    className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2"
+                    className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center"
                   >
+                    {item.icon && <item.icon className="mr-2 h-5 w-5" />}
                     {item.label}
                   </Link>
                 ))}
@@ -70,8 +72,9 @@ export default function Header() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors"
+                className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center"
               >
+                 {item.icon && <item.icon className="mr-1 h-4 w-4" />}
                 {item.label}
               </Link>
             ))}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,16 +19,29 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
+import { UserRole } from "@/types"; // Import UserRole
 
 // Placeholder for server action
-async function loginUser(data: LoginFormData) {
+async function loginUser(data: LoginFormData): Promise<{ success: boolean; message: string; role?: UserRole }> {
   console.log("Logging in user:", data);
   await new Promise(resolve => setTimeout(resolve, 1500));
-  // Simulate success or error
-  // if (data.email !== "test@example.com" || data.password !== "Password123!") {
-  //   throw new Error("Invalid email or password.");
+
+  if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
+    console.log("Admin 'chams' logging in:", data.email);
+    return { success: true, message: "Admin login successful! Redirecting...", role: UserRole.ADMIN };
+  }
+  
+  // Simulate success for other users (as per original placeholder)
+  // For a real app, you'd have actual user validation here
+  // Example: if (data.email === "student@example.com" && data.password === "Password123!") {
+  //   return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT };
   // }
-  return { success: true, message: "Login successful! Redirecting..." };
+  // if (data.email === "teacher@example.com" && data.password === "Password123!") {
+  //   return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER };
+  // }
+  
+  // Default generic success for demo purposes if not admin and not explicitly other roles
+  return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT }; // Default to student for other demo logins
 }
 
 export default function LoginPage() {
@@ -46,15 +60,33 @@ export default function LoginPage() {
   async function onSubmit(values: LoginFormData) {
     setIsSubmitting(true);
     try {
-      // const result = await loginUser(values); // Replace with actual server action
-      // For now, simulate success:
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      toast({
-        title: "Login Successful!",
-        description: "Redirecting to your dashboard... (This is a demo)",
-      });
-      // router.push("/dashboard"); // Add router for actual redirect
-      form.reset();
+      const result = await loginUser(values);
+      if (result.success) {
+        let toastMessage = "Redirecting to your dashboard... (This is a demo)";
+        let toastTitle = "Login Successful!";
+
+        if (result.role === UserRole.ADMIN) {
+          toastMessage = "Admin 'chams' successfully logged in! (This is a demo)";
+          toastTitle = "Admin Login Successful!";
+        } else if (result.role === UserRole.STUDENT) {
+          toastMessage = "Student successfully logged in! (This is a demo)";
+        } else if (result.role === UserRole.TEACHER) {
+          toastMessage = "Teacher successfully logged in! (This is a demo)";
+        }
+        
+        toast({
+          title: toastTitle,
+          description: toastMessage,
+        });
+        // router.push("/dashboard"); // Add router for actual redirect
+        form.reset();
+      } else {
+         toast({
+          title: "Login Failed",
+          description: result.message,
+          variant: "destructive",
+        });
+      }
     } catch (error) {
       toast({
         title: "Login Failed",

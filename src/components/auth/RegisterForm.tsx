@@ -225,7 +225,9 @@ export default function RegisterForm() {
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {Object.values(UserRole).map((role) => (
+                      {Object.values(UserRole)
+                        .filter(role => role !== UserRole.ADMIN) // Exclude ADMIN from options
+                        .map((role) => (
                         <SelectItem key={role} value={role}>
                           {role}
                         </SelectItem>

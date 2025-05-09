@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, ChangeEvent, FormEvent, useEffect } from 'react';
@@ -8,12 +9,14 @@ import { Label } from "@/components/ui/label";
 import Image from 'next/image';
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, UserCircle } from "lucide-react";
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function ProfileSettingsPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const savedImage = localStorage.getItem('profilePictureUrl');
@@ -28,8 +31,8 @@ export default function ProfileSettingsPage() {
       // Basic file validation (optional)
       if (file.size > 5 * 1024 * 1024) { // 5MB limit
         toast({
-          title: "File Too Large",
-          description: "Please select an image smaller than 5MB.",
+          title: t('profileSettings.toast.fileTooLarge.title'),
+          description: t('profileSettings.toast.fileTooLarge.description'),
           variant: "destructive",
         });
         event.target.value = ""; // Clear the input
@@ -37,8 +40,8 @@ export default function ProfileSettingsPage() {
       }
       if (!['image/jpeg', 'image/png', 'image/gif'].includes(file.type)) {
         toast({
-          title: "Invalid File Type",
-          description: "Please select a JPG, PNG, or GIF image.",
+          title: t('profileSettings.toast.invalidFileType.title'),
+          description: t('profileSettings.toast.invalidFileType.description'),
           variant: "destructive",
         });
         event.target.value = ""; // Clear the input
@@ -63,9 +66,9 @@ export default function ProfileSettingsPage() {
     event.preventDefault();
     if (!selectedFile && !previewUrl) { 
       toast({
-        title: "No Image Selected",
-        description: "Please select an image to upload or ensure an existing one is shown.",
-        variant: "default", // Changed to default as it's more of a notice
+        title: t('profileSettings.toast.noImageSelected.title'),
+        description: t('profileSettings.toast.noImageSelected.description'),
+        variant: "default", 
       });
       return;
     }
@@ -74,17 +77,16 @@ export default function ProfileSettingsPage() {
     try {
       if (previewUrl) { 
         localStorage.setItem('profilePictureUrl', previewUrl);
-         // Dispatch a custom event that the header can listen to for immediate update
         window.dispatchEvent(new CustomEvent('profileUpdated'));
       }
       toast({
-        title: "Profile Updated!",
-        description: "Your profile picture has been updated. (This is a demo)",
+        title: t('profileSettings.toast.profileUpdated.title'),
+        description: t('profileSettings.toast.profileUpdated.description'),
       });
     } catch (error) {
       toast({
-        title: "Update Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        title: t('profileSettings.toast.updateFailed.title'),
+        description: error instanceof Error ? error.message : t('profileSettings.toast.updateFailed.description'),
         variant: "destructive",
       });
     } finally {
@@ -101,8 +103,8 @@ export default function ProfileSettingsPage() {
     }
     window.dispatchEvent(new CustomEvent('profileUpdated')); // Notify header
     toast({
-      title: "Profile Picture Removed",
-      description: "Your profile picture has been removed.",
+      title: t('profileSettings.toast.pictureRemoved.title'),
+      description: t('profileSettings.toast.pictureRemoved.description'),
     });
   };
 
@@ -111,15 +113,15 @@ export default function ProfileSettingsPage() {
     <div className="max-w-2xl mx-auto py-8">
       <Card className="shadow-2xl">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold text-primary">Profile Settings</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">{t('profileSettings.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
-            Manage your account settings and profile picture.
+            {t('profileSettings.description')}
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             <div>
-              <Label htmlFor="profilePicture" className="text-lg font-medium block mb-2">Profile Picture</Label>
+              <Label htmlFor="profilePicture" className="text-lg font-medium block mb-2">{t('profileSettings.picture.label')}</Label>
               <div className="mt-2 flex flex-col items-center space-y-4">
                 <div className="w-32 h-32 rounded-full overflow-hidden bg-muted flex items-center justify-center border border-border">
                   {previewUrl ? (
@@ -135,25 +137,24 @@ export default function ProfileSettingsPage() {
                   onChange={handleFileChange}
                   className="max-w-xs file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
                 />
-                <p className="text-xs text-muted-foreground">PNG, JPG, GIF up to 5MB.</p>
+                <p className="text-xs text-muted-foreground">{t('profileSettings.picture.uploadHint')}</p>
                 {previewUrl && (
                   <Button variant="link" type="button" onClick={handleRemoveImage} className="text-destructive hover:text-destructive/80">
-                    Remove Image
+                    {t('profileSettings.picture.remove')}
                   </Button>
                 )}
               </div>
             </div>
-            {/* Future settings can be added here, e.g., change password, email, etc. */}
           </CardContent>
           <CardFooter>
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving...
+                  {t('profileSettings.button.saving')}
                 </>
               ) : (
-                "Save Changes"
+                t('profileSettings.button.save')
               )}
             </Button>
           </CardFooter>
@@ -162,3 +163,4 @@ export default function ProfileSettingsPage() {
     </div>
   );
 }
+

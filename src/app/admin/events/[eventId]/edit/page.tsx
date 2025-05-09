@@ -28,6 +28,7 @@ import type { Event } from "@/types/event";
 import { getEventById, getEvents, saveEvents } from "@/data/events";
 import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function EditEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -37,6 +38,7 @@ export default function EditEventPage() {
   const router = useRouter();
   const params = useParams();
   const eventId = params.eventId as string;
+  const { t } = useTranslation();
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
@@ -68,13 +70,13 @@ export default function EditEventPage() {
         setEventNotFound(true);
         setIsLoading(false);
         toast({
-          title: "Event Not Found",
-          description: `Could not find event with ID: ${eventId}`,
+          title: t('eventForm.toast.eventNotFound.title'),
+          description: t('eventForm.toast.eventNotFound.description', { eventId }),
           variant: "destructive",
         });
       }
     }
-  }, [eventId, form, toast]);
+  }, [eventId, form, toast, t]);
 
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
@@ -83,7 +85,7 @@ export default function EditEventPage() {
       const eventIndex = currentEvents.findIndex(e => e.id === eventId);
 
       if (eventIndex === -1) {
-        toast({ title: "Error", description: "Event not found for update.", variant: "destructive" });
+        toast({ title: t('eventForm.toast.eventUpdateFailed.title'), description: t('eventForm.toast.eventNotFound.title'), variant: "destructive" });
         setIsSubmitting(false);
         return;
       }
@@ -101,14 +103,14 @@ export default function EditEventPage() {
       saveEvents(currentEvents); // Simulate saving all events
 
       toast({
-        title: "Event Updated!",
-        description: `"${values.title}" has been successfully updated.`,
+        title: t('eventForm.toast.eventUpdated.title'),
+        description: t('eventForm.toast.eventUpdated.description', { eventTitle: values.title }),
       });
       router.push("/admin/events");
     } catch (error) {
       toast({
-        title: "Event Update Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        title: t('eventForm.toast.eventUpdateFailed.title'),
+        description: error instanceof Error ? error.message : t('eventForm.toast.eventUpdateFailed.description'),
         variant: "destructive",
       });
     } finally {
@@ -129,15 +131,15 @@ export default function EditEventPage() {
       <div className="max-w-3xl mx-auto py-8 text-center">
         <Card className="shadow-2xl">
           <CardHeader>
-            <CardTitle className="text-3xl font-bold text-destructive">Event Not Found</CardTitle>
+            <CardTitle className="text-3xl font-bold text-destructive">{t('eventForm.notFound.title')}</CardTitle>
             <CardDescription className="text-foreground/80">
-              The event you are trying to edit does not exist.
+              {t('eventForm.notFound.description')}
             </CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild>
               <Link href="/admin/events">
-                <ArrowLeft className="mr-2 h-4 w-4" /> Go back to Event Management
+                <ArrowLeft className="mr-2 h-4 w-4" /> {t('eventForm.notFound.goBack')}
               </Link>
             </Button>
           </CardContent>
@@ -151,14 +153,14 @@ export default function EditEventPage() {
         <Button asChild variant="outline" className="mb-6">
             <Link href="/admin/events">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Event Management
+                {t('eventForm.backToAdminEvents')}
             </Link>
         </Button>
       <Card className="shadow-2xl">
         <CardHeader>
-          <CardTitle className="text-3xl font-bold text-primary">Edit Event</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">{t('eventForm.edit.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
-            Modify the details for &quot;{form.getValues("title")}&quot;.
+            {t('eventForm.edit.descriptionPrefix')} &quot;{form.getValues("title")}&quot;.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -169,9 +171,9 @@ export default function EditEventPage() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Event Title</FormLabel>
+                    <FormLabel>{t('eventForm.label.title')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Annual Tech Conference" {...field} />
+                      <Input placeholder={t('eventForm.placeholder.title')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -182,9 +184,9 @@ export default function EditEventPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Event Description</FormLabel>
+                    <FormLabel>{t('eventForm.label.description')}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Provide a detailed description of your event..." rows={5} {...field} />
+                      <Textarea placeholder={t('eventForm.placeholder.description')} rows={5} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -196,7 +198,7 @@ export default function EditEventPage() {
                   name="date"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
-                      <FormLabel>Event Date</FormLabel>
+                      <FormLabel>{t('eventForm.label.date')}</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
@@ -208,7 +210,7 @@ export default function EditEventPage() {
                               )}
                             >
                               <CalendarIcon className="mr-2 h-4 w-4" />
-                              {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                              {field.value ? format(field.value, "PPP") : <span>{t('eventForm.placeholder.date')}</span>}
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
@@ -231,9 +233,9 @@ export default function EditEventPage() {
                   name="time"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Event Time</FormLabel>
+                      <FormLabel>{t('eventForm.label.time')}</FormLabel>
                       <FormControl>
-                        <Input type="time" placeholder="HH:MM" {...field} />
+                        <Input type="time" placeholder={t('eventForm.placeholder.time')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -245,12 +247,12 @@ export default function EditEventPage() {
                 name="location"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Location</FormLabel>
+                    <FormLabel>{t('eventForm.label.location')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Tebessa University Auditorium" {...field} />
+                      <Input placeholder={t('eventForm.placeholder.location')} {...field} />
                     </FormControl>
                     <FormDescription>
-                      Specify the venue or address.
+                      {t('eventForm.description.location')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -261,15 +263,15 @@ export default function EditEventPage() {
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Event Image URL</FormLabel>
+                    <FormLabel>{t('eventForm.label.imageUrl')}</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                        <Input placeholder="https://example.com/image.jpg" {...field} className="pl-10" />
+                        <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
+                        <Input placeholder={t('eventForm.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
                       </div>
                     </FormControl>
                      <FormDescription>
-                      Provide a direct link to an image for the event.
+                      {t('eventForm.description.imageUrl')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -280,12 +282,12 @@ export default function EditEventPage() {
                 name="imageHint"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Image Hint (Optional)</FormLabel>
+                    <FormLabel>{t('eventForm.label.imageHint')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., tech conference" {...field} />
+                      <Input placeholder={t('eventForm.placeholder.imageHint')} {...field} />
                     </FormControl>
                     <FormDescription>
-                      1-2 keywords describing the image (e.g., &apos;tech conference&apos;, &apos;music festival&apos;).
+                     {t('eventForm.description.imageHint')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -296,9 +298,9 @@ export default function EditEventPage() {
                 name="capacity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Capacity (Optional)</FormLabel>
+                    <FormLabel>{t('eventForm.label.capacity')}</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 100" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} />
+                      <Input type="number" placeholder={t('eventForm.placeholder.capacity')} {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -308,10 +310,10 @@ export default function EditEventPage() {
                  {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Saving Changes...
+                    {t('eventForm.button.savingChanges')}
                   </>
                 ) : (
-                  "Save Changes"
+                  t('eventForm.button.saveChanges')
                 )}
               </Button>
             </form>
@@ -321,3 +323,4 @@ export default function EditEventPage() {
     </div>
   );
 }
+

@@ -9,13 +9,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+// import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"; // Not used currently
 import { useToast } from '@/hooks/use-toast';
 import type { AppUser } from '@/types';
 import { UserRole } from '@/types';
 import { getUsers, saveUsers } from '@/data/users';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Users, Search, MoreVertical, CheckCircle, XCircle, AlertTriangle, UserCog, UserCheck, UserX, Loader2 } from 'lucide-react';
+import { ArrowLeft, Users, Search, MoreVertical, UserCog, UserCheck, UserX, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function UserManagementPage() {
   const [users, setUsers] = useState<AppUser[]>([]);
@@ -25,6 +26,7 @@ export default function UserManagementPage() {
   const [filterStatus, setFilterStatus] = useState<AppUser['status'] | 'all'>('all');
 
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     setUsers(getUsers());
@@ -39,9 +41,31 @@ export default function UserManagementPage() {
     };
   }, []);
 
+  const getUserRoleText = (role: UserRole) => {
+    if (role === UserRole.STUDENT) return t('registerForm.userRoles.student');
+    if (role === UserRole.TEACHER) return t('registerForm.userRoles.teacher');
+    if (role === UserRole.ADMIN) return t('admin.users.role.admin');
+    return role;
+  };
+  
+  const getUserStatusText = (status: AppUser['status']) => {
+    if (status === 'active') return t('admin.users.statusText.active');
+    if (status === 'pending_approval') return t('admin.users.statusText.pending_approval');
+    if (status === 'disabled') return t('admin.users.statusText.disabled');
+    return status;
+  }
+
+
   const handleRoleChange = (userId: string, newRole: UserRole) => {
+    const userToUpdate = users.find(u => u.id === userId);
+    if (!userToUpdate) return;
+
     if (newRole === UserRole.ADMIN) {
-        toast({ title: "Action Not Allowed", description: "Cannot change role to Admin.", variant: "destructive"});
+        toast({ 
+          title: t('admin.users.toast.cannotChangeAdminRole.title'), 
+          description: t('admin.users.toast.cannotChangeAdminRole.description'), 
+          variant: "destructive"
+        });
         return;
     }
     const updatedUsers = users.map(user =>
@@ -49,13 +73,22 @@ export default function UserManagementPage() {
     );
     setUsers(updatedUsers);
     saveUsers(updatedUsers);
-    toast({ title: "User Role Updated", description: `Role for user ${userId} changed to ${newRole}.` });
+    toast({ 
+      title: t('admin.users.toast.roleUpdated.title'), 
+      description: t('admin.users.toast.roleUpdated.description', { userName: `${userToUpdate.name} ${userToUpdate.familyName}`, role: getUserRoleText(newRole) }) 
+    });
   };
 
   const handleStatusChange = (userId: string, newStatus: AppUser['status']) => {
     const userToUpdate = users.find(u => u.id === userId);
-    if (userToUpdate && userToUpdate.role === UserRole.ADMIN) {
-        toast({ title: "Action Not Allowed", description: "Cannot change status of an Admin user.", variant: "destructive"});
+    if (!userToUpdate) return;
+
+    if (userToUpdate.role === UserRole.ADMIN) {
+        toast({ 
+          title: t('admin.users.toast.cannotChangeAdminStatus.title'), 
+          description: t('admin.users.toast.cannotChangeAdminStatus.description'), 
+          variant: "destructive"
+        });
         return;
     }
     const updatedUsers = users.map(user =>
@@ -63,7 +96,10 @@ export default function UserManagementPage() {
     );
     setUsers(updatedUsers);
     saveUsers(updatedUsers);
-    toast({ title: "User Status Updated", description: `Status for user ${userId} changed to ${newStatus}.` });
+    toast({ 
+      title: t('admin.users.toast.statusUpdated.title'), 
+      description: t('admin.users.toast.statusUpdated.description', { userName: `${userToUpdate.name} ${userToUpdate.familyName}`, status: getUserStatusText(newStatus) }) 
+    });
   };
 
   const filteredUsers = useMemo(() => {
@@ -90,7 +126,7 @@ export default function UserManagementPage() {
       <Button asChild variant="outline">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Admin Panel
+          {t('admin.users.backToAdmin')}
         </Link>
       </Button>
 
@@ -99,9 +135,9 @@ export default function UserManagementPage() {
           <div className="flex items-center gap-4">
             <Users className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-3xl font-bold text-primary">User Management</CardTitle>
+              <CardTitle className="text-3xl font-bold text-primary">{t('admin.users.title')}</CardTitle>
               <CardDescription className="text-foreground/80">
-                View, manage roles, and approve/disable user accounts.
+                {t('admin.users.description')}
               </CardDescription>
             </div>
           </div>
@@ -111,7 +147,7 @@ export default function UserManagementPage() {
             <div className="flex items-center gap-2 flex-grow">
               <Search className="h-5 w-5 text-muted-foreground" />
               <Input
-                placeholder="Search by name or email..."
+                placeholder={t('admin.users.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-grow"
@@ -120,24 +156,24 @@ export default function UserManagementPage() {
             <div className="flex gap-2 w-full sm:w-auto">
               <Select value={filterRole} onValueChange={(value) => setFilterRole(value as UserRole | 'all')}>
                 <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Filter by role" />
+                  <SelectValue placeholder={t('admin.users.filterRolePlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Roles</SelectItem>
+                  <SelectItem value="all">{t('admin.users.role.all')}</SelectItem>
                   {Object.values(UserRole).map(role => (
-                    <SelectItem key={role} value={role}>{role}</SelectItem>
+                    <SelectItem key={role} value={role}>{getUserRoleText(role)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={(value) => setFilterStatus(value as AppUser['status'] | 'all')}>
                 <SelectTrigger className="w-full sm:w-[180px]">
-                  <SelectValue placeholder="Filter by status" />
+                  <SelectValue placeholder={t('admin.users.filterStatusPlaceholder')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value="active">Active</SelectItem>
-                  <SelectItem value="pending_approval">Pending Approval</SelectItem>
-                  <SelectItem value="disabled">Disabled</SelectItem>
+                  <SelectItem value="all">{t('admin.users.status.all')}</SelectItem>
+                  <SelectItem value="active">{t('admin.users.status.active')}</SelectItem>
+                  <SelectItem value="pending_approval">{t('admin.users.status.pending')}</SelectItem>
+                  <SelectItem value="disabled">{t('admin.users.status.disabled')}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -146,10 +182,10 @@ export default function UserManagementPage() {
           {filteredUsers.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <p>
-                {users.length === 0 ? "No users found." : "No users match your search criteria."}
+                {users.length === 0 ? t('admin.users.noUsersYet') : t('admin.users.noUsersMatch')}
               </p>
               {(users.length > 0 && (searchTerm || filterRole !== 'all' || filterStatus !== 'all')) && (
-                <Button variant="link" onClick={() => { setSearchTerm(''); setFilterRole('all'); setFilterStatus('all'); }}>Clear filters</Button>
+                <Button variant="link" onClick={() => { setSearchTerm(''); setFilterRole('all'); setFilterStatus('all'); }}>{t('admin.users.clearFilters')}</Button>
               )}
             </div>
           ) : (
@@ -157,13 +193,13 @@ export default function UserManagementPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Full Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Faculty</TableHead>
-                  <TableHead>Joined</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t('admin.users.table.fullName')}</TableHead>
+                  <TableHead>{t('admin.users.table.email')}</TableHead>
+                  <TableHead>{t('admin.users.table.role')}</TableHead>
+                  <TableHead>{t('admin.users.table.status')}</TableHead>
+                  <TableHead>{t('admin.users.table.faculty')}</TableHead>
+                  <TableHead>{t('admin.users.table.joined')}</TableHead>
+                  <TableHead className="text-right">{t('admin.users.table.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -173,7 +209,7 @@ export default function UserManagementPage() {
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
                        {user.role === UserRole.ADMIN ? (
-                         <span className="font-semibold text-primary">{user.role}</span>
+                         <span className="font-semibold text-primary">{getUserRoleText(user.role)}</span>
                        ) : (
                         <Select 
                           value={user.role} 
@@ -185,9 +221,9 @@ export default function UserManagementPage() {
                           </SelectTrigger>
                           <SelectContent>
                             {Object.values(UserRole)
-                                .filter(r => r !== UserRole.ADMIN) // Prevent changing to Admin
+                                .filter(r => r !== UserRole.ADMIN) 
                                 .map(role => (
-                              <SelectItem key={role} value={role} className="text-xs">{role}</SelectItem>
+                              <SelectItem key={role} value={role} className="text-xs">{getUserRoleText(role)}</SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -199,7 +235,7 @@ export default function UserManagementPage() {
                         user.status === 'pending_approval' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
                         'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100'
                       }`}>
-                        {user.status.replace('_', ' ')}
+                        {getUserStatusText(user.status)}
                       </span>
                     </TableCell>
                     <TableCell>{user.faculty}</TableCell>
@@ -215,21 +251,21 @@ export default function UserManagementPage() {
                           <DropdownMenuContent align="end">
                             {user.status === 'pending_approval' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'active')}>
-                                <UserCheck className="mr-2 h-4 w-4" /> Approve User
+                                <UserCheck className="mr-2 h-4 w-4" /> {t('admin.users.actions.approve')}
                               </DropdownMenuItem>
                             )}
                             {user.status === 'active' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'disabled')} className="text-destructive focus:text-destructive">
-                                <UserX className="mr-2 h-4 w-4" /> Disable User
+                                <UserX className="mr-2 h-4 w-4" /> {t('admin.users.actions.disable')}
                               </DropdownMenuItem>
                             )}
                             {user.status === 'disabled' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'active')}>
-                                <UserCheck className="mr-2 h-4 w-4" /> Enable User
+                                <UserCheck className="mr-2 h-4 w-4" /> {t('admin.users.actions.enable')}
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem disabled>
-                              <UserCog className="mr-2 h-4 w-4" /> View Details (soon)
+                              <UserCog className="mr-2 h-4 w-4" /> {t('admin.users.actions.viewDetailsSoon')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -246,3 +282,4 @@ export default function UserManagementPage() {
     </div>
   );
 }
+

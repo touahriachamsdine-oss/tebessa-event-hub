@@ -9,12 +9,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import type { Startup } from '@/types';
 import { getStartups, saveStartups } from '@/data/startups';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, AlertTriangle, Eye, Loader2 } from 'lucide-react';
+import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, Eye, Loader2 } from 'lucide-react';
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function StartupApprovalsPage() {
   const [startups, setStartups] = useState<Startup[]>([]);
@@ -25,6 +26,7 @@ export default function StartupApprovalsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     setStartups(getStartups());
@@ -39,13 +41,28 @@ export default function StartupApprovalsPage() {
     };
   }, []);
 
+  const getStatusText = (status: Startup['status']) => {
+    switch (status) {
+      case 'pending_approval': return t('admin.startups.statusText.pending_approval');
+      case 'approved': return t('admin.startups.statusText.approved');
+      case 'rejected': return t('admin.startups.statusText.rejected');
+      default: return status;
+    }
+  };
+
   const handleStatusChange = (startupId: string, newStatus: Startup['status']) => {
+    const startupToUpdate = startups.find(s => s.id === startupId);
+    if (!startupToUpdate) return;
+
     const updatedStartups = startups.map(startup =>
       startup.id === startupId ? { ...startup, status: newStatus } : startup
     );
     setStartups(updatedStartups);
     saveStartups(updatedStartups);
-    toast({ title: "Startup Status Updated", description: `Status for startup ${startupId} changed to ${newStatus}.` });
+    toast({ 
+      title: t('admin.startups.toast.statusUpdated.title'), 
+      description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate.name, status: getStatusText(newStatus) })
+    });
   };
 
   const filteredStartups = useMemo(() => {
@@ -76,7 +93,7 @@ export default function StartupApprovalsPage() {
       <Button asChild variant="outline">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Admin Panel
+          {t('admin.startups.backToAdmin')}
         </Link>
       </Button>
 
@@ -85,9 +102,9 @@ export default function StartupApprovalsPage() {
           <div className="flex items-center gap-4">
             <Building className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-3xl font-bold text-primary">Startup Approvals</CardTitle>
+              <CardTitle className="text-3xl font-bold text-primary">{t('admin.startups.title')}</CardTitle>
               <CardDescription className="text-foreground/80">
-                Review and manage startup affiliation requests.
+                {t('admin.startups.description')}
               </CardDescription>
             </div>
           </div>
@@ -97,7 +114,7 @@ export default function StartupApprovalsPage() {
             <div className="flex items-center gap-2 flex-grow">
               <Search className="h-5 w-5 text-muted-foreground" />
               <Input
-                placeholder="Search by name or founder..."
+                placeholder={t('admin.startups.searchPlaceholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="flex-grow"
@@ -105,13 +122,13 @@ export default function StartupApprovalsPage() {
             </div>
             <Select value={filterStatus} onValueChange={(value) => setFilterStatus(value as Startup['status'] | 'all')}>
               <SelectTrigger className="w-full sm:w-[200px]">
-                <SelectValue placeholder="Filter by status" />
+                <SelectValue placeholder={t('admin.startups.filterStatusPlaceholder')} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Statuses</SelectItem>
-                <SelectItem value="pending_approval">Pending Approval</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="rejected">Rejected</SelectItem>
+                <SelectItem value="all">{t('admin.startups.status.all')}</SelectItem>
+                <SelectItem value="pending_approval">{t('admin.startups.status.pending')}</SelectItem>
+                <SelectItem value="approved">{t('admin.startups.status.approved')}</SelectItem>
+                <SelectItem value="rejected">{t('admin.startups.status.rejected')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -119,10 +136,10 @@ export default function StartupApprovalsPage() {
           {filteredStartups.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <p>
-                {startups.length === 0 ? "No startups submitted yet." : "No startups match your search criteria."}
+                {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
               </p>
               {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
-                 <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>Clear filters</Button>
+                 <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
               )}
             </div>
           ) : (
@@ -130,11 +147,11 @@ export default function StartupApprovalsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Startup Name</TableHead>
-                  <TableHead>Founder</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t('admin.startups.table.name')}</TableHead>
+                  <TableHead>{t('admin.startups.table.founder')}</TableHead>
+                  <TableHead>{t('admin.startups.table.submitted')}</TableHead>
+                  <TableHead>{t('admin.startups.table.status')}</TableHead>
+                  <TableHead className="text-right">{t('admin.startups.table.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -149,7 +166,7 @@ export default function StartupApprovalsPage() {
                         startup.status === 'pending_approval' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
                         'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100'
                       }`}>
-                        {startup.status.replace('_', ' ')}
+                        {getStatusText(startup.status)}
                       </span>
                     </TableCell>
                     <TableCell className="text-right">
@@ -161,26 +178,26 @@ export default function StartupApprovalsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openDetailsModal(startup)}>
-                            <Eye className="mr-2 h-4 w-4" /> View Details
+                            <Eye className="mr-2 h-4 w-4" /> {t('admin.startups.actions.viewDetails')}
                           </DropdownMenuItem>
                           {startup.status === 'pending_approval' && (
                             <>
                               <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4" /> Approve
+                                <CheckCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.approve')}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4" /> Reject
+                                <XCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.reject')}
                               </DropdownMenuItem>
                             </>
                           )}
                            {startup.status === 'rejected' && (
                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4" /> Approve
+                                <CheckCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.approve')}
                               </DropdownMenuItem>
                            )}
                            {startup.status === 'approved' && (
                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4" /> Mark as Rejected
+                                <XCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.markRejected')}
                               </DropdownMenuItem>
                            )}
                         </DropdownMenuContent>
@@ -201,18 +218,18 @@ export default function StartupApprovalsPage() {
             <AlertDialogHeader>
               <AlertDialogTitle>{selectedStartup.name}</AlertDialogTitle>
               <AlertDialogDescription className="space-y-2">
-                <p><strong>Founder:</strong> {selectedStartup.founderName} ({selectedStartup.founderEmail})</p>
-                <p><strong>Submitted:</strong> {format(parseISO(selectedStartup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
-                <p><strong>Status:</strong> <span className={`font-medium ${
+                <p><strong>{t('admin.startups.modal.founder')}:</strong> {selectedStartup.founderName} ({selectedStartup.founderEmail})</p>
+                <p><strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(selectedStartup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
+                <p><strong>{t('admin.startups.modal.status')}:</strong> <span className={`font-medium ${
                   selectedStartup.status === 'approved' ? 'text-green-600' :
                   selectedStartup.status === 'pending_approval' ? 'text-yellow-600' : 'text-red-600'
-                }`}>{selectedStartup.status.replace('_', ' ')}</span></p>
-                <p><strong>Description:</strong> {selectedStartup.description}</p>
-                {selectedStartup.website && <p><strong>Website:</strong> <a href={selectedStartup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{selectedStartup.website}</a></p>}
+                }`}>{getStatusText(selectedStartup.status)}</span></p>
+                <p><strong>{t('admin.startups.modal.description')}:</strong> {selectedStartup.description}</p>
+                {selectedStartup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={selectedStartup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{selectedStartup.website}</a></p>}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setIsModalOpen(false)}>Close</AlertDialogCancel>
+              <AlertDialogCancel onClick={() => setIsModalOpen(false)}>{t('admin.startups.modal.close')}</AlertDialogCancel>
               {selectedStartup.status === 'pending_approval' && (
                 <>
                   <AlertDialogAction
@@ -222,7 +239,7 @@ export default function StartupApprovalsPage() {
                     }}
                     className="bg-green-600 hover:bg-green-700 text-white"
                   >
-                    Approve
+                    {t('admin.startups.modal.approve')}
                   </AlertDialogAction>
                   <AlertDialogAction
                     onClick={() => {
@@ -231,7 +248,7 @@ export default function StartupApprovalsPage() {
                     }}
                      className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
                   >
-                    Reject
+                    {t('admin.startups.modal.reject')}
                   </AlertDialogAction>
                 </>
               )}
@@ -242,3 +259,4 @@ export default function StartupApprovalsPage() {
     </div>
   );
 }
+

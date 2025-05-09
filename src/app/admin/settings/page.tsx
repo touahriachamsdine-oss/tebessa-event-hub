@@ -8,21 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+// import { Textarea } from "@/components/ui/textarea"; // Not used currently
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Settings, ArrowLeft, Loader2, Bell, Users, Palette } from "lucide-react";
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function SystemSettingsPage() {
   const { toast } = useToast();
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Mock state for settings
   const [settings, setSettings] = useState({
     siteName: "Tebessa College Incubator",
     defaultEventCapacity: 100,
     allowPublicSubmissions: true,
-    notificationEmail: "admin@tebessaincubator.dz", // Updated domain
+    notificationEmail: "admin@tebessaincubator.dz",
     maintenanceMode: false,
     timezone: "Africa/Algiers",
     themeColor: "purple",
@@ -48,12 +49,11 @@ export default function SystemSettingsPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 1500));
     console.log("Settings saved (simulated):", settings);
     toast({
-      title: "Settings Saved",
-      description: "System settings have been updated (simulated).",
+      title: t('admin.settings.toast.saved.title'),
+      description: t('admin.settings.toast.saved.description'),
     });
     setIsSubmitting(false);
   };
@@ -63,7 +63,7 @@ export default function SystemSettingsPage() {
       <Button asChild variant="outline">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Admin Panel
+          {t('admin.settings.backToAdmin')}
         </Link>
       </Button>
 
@@ -72,84 +72,81 @@ export default function SystemSettingsPage() {
           <div className="flex items-center gap-4">
             <Settings className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-3xl font-bold text-primary">System Settings</CardTitle>
+              <CardTitle className="text-3xl font-bold text-primary">{t('admin.settings.title')}</CardTitle>
               <CardDescription className="text-foreground/80">
-                Configure global application parameters and behaviors.
+                {t('admin.settings.description')}
               </CardDescription>
             </div>
           </div>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-8 pt-6">
-            {/* General Settings */}
             <div className="space-y-4 border p-4 rounded-lg">
-              <h3 className="text-lg font-medium text-primary flex items-center"><Palette className="mr-2 h-5 w-5" /> General</h3>
+              <h3 className="text-lg font-medium text-primary flex items-center"><Palette className="mr-2 h-5 w-5" /> {t('admin.settings.general.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="siteName">Site Name</Label>
+                  <Label htmlFor="siteName">{t('admin.settings.general.siteName')}</Label>
                   <Input id="siteName" name="siteName" value={settings.siteName} onChange={handleChange} />
                 </div>
                 <div>
-                  <Label htmlFor="themeColor">Theme Color (Primary)</Label>
+                  <Label htmlFor="themeColor">{t('admin.settings.general.themeColor')}</Label>
                   <Select name="themeColor" value={settings.themeColor} onValueChange={(value) => handleSelectChange("themeColor", value)}>
                     <SelectTrigger id="themeColor">
-                      <SelectValue placeholder="Select theme color"/>
+                      <SelectValue placeholder={t('admin.settings.general.selectTheme')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="purple">Purple (Default)</SelectItem>
-                      <SelectItem value="blue">Blue</SelectItem>
-                      <SelectItem value="green">Green</SelectItem>
-                       <SelectItem value="orange">Orange</SelectItem>
+                      <SelectItem value="purple">{t('admin.settings.general.theme.purple')}</SelectItem>
+                      <SelectItem value="blue">{t('admin.settings.general.theme.blue')}</SelectItem>
+                      <SelectItem value="green">{t('admin.settings.general.theme.green')}</SelectItem>
+                       <SelectItem value="orange">{t('admin.settings.general.theme.orange')}</SelectItem>
                     </SelectContent>
                   </Select>
-                   <p className="text-xs text-muted-foreground mt-1">Note: Actual theme change requires CSS variable updates. This is a demo.</p>
+                   <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.general.themeDisclaimer')}</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2 pt-2">
                 <Switch id="maintenanceMode" name="maintenanceMode" checked={settings.maintenanceMode} onCheckedChange={(checked) => handleSwitchChange("maintenanceMode", checked)} />
-                <Label htmlFor="maintenanceMode">Enable Maintenance Mode</Label>
+                <Label htmlFor="maintenanceMode">{t('admin.settings.general.maintenanceMode')}</Label>
               </div>
             </div>
 
-            {/* Event Settings */}
             <div className="space-y-4 border p-4 rounded-lg">
-              <h3 className="text-lg font-medium text-primary flex items-center"><Users className="mr-2 h-5 w-5" /> Event & User Settings</h3>
+              <h3 className="text-lg font-medium text-primary flex items-center"><Users className="mr-2 h-5 w-5" /> {t('admin.settings.eventUser.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
-                  <Label htmlFor="defaultEventCapacity">Default Event Capacity</Label>
+                  <Label htmlFor="defaultEventCapacity">{t('admin.settings.eventUser.defaultCapacity')}</Label>
                   <Input id="defaultEventCapacity" name="defaultEventCapacity" type="number" value={settings.defaultEventCapacity} onChange={handleChange} />
                 </div>
                  <div>
-                  <Label htmlFor="timezone">System Timezone</Label>
+                  <Label htmlFor="timezone">{t('admin.settings.eventUser.timezone')}</Label>
                    <Select name="timezone" value={settings.timezone} onValueChange={(value) => handleSelectChange("timezone", value)}>
                     <SelectTrigger id="timezone">
-                      <SelectValue placeholder="Select timezone"/>
+                      <SelectValue placeholder={t('admin.settings.eventUser.selectTimezone')}/>
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Africa/Algiers">Africa/Algiers (GMT+1)</SelectItem>
-                      <SelectItem value="Europe/Paris">Europe/Paris (GMT+2)</SelectItem>
-                      <SelectItem value="America/New_York">America/New York (GMT-4)</SelectItem>
+                      <SelectItem value="Africa/Algiers">{t('admin.settings.eventUser.tz.algiers')}</SelectItem>
+                      <SelectItem value="Europe/Paris">{t('admin.settings.eventUser.tz.paris')}</SelectItem>
+                      <SelectItem value="America/New_York">{t('admin.settings.eventUser.tz.newYork')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
               <div className="flex items-center space-x-2 pt-2">
                 <Switch id="allowPublicSubmissions" name="allowPublicSubmissions" checked={settings.allowPublicSubmissions} onCheckedChange={(checked) => handleSwitchChange("allowPublicSubmissions", checked)} />
-                <Label htmlFor="allowPublicSubmissions">Allow Public Event Submissions</Label>
+                <Label htmlFor="allowPublicSubmissions">{t('admin.settings.eventUser.allowPublicSubmissions')}</Label>
               </div>
             </div>
             
-            {/* Notification Settings */}
             <div className="space-y-4 border p-4 rounded-lg">
-               <h3 className="text-lg font-medium text-primary flex items-center"><Bell className="mr-2 h-5 w-5" /> Notification Settings</h3>
+               <h3 className="text-lg font-medium text-primary flex items-center"><Bell className="mr-2 h-5 w-5" /> {t('admin.settings.notifications.title')}</h3>
                <div>
-                  <Label htmlFor="notificationEmail">System Notification Email</Label>
+                  <Label htmlFor="notificationEmail">{t('admin.settings.notifications.email')}</Label>
                   <Input id="notificationEmail" name="notificationEmail" type="email" value={settings.notificationEmail} onChange={handleChange} />
-                  <p className="text-xs text-muted-foreground mt-1">Email address used for sending system notifications (e.g., event reminders, password resets).</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.notifications.emailHint')}</p>
                </div>
             </div>
 
-             <p className="text-sm text-muted-foreground text-center">More settings categories (e.g., API Integrations, Security) would appear here in a full application.</p>
+             <p className="text-sm text-muted-foreground text-center">{t('admin.settings.moreSettingsHint')}</p>
 
           </CardContent>
           <CardFooter>
@@ -157,10 +154,10 @@ export default function SystemSettingsPage() {
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Saving Settings...
+                  {t('admin.settings.button.saving')}
                 </>
               ) : (
-                "Save Settings"
+                t('admin.settings.button.save')
               )}
             </Button>
           </CardFooter>
@@ -169,3 +166,4 @@ export default function SystemSettingsPage() {
     </div>
   );
 }
+

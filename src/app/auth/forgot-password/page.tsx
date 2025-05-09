@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,6 +19,7 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/useTranslation";
 
 // Placeholder for server action
 async function requestPasswordReset(data: ForgotPasswordFormData) {
@@ -29,6 +31,7 @@ async function requestPasswordReset(data: ForgotPasswordFormData) {
 export default function ForgotPasswordPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm<ForgotPasswordFormData>({
     resolver: zodResolver(forgotPasswordSchema),
@@ -43,14 +46,14 @@ export default function ForgotPasswordPage() {
       // const result = await requestPasswordReset(values); // Replace with actual server action
       await new Promise(resolve => setTimeout(resolve, 1500));
       toast({
-        title: "Password Reset Requested",
-        description: "If an account exists for this email, a password reset link has been sent. (This is a demo)",
+        title: t('forgotPassword.toast.requestSuccess.title'),
+        description: t('forgotPassword.toast.requestSuccess.description'),
       });
       form.reset();
     } catch (error) {
        toast({
-        title: "Request Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        title: t('forgotPassword.toast.requestFailed.title'),
+        description: error instanceof Error ? error.message : t('forgotPassword.toast.requestFailed.description'),
         variant: "destructive",
       });
     } finally {
@@ -62,9 +65,9 @@ export default function ForgotPasswordPage() {
     <div className="flex flex-col items-center justify-center py-12">
       <Card className="w-full max-w-md mx-auto shadow-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">Forgot Password?</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">{t('forgotPassword.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
-            No worries! Enter your email address and we&apos;ll send you a link to reset your password.
+            {t('forgotPassword.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -75,9 +78,9 @@ export default function ForgotPasswordPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email Address</FormLabel>
+                    <FormLabel>{t('registerForm.label.email')}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="example@domain.com" {...field} />
+                      <Input type="email" placeholder={t('registerForm.placeholder.email')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -87,10 +90,10 @@ export default function ForgotPasswordPage() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Sending...
+                    {t('forgotPassword.button.sending')}
                   </>
                 ) : (
-                  "Send Reset Link"
+                  t('forgotPassword.button.sendResetLink')
                 )}
               </Button>
             </form>
@@ -98,11 +101,12 @@ export default function ForgotPasswordPage() {
         </CardContent>
       </Card>
        <p className="mt-8 text-center text-sm text-foreground/80">
-        Remember your password?{" "}
+        {t('auth.rememberPassword')}{" "}
         <Link href="/auth/login" className="font-medium text-primary hover:underline">
-          Sign in
+          {t('auth.signInLink')}
         </Link>
       </p>
     </div>
   );
 }
+

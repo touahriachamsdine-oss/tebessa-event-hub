@@ -28,16 +28,12 @@ import { FACULTY_OPTIONS } from "@/constants";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/useTranslation";
 
 // Placeholder for server action
 async function registerUser(data: RegisterFormData) {
   console.log("Registering user:", data);
-  // Simulate API call
   await new Promise(resolve => setTimeout(resolve, 2000));
-  // Simulate success or error
-  // if (Math.random() > 0.5) {
-  //   throw new Error("Failed to register. Please try again.");
-  // }
   return { success: true, message: "Registration successful! Please check your email to verify." };
 }
 
@@ -47,6 +43,7 @@ export default function RegisterForm() {
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -66,19 +63,17 @@ export default function RegisterForm() {
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
     try {
-      // const result = await registerUser(values); // Replace with actual server action call
-      // For now, simulate success:
       await new Promise(resolve => setTimeout(resolve, 1500));
       toast({
-        title: "Registration Submitted!",
-        description: "Your registration is being processed. (This is a demo)",
+        title: t('registerForm.toast.registrationSubmitted.title'),
+        description: t('registerForm.toast.registrationSubmitted.description'),
         variant: "default",
       });
-      form.reset(); // Reset form on success
+      form.reset(); 
     } catch (error) {
       toast({
-        title: "Registration Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        title: t('registerForm.toast.registrationFailed.title'),
+        description: error instanceof Error ? error.message : t('registerForm.toast.registrationFailed.description'),
         variant: "destructive",
       });
     } finally {
@@ -89,9 +84,9 @@ export default function RegisterForm() {
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-2xl">
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold text-primary">Create an Account</CardTitle>
+        <CardTitle className="text-3xl font-bold text-primary">{t('registerForm.title')}</CardTitle>
         <CardDescription className="text-foreground/80">
-          Join Tebessa Event Hub today! Fill in your details below.
+          {t('registerForm.description')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -103,9 +98,9 @@ export default function RegisterForm() {
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Name</FormLabel>
+                    <FormLabel>{t('registerForm.label.name')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your first name" {...field} />
+                      <Input placeholder={t('registerForm.placeholder.name')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -116,9 +111,9 @@ export default function RegisterForm() {
                 name="familyName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Family Name</FormLabel>
+                    <FormLabel>{t('registerForm.label.familyName')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="Enter your family name" {...field} />
+                      <Input placeholder={t('registerForm.placeholder.familyName')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -130,9 +125,9 @@ export default function RegisterForm() {
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Email Address</FormLabel>
+                  <FormLabel>{t('registerForm.label.email')}</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="example@domain.com" {...field} />
+                    <Input type="email" placeholder={t('registerForm.placeholder.email')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -143,20 +138,20 @@ export default function RegisterForm() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Password</FormLabel>
+                  <FormLabel>{t('registerForm.label.password')}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input 
                         type={showPassword ? "text" : "password"}
-                        placeholder="Enter your password" 
+                        placeholder={t('registerForm.placeholder.password')} 
                         {...field} 
-                        className="pr-10"
+                        className="pr-10 rtl:pl-10 rtl:pr-3"
                       />
                       <Button 
                         type="button" 
                         variant="ghost" 
                         size="sm" 
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                         onClick={() => setShowPassword(!showPassword)}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -164,7 +159,7 @@ export default function RegisterForm() {
                     </div>
                   </FormControl>
                   <FormDescription>
-                    Min. 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 special char.
+                    {t('registerForm.description.password')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -175,20 +170,20 @@ export default function RegisterForm() {
               name="confirmPassword"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Confirm Password</FormLabel>
+                  <FormLabel>{t('registerForm.label.confirmPassword')}</FormLabel>
                   <FormControl>
                      <div className="relative">
                       <Input 
                         type={showConfirmPassword ? "text" : "password"}
-                        placeholder="Confirm your password" 
+                        placeholder={t('registerForm.placeholder.confirmPassword')}
                         {...field} 
-                        className="pr-10"
+                        className="pr-10 rtl:pl-10 rtl:pr-3"
                       />
                       <Button 
                         type="button" 
                         variant="ghost" 
                         size="sm" 
-                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                        className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                       >
                         {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -204,9 +199,9 @@ export default function RegisterForm() {
               name="phoneNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Phone Number</FormLabel>
+                  <FormLabel>{t('registerForm.label.phoneNumber')}</FormLabel>
                   <FormControl>
-                    <Input type="tel" placeholder="+1 (555) 123-4567" {...field} />
+                    <Input type="tel" placeholder={t('registerForm.placeholder.phoneNumber')} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -217,19 +212,19 @@ export default function RegisterForm() {
               name="role"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Role</FormLabel>
+                  <FormLabel>{t('registerForm.label.role')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select your role" />
+                        <SelectValue placeholder={t('registerForm.placeholder.role')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
                       {Object.values(UserRole)
-                        .filter(role => role !== UserRole.ADMIN) // Exclude ADMIN from options
+                        .filter(role => role !== UserRole.ADMIN) 
                         .map((role) => (
                         <SelectItem key={role} value={role}>
-                          {role}
+                          {role === UserRole.STUDENT ? t('registerForm.userRoles.student') : t('registerForm.userRoles.teacher')}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -243,11 +238,11 @@ export default function RegisterForm() {
               name="faculty"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Faculty</FormLabel>
+                  <FormLabel>{t('registerForm.label.faculty')}</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select your faculty" />
+                        <SelectValue placeholder={t('registerForm.placeholder.faculty')} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -267,41 +262,26 @@ export default function RegisterForm() {
               name="startupAffiliation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Startup Affiliation (Optional)</FormLabel>
+                  <FormLabel>{t('registerForm.label.startupAffiliation')}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Your startup name" {...field} />
+                    <Input placeholder={t('registerForm.placeholder.startupAffiliation')} {...field} />
                   </FormControl>
                   <FormDescription>
-                    If you are affiliated with a startup, please enter its name.
+                    {t('registerForm.description.startupAffiliation')}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
             
-            {/* Placeholder for Profile Picture
-            <FormField
-              control={form.control}
-              name="profilePicture"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Profile Picture (Optional)</FormLabel>
-                  <FormControl>
-                    <Input type="file" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            /> */}
-
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Registering...
+                  {t('registerForm.button.registering')}
                 </>
               ) : (
-                "Create Account"
+                t('registerForm.button.createAccount')
               )}
             </Button>
           </form>
@@ -310,3 +290,4 @@ export default function RegisterForm() {
     </Card>
   );
 }
+

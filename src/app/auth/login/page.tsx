@@ -21,26 +21,26 @@ import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { UserRole } from "@/types"; 
 import { useRouter } from "next/navigation"; 
+import { useTranslation } from "@/hooks/useTranslation";
 
 // Placeholder for server action
-async function loginUser(data: LoginFormData): Promise<{ success: boolean; message: string; role?: UserRole; email?: string }> {
+async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string }> {
   console.log("Logging in user:", data);
   await new Promise(resolve => setTimeout(resolve, 1500));
 
   if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
     console.log("Admin 'chams' logging in:", data.email);
-    return { success: true, message: "Admin login successful! Redirecting...", role: UserRole.ADMIN, email: data.email };
+    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
   }
   
   if (data.email === "student@example.com" && data.password === "Password123!") {
-    return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT, email: data.email };
+    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.student", role: UserRole.STUDENT, email: data.email };
   }
   if (data.email === "teacher@example.com" && data.password === "Password123!") {
-    return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER, email: data.email };
+    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.teacher", role: UserRole.TEACHER, email: data.email };
   }
   
-  // Default generic success for demo purposes if not admin and not explicitly other roles
-  return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT, email: data.email }; // Default to student for other demo logins
+  return { success: true, messageKey: "loginForm.toast.loginSuccess.description.general", role: UserRole.STUDENT, email: data.email }; 
 }
 
 export default function LoginPage() {
@@ -48,6 +48,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter(); 
+  const { t } = useTranslation();
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -63,44 +64,28 @@ export default function LoginPage() {
       const result = await loginUser(values);
       if (result.success && result.role && result.email) {
         localStorage.setItem('loggedInUser', JSON.stringify({ email: result.email, role: result.role }));
-        // Dispatch a custom event that the header can listen to for immediate update
         window.dispatchEvent(new CustomEvent('authChange'));
 
-
-        let toastMessage = "Redirecting...";
-        let toastTitle = "Login Successful!";
         let redirectPath = "/events"; 
-
-        if (result.role === UserRole.ADMIN) {
-          toastMessage = "Admin successfully logged in! Redirecting to Admin Panel...";
-          toastTitle = "Admin Login Successful!";
-          redirectPath = "/admin";
-        } else if (result.role === UserRole.STUDENT) {
-          toastMessage = "Student successfully logged in! Redirecting to events...";
-          redirectPath = "/events";
-        } else if (result.role === UserRole.TEACHER) {
-          toastMessage = "Teacher successfully logged in! Redirecting to events...";
-          redirectPath = "/events";
-        }
+        if (result.role === UserRole.ADMIN) redirectPath = "/admin";
         
         toast({
-          title: toastTitle,
-          description: toastMessage,
+          title: t('loginForm.toast.loginSuccess.title'),
+          description: t(result.messageKey),
         });
         
         router.push(redirectPath); 
-        // form.reset(); // Let user see details until redirect
       } else {
          toast({
-          title: "Login Failed",
-          description: result.message,
+          title: t('loginForm.toast.loginFailed.title'),
+          description: t(result.messageKey), // Assuming messageKey is for failure too
           variant: "destructive",
         });
       }
     } catch (error) {
       toast({
-        title: "Login Failed",
-        description: error instanceof Error ? error.message : "An unexpected error occurred.",
+        title: t('loginForm.toast.loginFailed.title'),
+        description: error instanceof Error ? error.message : t('loginForm.toast.loginFailed.description'),
         variant: "destructive",
       });
     } finally {
@@ -112,9 +97,9 @@ export default function LoginPage() {
     <div className="flex flex-col items-center justify-center py-12">
       <Card className="w-full max-w-md mx-auto shadow-2xl">
         <CardHeader className="text-center">
-          <CardTitle className="text-3xl font-bold text-primary">Welcome Back!</CardTitle>
+          <CardTitle className="text-3xl font-bold text-primary">{t('loginForm.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
-            Sign in to continue to Tebessa Event Hub.
+            {t('loginForm.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -125,9 +110,9 @@ export default function LoginPage() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email Address</FormLabel>
+                    <FormLabel>{t('registerForm.label.email')}</FormLabel>
                     <FormControl>
-                      <Input type="email" placeholder="example@domain.com" {...field} />
+                      <Input type="email" placeholder={t('registerForm.placeholder.email')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -138,20 +123,20 @@ export default function LoginPage() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Password</FormLabel>
+                    <FormLabel>{t('registerForm.label.password')}</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Input 
                           type={showPassword ? "text" : "password"}
-                          placeholder="Enter your password" 
+                          placeholder={t('registerForm.placeholder.password')}
                           {...field} 
-                          className="pr-10"
+                          className="pr-10 rtl:pl-10 rtl:pr-3"
                         />
                         <Button 
                           type="button" 
                           variant="ghost" 
                           size="sm" 
-                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                           onClick={() => setShowPassword(!showPassword)}
                         >
                           {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -164,17 +149,17 @@ export default function LoginPage() {
               />
               <div className="flex items-center justify-between">
                 <Link href="/auth/forgot-password" className="text-sm text-primary hover:underline">
-                  Forgot password?
+                  {t('loginForm.forgotPasswordLink')}
                 </Link>
               </div>
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Signing In...
+                    {t('loginForm.button.signingIn')}
                   </>
                 ) : (
-                  "Sign In"
+                  t('loginForm.button.signIn')
                 )}
               </Button>
             </form>
@@ -182,9 +167,9 @@ export default function LoginPage() {
         </CardContent>
       </Card>
       <p className="mt-8 text-center text-sm text-foreground/80">
-        Don&apos;t have an account?{" "}
+        {t('auth.dontHaveAccount')}{" "}
         <Link href="/auth/register" className="font-medium text-primary hover:underline">
-          Sign up
+          {t('auth.signUpLink')}
         </Link>
       </p>
     </div>

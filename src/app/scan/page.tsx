@@ -12,6 +12,7 @@ import Link from 'next/link';
 import type { AppUser, AttendanceStatus } from '@/types';
 import { getEventById } from '@/data/events';
 import { addAttendanceEntry, getLatestUserAttendanceForEvent } from '@/data/attendance';
+import { useTranslation } from '@/hooks/useTranslation';
 
 interface LoggedInUser {
   email: string;
@@ -31,6 +32,7 @@ export default function ScanQrPage() {
   const [currentUser, setCurrentUser] = useState<LoggedInUser | null>(null);
 
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     try {
@@ -47,8 +49,8 @@ export default function ScanQrPage() {
   const startScan = () => {
     if (!currentUser) {
       toast({
-        title: 'Login Required',
-        description: 'You must be logged in to scan QR codes for attendance.',
+        title: t('scanQr.loginRequired.title'),
+        description: t('scanQr.loginRequired.description'),
         variant: 'destructive',
       });
       return;
@@ -61,10 +63,11 @@ export default function ScanQrPage() {
   const processAttendance = (userId: string, eventId: string) => {
     const event = getEventById(eventId);
     if (!event) {
-      setError(`Event with ID ${eventId} not found.`);
+      const eventNotFoundMsg = t('scanQr.error.eventNotFound.description', { eventId });
+      setError(eventNotFoundMsg);
       toast({
-        title: 'Scan Error',
-        description: `Event with ID ${eventId} not found.`,
+        title: t('scanQr.error.eventNotFound.title'),
+        description: eventNotFoundMsg,
         variant: 'destructive',
       });
       setIsScanning(false);
@@ -77,16 +80,17 @@ export default function ScanQrPage() {
 
     try {
       addAttendanceEntry(userId, eventId, newStatus);
+      const statusMsg = newStatus === 'checked_in' ? t('scanQr.success.checkedIn') : t('scanQr.success.checkedOut');
       toast({
-        title: `Attendance Logged!`,
-        description: `Successfully ${newStatus === 'checked_in' ? 'checked in to' : 'checked out from'} "${event.title}".`,
+        title: t('scanQr.success.attendanceLogged.title'),
+        description: `${statusMsg} "${event.title}".`,
       });
     } catch (e) {
       console.error("Error logging attendance:", e);
-      setError("Failed to log attendance. Please try again.");
+      setError(t('scanQr.error.attendanceFailed.description'));
       toast({
-        title: 'Attendance Error',
-        description: 'Could not log attendance. Please try again.',
+        title: t('scanQr.error.attendanceFailed.title'),
+        description: t('scanQr.error.attendanceFailed.description'),
         variant: 'destructive',
       });
     }
@@ -94,16 +98,16 @@ export default function ScanQrPage() {
   };
 
   useEffect(() => {
-    if (!currentUser) return; // Don't initialize camera if not logged in
+    if (!currentUser) return; 
 
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setError("Media Devices API not available in this browser.");
+        setError(t('scanQr.cameraError.mediaApiUnavailable'));
         setHasCameraPermission(false);
         toast({
           variant: 'destructive',
-          title: 'Unsupported Browser',
-          description: 'QR code scanning is not supported by your browser.',
+          title: t('scanQr.cameraError.unsupportedBrowser.title'),
+          description: t('scanQr.cameraError.unsupportedBrowser.description'),
         });
         return;
       }
@@ -116,30 +120,29 @@ export default function ScanQrPage() {
           videoRef.current.srcObject = stream;
           videoRef.current.onloadedmetadata = () => {
              if (videoRef.current) videoRef.current.play();
-             // Do not auto-start scan, wait for button press
           }
         }
       } catch (err) {
         console.error('Error accessing camera:', err);
         setHasCameraPermission(false);
-        let title = 'Camera Access Denied';
-        let description = 'Please enable camera permissions in your browser settings to use the scanner.';
+        let toastTitle = t('scanQr.cameraError.generic.title');
+        let toastDescription = t('scanQr.cameraError.generic.description');
         if (err instanceof Error) {
           if (err.name === "NotAllowedError") {
-            // Specific error for permission denied
+            toastTitle = t('scanQr.cameraError.permissionDenied.title');
+            toastDescription = t('scanQr.cameraError.permissionDenied.description');
           } else if (err.name === "NotFoundError") {
-            title = 'No Camera Found';
-            description = 'No camera was found on your device. Please connect a camera and try again.';
+            toastTitle = t('scanQr.cameraError.notFound.title');
+            toastDescription = t('scanQr.cameraError.notFound.description');
           } else {
-            title = 'Camera Error';
-            description = `Could not access the camera: ${err.message}`;
+            toastDescription = `${t('scanQr.cameraError.generic.description')}: ${err.message}`;
           }
         }
-        setError(description);
+        setError(toastDescription);
         toast({
           variant: 'destructive',
-          title: title,
-          description: description,
+          title: toastTitle,
+          description: toastDescription,
         });
       }
     };
@@ -159,7 +162,7 @@ export default function ScanQrPage() {
         videoRef.current.srcObject = null;
       }
     };
-  }, [toast, currentUser]);
+  }, [toast, currentUser, t]);
 
   useEffect(() => {
     if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !currentUser) {
@@ -188,16 +191,16 @@ export default function ScanQrPage() {
 
                 if (code && code.data) {
                     setScannedData(code.data);
-                    setIsScanning(false); // Stop scanning loop
+                    setIsScanning(false); 
 
                     if (code.data.startsWith("event_id:")) {
                       const eventId = code.data.substring("event_id:".length);
                       processAttendance(currentUser.email, eventId);
                     } else {
-                      setError("Invalid QR code format. Expected 'event_id:...'");
+                      setError(t('scanQr.error.invalidQr.description'));
                       toast({
-                        title: 'Invalid QR Code',
-                        description: "This QR code is not a valid event attendance code.",
+                        title: t('scanQr.error.invalidQr.title'),
+                        description: t('scanQr.error.invalidQr.description'),
                         variant: 'destructive',
                       });
                     }
@@ -223,7 +226,8 @@ export default function ScanQrPage() {
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  }, [isScanning, hasCameraPermission, toast, currentUser, processAttendance]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isScanning, hasCameraPermission, currentUser, processAttendance, t]);
 
 
   if (!currentUser) {
@@ -231,15 +235,15 @@ export default function ScanQrPage() {
       <div className="flex flex-col items-center justify-center py-12">
         <Card className="w-full max-w-md text-center shadow-xl">
           <CardHeader>
-            <CardTitle className="text-2xl font-bold text-primary">Login Required</CardTitle>
+            <CardTitle className="text-2xl font-bold text-primary">{t('scanQr.loginRequired.title')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-foreground/80 mb-6">
-              Please log in to use the QR code scanner for event attendance.
+              {t('scanQr.loginRequired.description')}
             </p>
             <Button asChild className="w-full">
               <Link href="/auth/login">
-                <LogIn className="mr-2 h-4 w-4" /> Login
+                <LogIn className="mr-2 h-4 w-4" /> {t('scanQr.loginRequired.button')}
               </Link>
             </Button>
           </CardContent>
@@ -253,10 +257,10 @@ export default function ScanQrPage() {
       <Card className="w-full max-w-2xl shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary flex items-center justify-center">
-            <QrCode className="mr-2 h-8 w-8" /> QR Code Scanner
+            <QrCode className="mr-2 h-8 w-8" /> {t('scanQr.title')}
           </CardTitle>
           <CardDescription className="text-foreground/80">
-            Point your camera at an event QR code to log your attendance.
+            {t('scanQr.description')}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center space-y-4">
@@ -271,13 +275,13 @@ export default function ScanQrPage() {
             {hasCameraPermission === false && (
                <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-primary-foreground p-4">
                   <VideoOff className="h-16 w-16 mb-4" />
-                  <p className="text-lg font-semibold">Camera Access Required</p>
-                  <p className="text-sm text-center">{error || "Please enable camera permissions."}</p>
+                  <p className="text-lg font-semibold">{t('scanQr.video.permissionRequired')}</p>
+                  <p className="text-sm text-center">{error || t('scanQr.video.enablePermission')}</p>
               </div>
             )}
-             {hasCameraPermission === undefined && currentUser && ( // Show only if user is logged in but camera still initializing
+             {hasCameraPermission === undefined && currentUser && ( 
                <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
-                  <p className="text-foreground/80">Initializing camera...</p>
+                  <p className="text-foreground/80">{t('scanQr.video.initializing')}</p>
               </div>
             )}
           </div>
@@ -285,22 +289,22 @@ export default function ScanQrPage() {
 
           {hasCameraPermission && (
             <Button onClick={startScan} disabled={isScanning || !hasCameraPermission} className="w-full md:w-auto">
-              {isScanning ? "Scanning..." : "Start Scan"}
+              {isScanning ? t('scanQr.button.scanning') : t('scanQr.button.startScan')}
             </Button>
           )}
 
-          {scannedData && !isScanning && ( // Show last scanned data only if not currently scanning
+          {scannedData && !isScanning && ( 
             <Alert variant="default" className="w-full">
               <QrCode className="h-4 w-4" />
-              <AlertTitle>Last Scan Attempt</AlertTitle>
+              <AlertTitle>{t('scanQr.scanResult.title')}</AlertTitle>
               <AlertDescription className="break-all">
-                Raw Scanned Data: <strong>{scannedData}</strong>
+                {t('scanQr.scanResult.rawData')}: <strong>{scannedData}</strong>
               </AlertDescription>
             </Alert>
           )}
           {error && (
              <Alert variant="destructive" className="w-full">
-              <AlertTitle>Scan Error</AlertTitle>
+              <AlertTitle>{t('scanQr.error.invalidQr.title')}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -309,3 +313,4 @@ export default function ScanQrPage() {
     </div>
   );
 }
+

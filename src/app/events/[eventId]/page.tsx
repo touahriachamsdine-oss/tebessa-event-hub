@@ -1,47 +1,71 @@
 
+"use client"; // Added "use client" to use useTranslation hook
+
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { notFound } from "next/navigation";
-import type { Event } from "@/types/event"; // Import Event type
-import { getEventById as fetchEventById } from "@/data/events"; // Use shared data fetching
+import { notFound, useParams } from "next/navigation"; // useParams for client component
+import type { Event } from "@/types/event"; 
+import { getEventById as fetchEventById } from "@/data/events"; 
 import { format } from "date-fns";
+import React, { useEffect, useState } from 'react'; // For client component
+import { useTranslation } from "@/hooks/useTranslation"; // For localization
 
-// Helper function to format HH:MM time to AM/PM
-const formatTimeToAMPM = (timeStr: string | undefined): string => {
-  if (!timeStr) return "N/A";
-  const [hours, minutes] = timeStr.split(':');
-  const h = parseInt(hours, 10);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const formattedHours = h % 12 || 12;
-  return `${formattedHours}:${minutes} ${ampm}`;
-};
+export default function EventDetailPage() {
+  const params = useParams();
+  const eventId = params.eventId as string;
+  const { t } = useTranslation();
+  const [event, setEvent] = useState<Event | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-// Helper function to format YYYY-MM-DD date string
-const formatDateDisplay = (dateStr: string | undefined): string => {
-  if (!dateStr) return "N/A";
-  try {
-    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
-  } catch (error) {
-    console.error("Error formatting date:", dateStr, error);
-    return dateStr;
+  // Helper function to format HH:MM time to AM/PM
+  const formatTimeToAMPM = (timeStr: string | undefined): string => {
+    if (!timeStr) return t('general.na');
+    const [hours, minutes] = timeStr.split(':');
+    const h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const formattedHours = h % 12 || 12;
+    return `${formattedHours}:${minutes} ${ampm}`;
+  };
+
+  // Helper function to format YYYY-MM-DD date string
+  const formatDateDisplay = (dateStr: string | undefined): string => {
+    if (!dateStr) return t('general.na');
+    try {
+      return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+    } catch (error) {
+      console.error("Error formatting date:", dateStr, error);
+      return dateStr;
+    }
+  };
+
+  useEffect(() => {
+    if (eventId) {
+      const fetchedEvent = fetchEventById(eventId);
+      if (fetchedEvent) {
+        setEvent(fetchedEvent);
+      } else {
+        notFound();
+      }
+      setIsLoading(false);
+    }
+  }, [eventId]);
+
+  if (isLoading) {
+    // You can add a loader here if needed
+    return <div>Loading...</div>;
   }
-};
-
-// This is now an async Server Component by default in App Router
-export default async function EventDetailPage({ params }: { params: { eventId: string } }) {
-  const event: Event | undefined = await (async () => {
-    return fetchEventById(params.eventId);
-  })();
 
   if (!event) {
-    notFound();
+    // This should ideally be handled by notFound() before this point,
+    // but as a fallback:
+    return notFound();
   }
 
-  const qrCodeData = `event_id:${event.id}`; // Simplified QR Code Data
+  const qrCodeData = `event_id:${event.id}`; 
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrCodeData)}`;
 
   return (
@@ -49,7 +73,7 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
        <Button asChild variant="outline" className="mb-6">
         <Link href="/events">
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Events
+          {t('eventDetail.backToEvents')}
         </Link>
       </Button>
 
@@ -66,7 +90,7 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
                 layout="fill"
                 objectFit="cover"
                 data-ai-hint={event.imageHint || "event image"}
-                priority // Prioritize LCP image
+                priority 
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center" data-ai-hint="event placeholder">
@@ -81,14 +105,14 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
               <CalendarDays className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
               <div>
-                <p className="font-semibold text-foreground">Date & Time</p>
+                <p className="font-semibold text-foreground">{t('eventDetail.dateTimeLabel')}</p>
                 <p className="text-foreground/80">{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</p>
               </div>
             </div>
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
               <MapPin className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
               <div>
-                <p className="font-semibold text-foreground">Location</p>
+                <p className="font-semibold text-foreground">{t('eventDetail.locationLabel')}</p>
                 <p className="text-foreground/80">{event.location}</p>
               </div>
             </div>
@@ -99,22 +123,22 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
           <div className="text-center">
             <h3 className="text-2xl font-semibold mb-3 text-foreground/90 flex items-center justify-center">
               <QrCode className="mr-2 h-7 w-7 text-primary" />
-              Event QR Code
+              {t('eventDetail.qrCodeSectionTitle')}
             </h3>
             <p className="text-base text-muted-foreground mb-6">
-              Scan this QR code for event check-in or to get event details.
+              {t('eventDetail.qrCodeDescription')}
             </p>
             <div className="flex justify-center items-center p-6 bg-card border border-border rounded-lg shadow-inner">
               <Image 
                 src={qrCodeUrl} 
-                alt={`QR Code for ${event.title}`} 
+                alt={t('eventDetail.imageAlt.qrCode', { eventName: event.title })}
                 width={250} 
                 height={250}
                 className="rounded-md border"
                 data-ai-hint="event qrcode"
               />
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">Data: {qrCodeData}</p>
+            <p className="mt-4 text-xs text-muted-foreground">{t('eventDetail.qrCodeDataLabel')}: {qrCodeData}</p>
           </div>
         </CardContent>
         <CardFooter className="mt-4">
@@ -124,3 +148,4 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
     </div>
   );
 }
+

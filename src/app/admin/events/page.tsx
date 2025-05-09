@@ -25,9 +25,10 @@ import { Input } from '@/components/ui/input';
 import type { Event } from '@/types/event';
 import { getEvents, saveEvents } from '@/data/events';
 import { format } from 'date-fns';
+import { useTranslation } from '@/hooks/useTranslation';
 
-const formatTimeToAMPM = (timeStr: string | undefined): string => {
-  if (!timeStr) return "N/A";
+const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => string): string => {
+  if (!timeStr) return t('admin.events.general.na');
   const [hours, minutes] = timeStr.split(':');
   const h = parseInt(hours, 10);
   const ampm = h >= 12 ? 'PM' : 'AM';
@@ -35,8 +36,8 @@ const formatTimeToAMPM = (timeStr: string | undefined): string => {
   return `${formattedHours}:${minutes} ${ampm}`;
 };
 
-const formatDateDisplay = (dateStr: string | undefined): string => {
-  if (!dateStr) return "N/A";
+const formatDateDisplay = (dateStr: string | undefined, t: (key: string) => string): string => {
+  if (!dateStr) return t('admin.events.general.na');
   // Assuming dateStr is 'YYYY-MM-DD'. Add 'T00:00:00' to ensure correct date parsing across timezones.
   try {
     return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
@@ -52,6 +53,7 @@ export default function AdminEventsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const router = useRouter();
+  const { t } = useTranslation();
 
   useEffect(() => {
     setEvents(getEvents());
@@ -66,12 +68,13 @@ export default function AdminEventsPage() {
   }, []);
 
   const handleDeleteEvent = (eventId: string) => {
+    const eventToDelete = events.find(event => event.id === eventId);
     const updatedEvents = events.filter(event => event.id !== eventId);
     setEvents(updatedEvents);
     saveEvents(updatedEvents); // Persist changes (simulated)
     toast({
-      title: "Event Deleted",
-      description: `Event (ID: ${eventId}) has been removed.`,
+      title: t('admin.events.toast.eventDeleted.title'),
+      description: t('admin.events.toast.eventDeleted.description', { eventTitle: eventToDelete?.title || eventId }),
       variant: "default"
     });
   };
@@ -83,16 +86,16 @@ export default function AdminEventsPage() {
   const filteredEvents = events.filter(event =>
     event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     event.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (event.date && formatDateDisplay(event.date).toLowerCase().includes(searchTerm.toLowerCase()))
+    (event.date && formatDateDisplay(event.date, t).toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-primary">Event Management</h1>
+          <h1 className="text-3xl font-bold text-primary">{t('admin.events.title')}</h1>
           <p className="text-foreground/80">
-            Add, view, edit, and delete events.
+            {t('admin.events.description')}
           </p>
         </div>
       </div>
@@ -104,15 +107,15 @@ export default function AdminEventsPage() {
                     <Search className="h-5 w-5 text-muted-foreground" />
                     <Input
                         type="text"
-                        placeholder="Search events..."
+                        placeholder={t('admin.events.searchPlaceholder')}
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="flex-grow sm:max-w-md"
                     />
                 </div>
                 <Button asChild className="shadow-md hover:shadow-lg transition-shadow w-full sm:w-auto">
-                  <Link href="/events/create"> {/* Consider making this /admin/events/create if admin specific */}
-                    <PlusCircle className="mr-2 h-5 w-5" /> Add New Event
+                  <Link href="/events/create"> 
+                    <PlusCircle className="mr-2 h-5 w-5" /> {t('admin.events.addNewEvent')}
                   </Link>
                 </Button>
             </div>
@@ -121,10 +124,10 @@ export default function AdminEventsPage() {
           {filteredEvents.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground">
               <p>
-                {events.length === 0 ? "No events have been created yet." : "No events match your search criteria."}
+                {events.length === 0 ? t('admin.events.noEventsYet') : t('admin.events.noEventsMatch')}
               </p>
                {events.length > 0 && searchTerm && (
-                 <Button variant="link" onClick={() => setSearchTerm('')}>Clear search</Button>
+                 <Button variant="link" onClick={() => setSearchTerm('')}>{t('admin.events.clearSearch')}</Button>
                )}
             </div>
           ) : (
@@ -132,11 +135,11 @@ export default function AdminEventsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-[80px] sm:w-[100px]">Image</TableHead>
-                    <TableHead>Title</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Location</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead className="w-[80px] sm:w-[100px]">{t('admin.events.table.image')}</TableHead>
+                    <TableHead>{t('admin.events.table.title')}</TableHead>
+                    <TableHead>{t('admin.events.table.dateTime')}</TableHead>
+                    <TableHead>{t('admin.events.table.location')}</TableHead>
+                    <TableHead className="text-right">{t('admin.events.table.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -146,7 +149,7 @@ export default function AdminEventsPage() {
                         {event.imageUrl ? (
                            <Image
                             src={event.imageUrl}
-                            alt={event.title}
+                            alt={t('admin.events.imageAlt', {eventTitle: event.title})}
                             width={80}
                             height={50}
                             className="rounded-md object-cover aspect-[16/10]"
@@ -170,29 +173,29 @@ export default function AdminEventsPage() {
                         )}
                       </TableCell>
                       <TableCell className="font-medium min-w-[150px]">{event.title}</TableCell>
-                      <TableCell className="min-w-[180px]">{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</TableCell>
+                      <TableCell className="min-w-[180px]">{formatDateDisplay(event.date, t)} &bull; {formatTimeToAMPM(event.time, t)}</TableCell>
                       <TableCell className="min-w-[200px]">{event.location}</TableCell>
                       <TableCell className="text-right space-x-1 sm:space-x-2">
                         <Button variant="outline" size="sm" onClick={() => handleEditEventNavigation(event.id)}>
-                          <Edit className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">Edit</span>
+                          <Edit className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">{t('admin.events.edit')}</span>
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="destructive" size="sm">
-                              <Trash2 className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">Delete</span>
+                              <Trash2 className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">{t('admin.events.delete')}</span>
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                              <AlertDialogTitle>{t('admin.events.deleteDialog.title')}</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete the event &quot;{event.title}&quot;.
+                                {t('admin.events.deleteDialog.description', { eventTitle: event.title })}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
+                              <AlertDialogCancel>{t('admin.events.deleteDialog.cancel')}</AlertDialogCancel>
                               <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
-                                Yes, delete event
+                                {t('admin.events.deleteDialog.confirm')}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
@@ -209,3 +212,4 @@ export default function AdminEventsPage() {
     </div>
   );
 }
+

@@ -406,5 +406,8 @@
   "eventDetail.qrCodeSectionTitle": "رمز QR للفعالية",
   "eventDetail.qrCodeDescription": "امسح رمز QR هذا لتسجيل الدخول للفعالية أو للحصول على تفاصيل الفعالية.",
   "eventDetail.qrCodeDataLabel": "البيانات",
-  "eventDetail.imageAlt.qrCode": "رمز QR لـ {{eventName}}"
+  "eventDetail.imageAlt.qrCode": "رمز QR لـ {{eventName}}",
+  "loadingAdminArea": "جاري تحميل منطقة الإدارة...",
+  "unauthorizedAccess": "غير مصرح به. جاري التوجيه لتسجيل الدخول..."
 }
+

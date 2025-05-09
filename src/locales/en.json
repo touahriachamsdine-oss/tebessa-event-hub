@@ -406,5 +406,8 @@
   "eventDetail.qrCodeSectionTitle": "Event QR Code",
   "eventDetail.qrCodeDescription": "Scan this QR code for event check-in or to get event details.",
   "eventDetail.qrCodeDataLabel": "Data",
-  "eventDetail.imageAlt.qrCode": "QR Code for {{eventName}}"
+  "eventDetail.imageAlt.qrCode": "QR Code for {{eventName}}",
+  "loadingAdminArea": "Loading Admin Area...",
+  "unauthorizedAccess": "Unauthorized. Redirecting to login..."
 }
+

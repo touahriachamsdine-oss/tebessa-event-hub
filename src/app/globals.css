@@ -2,37 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    /* Page Level Colors (as per request) */
+    --page-level-background-light: 48 89% 50%; /* #f1c40f yellow */
+    --page-level-foreground-light: 0 0% 100%; /* #ffffff white (text on yellow) */
+    
+    /* Component Level Colors (for readability) */
+    --background: 0 0% 100%; /* White background for components like Card, Input */
+    --foreground: 275 30% 25%; /* Dark Purple text for components (on white bg) */
+
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 275 30% 25%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --popover-foreground: 275 30% 25%;
+
+    --primary: 275 47% 47%; /* #8e44ad purple */
+    --primary-foreground: 0 0% 100%; /* white text on purple */
+
+    --secondary: 275 40% 60%; /* Lighter purple for secondary actions */
+    --secondary-foreground: 0 0% 100%; /* white text */
+
+    --muted: 0 0% 96.1%; /* Default light gray for muted backgrounds */
+    --muted-foreground: 0 0% 45.1%; /* Default gray text for muted */
+
+    --accent: 275 50% 55%; /* A slightly more vibrant purple for accents like hover */
+    --accent-foreground: 0 0% 100%; /* white text */
+
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
+
+    --border: 0 0% 89.8%; /* Default light gray border for components */
+    --input: 275 40% 70%; /* Light purple border for inputs (border-input uses this) */
+    --ring: 275 47% 47%; /* Purple for focus rings */
+
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.5rem;
+
+    /* Sidebar variables (can be adjusted if sidebar is heavily themed later) */
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -42,31 +54,48 @@ body {
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
+    /* Page Level Colors - Dark Mode */
+    --page-level-background-dark: 275 10% 10%; /* Dark purple-ish */
+    --page-level-foreground-dark: 0 0% 95%; /* Light text */
+
+    /* Component Level Colors - Dark Mode */
+    --background: 275 10% 15%; /* Darker background for components */
+    --foreground: 0 0% 95%;    /* Light text for components */
+
+    --card: 275 10% 15%;
+    --card-foreground: 0 0% 95%;
+
+    --popover: 275 10% 15%;
+    --popover-foreground: 0 0% 95%;
+
+    --primary: 275 55% 65%; /* Lighter purple for dark mode */
+    --primary-foreground: 275 20% 10%; /* Dark purple text on light purple button */
+
+    --secondary: 275 45% 50%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+
+    --muted: 275 5% 25%;
+    --muted-foreground: 0 0% 60%;
+
+    --accent: 275 55% 65%;
+    --accent-foreground: 275 20% 10%;
+
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+
+    --border: 275 10% 25%;
+    --input: 275 30% 40%; /* Darker purple border for inputs */
+    --ring: 275 55% 65%;
+
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
+
+    /* Sidebar variables - Dark Mode */
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -83,6 +112,10 @@ body {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    /* Apply page-level background and foreground */
+    @apply bg-[hsl(var(--page-level-background-light))] text-[hsl(var(--page-level-foreground-light))];
+  }
+  .dark body {
+     @apply bg-[hsl(var(--page-level-background-dark))] text-[hsl(var(--page-level-foreground-dark))];
   }
 }

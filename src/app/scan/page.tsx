@@ -1,13 +1,13 @@
 
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import jsQR from 'jsqr';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { QrCode, VideoOff, LogIn } from 'lucide-react';
+import { QrCode, VideoOff, LogIn, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import type { AppUser, AttendanceStatus } from '@/types';
 import { getEventById } from '@/data/events';
@@ -22,6 +22,7 @@ interface LoggedInUser {
 export default function ScanQrPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
   const animationFrameId = useRef<number | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -30,6 +31,8 @@ export default function ScanQrPage() {
   const [error, setError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<LoggedInUser | null>(null);
+  const [isInitializingCamera, setIsInitializingCamera] = useState(true);
+
 
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -46,21 +49,14 @@ export default function ScanQrPage() {
     }
   }, []);
 
-  const startScan = () => {
-    if (!currentUser) {
-      toast({
-        title: t('scanQr.loginRequired.title'),
-        description: t('scanQr.loginRequired.description'),
-        variant: 'destructive',
-      });
-      return;
+  useEffect(() => {
+    if (canvasRef.current) {
+      ctxRef.current = canvasRef.current.getContext('2d', { willReadFrequently: true });
     }
-    setScannedData(null);
-    setError(null);
-    setIsScanning(true);
-  };
+  }, []);
 
-  const processAttendance = (userId: string, eventId: string) => {
+
+  const processAttendance = useCallback((userId: string, eventId: string) => {
     const event = getEventById(eventId);
     if (!event) {
       const eventNotFoundMsg = t('scanQr.error.eventNotFound.description', { eventId });
@@ -95,15 +91,34 @@ export default function ScanQrPage() {
       });
     }
     setIsScanning(false);
+  }, [t, toast]); // Dependencies for useCallback
+
+  const startScan = () => {
+    if (!currentUser) {
+      toast({
+        title: t('scanQr.loginRequired.title'),
+        description: t('scanQr.loginRequired.description'),
+        variant: 'destructive',
+      });
+      return;
+    }
+    setScannedData(null);
+    setError(null);
+    setIsScanning(true);
   };
 
   useEffect(() => {
-    if (!currentUser) return; 
+    if (!currentUser) {
+      setIsInitializingCamera(false);
+      return;
+    }
+    setIsInitializingCamera(true);
 
     const getCameraPermission = async () => {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         setError(t('scanQr.cameraError.mediaApiUnavailable'));
         setHasCameraPermission(false);
+        setIsInitializingCamera(false);
         toast({
           variant: 'destructive',
           title: t('scanQr.cameraError.unsupportedBrowser.title'),
@@ -119,7 +134,10 @@ export default function ScanQrPage() {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
           videoRef.current.onloadedmetadata = () => {
-             if (videoRef.current) videoRef.current.play();
+             if (videoRef.current) videoRef.current.play().catch(playError => {
+                console.error("Error playing video:", playError);
+                setError(t('scanQr.cameraError.generic.description') + `: ${playError.message}`);
+             });
           }
         }
       } catch (err) {
@@ -144,6 +162,8 @@ export default function ScanQrPage() {
           title: toastTitle,
           description: toastDescription,
         });
+      } finally {
+        setIsInitializingCamera(false);
       }
     };
 
@@ -155,6 +175,7 @@ export default function ScanQrPage() {
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
       }
       if (videoRef.current && videoRef.current.srcObject) {
         const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
@@ -165,7 +186,7 @@ export default function ScanQrPage() {
   }, [toast, currentUser, t]);
 
   useEffect(() => {
-    if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !currentUser) {
+    if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !ctxRef.current || !currentUser) {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
@@ -174,51 +195,75 @@ export default function ScanQrPage() {
 
     const video = videoRef.current;
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = ctxRef.current;
 
     const scanLoop = () => {
-      if (video.readyState === video.HAVE_ENOUGH_DATA && ctx) {
-        canvas.height = video.videoHeight;
-        canvas.width = video.videoWidth;
-        
-        if (canvas.width > 0 && canvas.height > 0) {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            try {
-                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const code = jsQR(imageData.data, imageData.width, imageData.height, {
-                    inversionAttempts: "dontInvert",
-                });
+      if (!videoRef.current || !canvasRef.current || !ctxRef.current || video.readyState !== video.HAVE_ENOUGH_DATA) {
+        if (isScanning && hasCameraPermission) {
+          animationFrameId.current = requestAnimationFrame(scanLoop);
+        }
+        return;
+      }
+      
+      const MAX_SCAN_DIMENSION = 640; // Reduced from 800 for potentially better performance on mobile
+      let scanCanvasWidth = video.videoWidth;
+      let scanCanvasHeight = video.videoHeight;
 
-                if (code && code.data) {
-                    setScannedData(code.data);
-                    setIsScanning(false); 
-
-                    if (code.data.startsWith("event_id:")) {
-                      const eventId = code.data.substring("event_id:".length);
-                      processAttendance(currentUser.email, eventId);
-                    } else {
-                      setError(t('scanQr.error.invalidQr.description'));
-                      toast({
-                        title: t('scanQr.error.invalidQr.title'),
-                        description: t('scanQr.error.invalidQr.description'),
-                        variant: 'destructive',
-                      });
-                    }
-                }
-            } catch (e) {
-                console.error("Error processing image data for QR scan:", e);
-            }
+      if (video.videoWidth > MAX_SCAN_DIMENSION || video.videoHeight > MAX_SCAN_DIMENSION) {
+        if (video.videoWidth > video.videoHeight) {
+          scanCanvasHeight = Math.round(MAX_SCAN_DIMENSION * (video.videoHeight / video.videoWidth));
+          scanCanvasWidth = MAX_SCAN_DIMENSION;
+        } else {
+          scanCanvasWidth = Math.round(MAX_SCAN_DIMENSION * (video.videoWidth / video.videoHeight));
+          scanCanvasHeight = MAX_SCAN_DIMENSION;
         }
       }
-      if (isScanning && hasCameraPermission) {
+      
+      canvas.width = scanCanvasWidth;
+      canvas.height = scanCanvasHeight;
+
+      if (canvas.width > 0 && canvas.height > 0) {
+        ctx.drawImage(video, 0, 0, video.videoWidth, video.videoHeight, 0, 0, scanCanvasWidth, scanCanvasHeight);
+        try {
+          const imageData = ctx.getImageData(0, 0, scanCanvasWidth, scanCanvasHeight);
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: "dontInvert",
+          });
+
+          if (code && code.data) {
+            setScannedData(code.data);
+            if (currentUser && code.data.startsWith("event_id:")) {
+              const eventId = code.data.substring("event_id:".length);
+              processAttendance(currentUser.email, eventId); // processAttendance will call setIsScanning(false)
+            } else {
+              setError(t('scanQr.error.invalidQr.description'));
+              toast({
+                title: t('scanQr.error.invalidQr.title'),
+                description: t('scanQr.error.invalidQr.description'),
+                variant: 'destructive',
+              });
+              setIsScanning(false); 
+            }
+          }
+        } catch (e) {
+          console.error("Error processing image data for QR scan:", e);
+          setError(t('scanQr.error.scanProcessError.description'));
+          toast({
+            title: t('scanQr.error.scanProcessError.title'),
+            description: t('scanQr.error.scanProcessError.description'),
+            variant: 'destructive',
+          });
+          setIsScanning(false);
+        }
+      }
+
+      if (isScanning && hasCameraPermission) { 
         animationFrameId.current = requestAnimationFrame(scanLoop);
       }
     };
 
     if (isScanning) {
         animationFrameId.current = requestAnimationFrame(scanLoop);
-    } else if (animationFrameId.current) {
-        cancelAnimationFrame(animationFrameId.current);
     }
     
     return () => {
@@ -226,8 +271,7 @@ export default function ScanQrPage() {
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isScanning, hasCameraPermission, currentUser, processAttendance, t]);
+  }, [isScanning, hasCameraPermission, currentUser, processAttendance, t, toast]);
 
 
   if (!currentUser) {
@@ -268,30 +312,48 @@ export default function ScanQrPage() {
             <video
               ref={videoRef}
               className="w-full h-full object-cover"
-              autoPlay
-              playsInline
-              muted
+              playsInline // Important for iOS
+              muted // Important for autoplay
+              autoPlay // Attempt autoplay
             />
-            {hasCameraPermission === false && (
-               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-primary-foreground p-4">
-                  <VideoOff className="h-16 w-16 mb-4" />
-                  <p className="text-lg font-semibold">{t('scanQr.video.permissionRequired')}</p>
-                  <p className="text-sm text-center">{error || t('scanQr.video.enablePermission')}</p>
+            {isInitializingCamera && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4">
+                <Loader2 className="h-12 w-12 animate-spin mb-4" />
+                <p className="text-lg font-semibold">{t('scanQr.video.initializing')}</p>
               </div>
             )}
-             {hasCameraPermission === undefined && currentUser && ( 
-               <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
-                  <p className="text-foreground/80">{t('scanQr.video.initializing')}</p>
+            {!isInitializingCamera && hasCameraPermission === false && (
+               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4 text-center">
+                  <VideoOff className="h-16 w-16 mb-4" />
+                  <p className="text-lg font-semibold">{t('scanQr.video.permissionRequired')}</p>
+                  <p className="text-sm">{error || t('scanQr.video.enablePermission')}</p>
+              </div>
+            )}
+             {isScanning && !scannedData && !error && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-background bg-foreground/70 px-3 py-1.5 rounded-md text-sm animate-pulse backdrop-blur-sm">
+                {t('scanQr.status.scanning')}
               </div>
             )}
           </div>
           <canvas ref={canvasRef} style={{ display: 'none' }} />
 
           {hasCameraPermission && (
-            <Button onClick={startScan} disabled={isScanning || !hasCameraPermission} className="w-full md:w-auto">
-              {isScanning ? t('scanQr.button.scanning') : t('scanQr.button.startScan')}
+            <Button onClick={startScan} disabled={isScanning || !hasCameraPermission || isInitializingCamera} className="w-full md:w-auto">
+              {isScanning ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {t('scanQr.button.scanning')}
+                </>
+                ) : t('scanQr.button.startScan')}
             </Button>
           )}
+           {!hasCameraPermission && !isInitializingCamera && (
+             <Alert variant="destructive" className="w-full">
+               <VideoOff className="h-4 w-4" />
+              <AlertTitle>{t('scanQr.cameraError.generic.title')}</AlertTitle>
+              <AlertDescription>{error || t('scanQr.video.enablePermission')}</AlertDescription>
+            </Alert>
+           )}
 
           {scannedData && !isScanning && ( 
             <Alert variant="default" className="w-full">
@@ -302,9 +364,9 @@ export default function ScanQrPage() {
               </AlertDescription>
             </Alert>
           )}
-          {error && (
+          {error && !isScanning && ( // Display general errors when not actively scanning or if scan failed
              <Alert variant="destructive" className="w-full">
-              <AlertTitle>{t('scanQr.error.invalidQr.title')}</AlertTitle>
+              <AlertTitle>{t('scanQr.error.generic.title') || "Error"}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -314,3 +376,4 @@ export default function ScanQrPage() {
   );
 }
 
+    

@@ -400,6 +400,9 @@
   "scanQr.success.checkedOut": "Successfully checked out from",
   "scanQr.error.attendanceFailed.title": "Attendance Error",
   "scanQr.error.attendanceFailed.description": "Could not log attendance. Please try again.",
+  "scanQr.status.scanning": "Scanning...",
+  "scanQr.error.scanProcessError.title": "Scan Error",
+  "scanQr.error.scanProcessError.description": "Could not process image for scanning. Please try again.",
   "eventDetail.backToEvents": "Back to Events",
   "eventDetail.dateTimeLabel": "Date & Time",
   "eventDetail.locationLabel": "Location",
@@ -411,3 +414,5 @@
   "unauthorizedAccess": "Unauthorized. Redirecting to login..."
 }
 
+
+    

@@ -400,6 +400,9 @@
   "scanQr.success.checkedOut": "تم تسجيل الخروج بنجاح من",
   "scanQr.error.attendanceFailed.title": "خطأ في الحضور",
   "scanQr.error.attendanceFailed.description": "تعذر تسجيل الحضور. يرجى المحاولة مرة أخرى.",
+  "scanQr.status.scanning": "جاري المسح...",
+  "scanQr.error.scanProcessError.title": "خطأ في المسح",
+  "scanQr.error.scanProcessError.description": "تعذر معالجة الصورة للمسح. يرجى المحاولة مرة أخرى.",
   "eventDetail.backToEvents": "العودة إلى الفعاليات",
   "eventDetail.dateTimeLabel": "التاريخ والوقت",
   "eventDetail.locationLabel": "الموقع",
@@ -411,3 +414,5 @@
   "unauthorizedAccess": "غير مصرح به. جاري التوجيه لتسجيل الدخول..."
 }
 
+
+    

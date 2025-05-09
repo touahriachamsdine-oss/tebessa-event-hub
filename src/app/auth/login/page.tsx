@@ -20,6 +20,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { UserRole } from "@/types"; // Import UserRole
+import { useRouter } from "next/navigation"; // Import useRouter
 
 // Placeholder for server action
 async function loginUser(data: LoginFormData): Promise<{ success: boolean; message: string; role?: UserRole }> {
@@ -31,14 +32,14 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
     return { success: true, message: "Admin login successful! Redirecting...", role: UserRole.ADMIN };
   }
   
-  // Simulate success for other users (as per original placeholder)
+  // Simulate success for other users
   // For a real app, you'd have actual user validation here
-  // Example: if (data.email === "student@example.com" && data.password === "Password123!") {
-  //   return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT };
-  // }
-  // if (data.email === "teacher@example.com" && data.password === "Password123!") {
-  //   return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER };
-  // }
+  if (data.email === "student@example.com" && data.password === "Password123!") {
+    return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT };
+  }
+  if (data.email === "teacher@example.com" && data.password === "Password123!") {
+    return { success: true, message: "Login successful! Redirecting...", role: UserRole.TEACHER };
+  }
   
   // Default generic success for demo purposes if not admin and not explicitly other roles
   return { success: true, message: "Login successful! Redirecting...", role: UserRole.STUDENT }; // Default to student for other demo logins
@@ -48,6 +49,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
+  const router = useRouter(); // Initialize useRouter
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -62,23 +64,28 @@ export default function LoginPage() {
     try {
       const result = await loginUser(values);
       if (result.success) {
-        let toastMessage = "Redirecting to your dashboard... (This is a demo)";
+        let toastMessage = "Redirecting...";
         let toastTitle = "Login Successful!";
+        let redirectPath = "/events"; // Default redirect path
 
         if (result.role === UserRole.ADMIN) {
-          toastMessage = "Admin 'chams' successfully logged in! (This is a demo)";
+          toastMessage = "Admin successfully logged in! Redirecting to Admin Panel...";
           toastTitle = "Admin Login Successful!";
+          redirectPath = "/admin";
         } else if (result.role === UserRole.STUDENT) {
-          toastMessage = "Student successfully logged in! (This is a demo)";
+          toastMessage = "Student successfully logged in! Redirecting to events...";
+          redirectPath = "/events";
         } else if (result.role === UserRole.TEACHER) {
-          toastMessage = "Teacher successfully logged in! (This is a demo)";
+          toastMessage = "Teacher successfully logged in! Redirecting to events...";
+          redirectPath = "/events";
         }
         
         toast({
           title: toastTitle,
           description: toastMessage,
         });
-        // router.push("/dashboard"); // Add router for actual redirect
+        
+        router.push(redirectPath); 
         form.reset();
       } else {
          toast({
@@ -201,3 +208,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

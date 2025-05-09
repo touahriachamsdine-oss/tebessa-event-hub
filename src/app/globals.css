@@ -5,11 +5,11 @@
 
 @layer base {
   :root {
-    /* Page Level Colors (as per request) */
+    /* Page Level Colors */
     --page-level-background-light: 48 89% 50%; /* #f1c40f yellow */
     --page-level-foreground-light: 0 0% 100%; /* #ffffff white (text on yellow) */
     
-    /* Component Level Colors (for readability) */
+    /* Component Level Colors */
     --background: 0 0% 100%; /* White background for components like Card, Input */
     --foreground: 275 30% 25%; /* Dark Purple text for components (on white bg) */
 
@@ -46,20 +46,20 @@
     --radius: 0.5rem;
 
     /* Sidebar variables (can be adjusted if sidebar is heavily themed later) */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 0 0% 98%; /* Light gray for sidebar bg */
+    --sidebar-foreground: 275 30% 25%; /* Dark purple text for sidebar */
+    --sidebar-primary: 275 47% 47%; /* Purple for active/primary items in sidebar */
+    --sidebar-primary-foreground: 0 0% 100%; /* White text on purple */
+    --sidebar-accent: 0 0% 93%; /* Slightly darker gray for hover/accent in sidebar */
+    --sidebar-accent-foreground: 275 30% 25%; /* Dark purple text on hover */
+    --sidebar-border: 0 0% 89.8%;
+    --sidebar-ring: 275 47% 47%;
   }
 
   .dark {
     /* Page Level Colors - Dark Mode */
-    --page-level-background-dark: 275 10% 10%; /* Dark purple-ish */
-    --page-level-foreground-dark: 0 0% 95%; /* Light text */
+    --page-level-background-dark: 275 10% 10%; /* Dark purple-ish gray */
+    --page-level-foreground-dark: 0 0% 95%; /* Light gray/off-white text */
 
     /* Component Level Colors - Dark Mode */
     --background: 275 10% 15%; /* Darker background for components */
@@ -97,14 +97,14 @@
     --chart-5: 340 75% 55%;
 
     /* Sidebar variables - Dark Mode */
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-background: 275 10% 10%; /* Very dark for sidebar bg */
+    --sidebar-foreground: 0 0% 95%; /* Light text for sidebar */
+    --sidebar-primary: 275 55% 65%; /* Lighter purple for active/primary in sidebar */
+    --sidebar-primary-foreground: 275 20% 10%; /* Dark text on light purple */
+    --sidebar-accent: 275 10% 20%; /* Slightly lighter dark for hover/accent */
+    --sidebar-accent-foreground: 0 0% 95%; /* Light text on hover */
+    --sidebar-border: 275 10% 25%;
+    --sidebar-ring: 275 55% 65%;
   }
 }
 
@@ -127,14 +127,4 @@
   .rtl-layout {
     direction: rtl;
   }
-
-  /* Example: if you need to flip specific elements not covered by Tailwind's dir attribute handling */
-  /* .rtl-layout .some-specific-class {
-    margin-left: auto;
-    margin-right: theme('spacing.2');
-  }
-  .ltr-layout .some-specific-class {
-    margin-right: auto;
-    margin-left: theme('spacing.2');
-  } */
 }

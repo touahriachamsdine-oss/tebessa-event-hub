@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import Image from "next/image";
 import { UserRole } from "@/types";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { ThemeToggle } from "./ThemeToggle"; // Added ThemeToggle import
 import { useTranslation } from "@/hooks/useTranslation";
 
 
@@ -147,7 +148,8 @@ export default function Header() {
              <div className="h-6 w-48 bg-muted rounded animate-pulse" /> {/* Adjusted width for longer name */}
            </Link>
            <div className="flex items-center gap-2">
-            <div className="h-8 w-16 bg-muted rounded animate-pulse hidden sm:block" />
+            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> {/* Theme toggle placeholder */}
+            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> {/* Language switcher placeholder */}
              <div className="h-8 w-20 bg-muted rounded animate-pulse hidden sm:block" />
              <div className="h-8 w-24 bg-muted rounded animate-pulse hidden sm:block" />
              <div className="h-8 w-8 bg-muted rounded animate-pulse sm:hidden" />
@@ -250,8 +252,9 @@ export default function Header() {
                         </SheetClose>
                       </>
                     )}
-                    <div className="px-2 pt-2">
+                    <div className="px-2 pt-2 flex items-center justify-between">
                          <LanguageSwitcher />
+                         <ThemeToggle />
                     </div>
                  </div>
               </nav>
@@ -270,6 +273,7 @@ export default function Header() {
               </Link>
             ))}
             <div className="flex items-center gap-1 md:gap-2">
+              <ThemeToggle />
               <LanguageSwitcher />
               {loggedInUser ? <UserActionsDesktop /> : <AuthButtonsDesktop />}
             </div>

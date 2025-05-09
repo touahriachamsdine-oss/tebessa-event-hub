@@ -199,11 +199,3 @@ export default function EventAttendanceDetailPage() {
     </div>
   );
 }
-
-// Fallback for event not found if dynamic route not matched by file system
-export async function generateStaticParams() {
-  // In a real app, you might pre-render paths for popular events
-  // For this demo, we don't pre-render any specific event attendance pages
-  return [];
-}
-

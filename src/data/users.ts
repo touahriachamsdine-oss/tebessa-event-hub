@@ -64,6 +64,16 @@ const initialSampleUsers: AppUser[] = [
     faculty: 'Administration',
     status: 'active',
     createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
+  },
+  {
+    id: 'adminUser3',
+    name: 'Test',
+    familyName: 'Admin',
+    email: 'testadmin@example.com',
+    role: UserRole.ADMIN,
+    faculty: 'Administration',
+    status: 'active',
+    createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
   }
 ];
 

@@ -1,18 +1,20 @@
+
 "use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Image from "next/image";
+import { UserRole } from "@/types";
 
 interface LoggedInUser {
   email: string;
-  role: string; 
+  role: UserRole; 
 }
 
 export default function Header() {
@@ -24,36 +26,37 @@ export default function Header() {
   const [authCheckCompleted, setAuthCheckCompleted] = React.useState(false);
 
   React.useEffect(() => {
-    try {
-      const userStr = localStorage.getItem('loggedInUser');
-      if (userStr) {
-        setLoggedInUser(JSON.parse(userStr));
-      }
-      const savedImage = localStorage.getItem('profilePictureUrl');
-      if (savedImage) {
-        setProfileImageUrl(savedImage);
-      }
-    } catch (error) {
-      console.error("Failed to parse data from localStorage", error);
-      localStorage.removeItem('loggedInUser');
-      localStorage.removeItem('profilePictureUrl');
-    }
-    setAuthCheckCompleted(true);
-
-    const handleStorageChange = () => {
-        try {
-            const userStr = localStorage.getItem('loggedInUser');
-            setLoggedInUser(userStr ? JSON.parse(userStr) : null);
-            const savedImage = localStorage.getItem('profilePictureUrl');
-            setProfileImageUrl(savedImage);
-        } catch (e) {
-            console.error("Error updating from storage change", e);
+    const updateAuthState = () => {
+      try {
+        const userStr = localStorage.getItem('loggedInUser');
+        if (userStr) {
+          setLoggedInUser(JSON.parse(userStr));
+        } else {
+          setLoggedInUser(null);
         }
+        const savedImage = localStorage.getItem('profilePictureUrl');
+        if (savedImage) {
+          setProfileImageUrl(savedImage);
+        } else {
+          setProfileImageUrl(null);
+        }
+      } catch (error) {
+        console.error("Failed to parse data from localStorage", error);
+        localStorage.removeItem('loggedInUser');
+        localStorage.removeItem('profilePictureUrl');
+        setLoggedInUser(null);
+        setProfileImageUrl(null);
+      }
+      setAuthCheckCompleted(true);
     };
+    
+    updateAuthState(); // Initial check
 
-    window.addEventListener('storage', handleStorageChange);
-    // Also listen for a custom event that can be dispatched after login/logout/profile update
-    // for more immediate updates if localStorage events are slow or not firing between tabs.
+    // Listen for custom authChange event
+    window.addEventListener('authChange', updateAuthState);
+    // Listen for storage event (for changes in other tabs)
+    window.addEventListener('storage', updateAuthState);
+    // Listen for profile image updates
     const handleProfileUpdate = () => {
         const savedImage = localStorage.getItem('profilePictureUrl');
         setProfileImageUrl(savedImage);
@@ -62,7 +65,8 @@ export default function Header() {
 
 
     return () => {
-        window.removeEventListener('storage', handleStorageChange);
+        window.removeEventListener('authChange', updateAuthState);
+        window.removeEventListener('storage', updateAuthState);
         window.removeEventListener('profileUpdated', handleProfileUpdate);
     };
 
@@ -70,7 +74,7 @@ export default function Header() {
 
   const handleLogout = () => {
     localStorage.removeItem('loggedInUser');
-    localStorage.removeItem('profilePictureUrl'); // Also clear profile picture on logout
+    localStorage.removeItem('profilePictureUrl');
     setLoggedInUser(null);
     setProfileImageUrl(null);
     toast({
@@ -78,7 +82,6 @@ export default function Header() {
       description: "You have been successfully logged out.",
     });
     router.push('/auth/login');
-     // Dispatch custom event for other components if needed, though router.push should cause re-eval
     window.dispatchEvent(new CustomEvent('authChange'));
   };
 
@@ -116,6 +119,13 @@ export default function Header() {
   const UserActionsDesktop = () => (
     <>
        <UserProfileIcon />
+       {loggedInUser?.role === UserRole.ADMIN && (
+         <Button variant="ghost" asChild>
+           <Link href="/admin">
+             <ShieldCheck className="mr-2 h-4 w-4" /> Admin Panel
+           </Link>
+         </Button>
+       )}
        <Button variant="ghost" asChild>
         <Link href="/profile/settings">
           <Settings className="mr-2 h-4 w-4" /> Settings
@@ -171,7 +181,7 @@ export default function Header() {
                             ) : (
                                 <UserCircle className="h-10 w-10 text-muted-foreground" />
                             )}
-                            <span className="font-medium text-foreground">{loggedInUser.email}</span>
+                            <span className="font-medium text-foreground break-all">{loggedInUser.email}</span>
                         </Link>
                     </SheetClose>
                 )}
@@ -189,6 +199,17 @@ export default function Header() {
                  <div className="pt-4 mt-2 border-t border-border flex flex-col space-y-3">
                     {loggedInUser ? (
                       <>
+                        {loggedInUser.role === UserRole.ADMIN && (
+                           <SheetClose asChild>
+                           <Link
+                            href="/admin"
+                            className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                          >
+                            <ShieldCheck className="mr-2 h-5 w-5" />
+                            Admin Panel
+                          </Link>
+                        </SheetClose>
+                        )}
                         <SheetClose asChild>
                            <Link
                             href="/profile/settings"
@@ -243,7 +264,7 @@ export default function Header() {
                 {item.label}
               </Link>
             ))}
-            <div className="flex items-center gap-3"> {/* Increased gap for profile icon */}
+            <div className="flex items-center gap-3">
               {loggedInUser ? <UserActionsDesktop /> : <AuthButtonsDesktop />}
             </div>
           </nav>
@@ -252,3 +273,4 @@ export default function Header() {
     </header>
   );
 }
+

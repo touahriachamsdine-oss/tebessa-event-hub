@@ -12,7 +12,7 @@ export const sampleEventsData: Event[] = [
     location: "Innovation Hub, Tebessa University",
     description: "Join us for an evening of networking and inspiring talks from local tech leaders.",
     imageUrl: "https://picsum.photos/seed/event1/400/250",
-    imageHint: "technology conference",
+    imageHint: "tech meetup",
     capacity: 100,
   },
   {
@@ -34,7 +34,7 @@ export const sampleEventsData: Event[] = [
     location: "Faculty of Sciences, Tebessa",
     description: "A full-day hands-on workshop exploring the latest advancements in AI.",
     imageUrl: "https://picsum.photos/seed/event3/400/250",
-    imageHint: "AI workshop",
+    imageHint: "ai workshop",
     capacity: 50,
   },
 ];
@@ -50,33 +50,49 @@ export const getEvents = (): Event[] => {
     const storedEvents = localStorage.getItem('demoEvents');
     if (storedEvents) {
       try {
-        return JSON.parse(storedEvents);
+        // Ensure existing events from localStorage have imageHint
+        const parsedEvents: Event[] = JSON.parse(storedEvents);
+        return parsedEvents.map(event => ({
+          imageHint: '', // Default empty string if missing
+          ...event,
+        }));
       } catch (e) {
         console.error("Failed to parse events from localStorage", e);
         // Fallback to sampleEventsData if localStorage is corrupt
-        localStorage.setItem('demoEvents', JSON.stringify(sampleEventsData));
-        return JSON.parse(JSON.stringify(sampleEventsData));
+        const eventsWithHint = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
+        localStorage.setItem('demoEvents', JSON.stringify(eventsWithHint));
+        return JSON.parse(JSON.stringify(eventsWithHint));
       }
     } else {
-      localStorage.setItem('demoEvents', JSON.stringify(sampleEventsData));
-      return JSON.parse(JSON.stringify(sampleEventsData));
+      const eventsWithHint = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
+      localStorage.setItem('demoEvents', JSON.stringify(eventsWithHint));
+      return JSON.parse(JSON.stringify(eventsWithHint));
     }
   }
   // Fallback for server-side rendering or if window is not defined
-  return JSON.parse(JSON.stringify(sampleEventsData));
+  const eventsWithHintSsr = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
+  return JSON.parse(JSON.stringify(eventsWithHintSsr));
 };
 
 // Function to simulate fetching a single event by ID
 export const getEventById = (id: string): Event | undefined => {
   const currentEvents = getEvents(); // Use getEvents to ensure we're checking the potentially modified list
-  return currentEvents.find(event => event.id === id);
+  const event = currentEvents.find(event => event.id === id);
+  if (event && event.imageHint === undefined) {
+    return { ...event, imageHint: '' };
+  }
+  return event;
 };
 
 // Function to simulate saving events (e.g., after add, edit, delete)
 // In a real app, this would be separate API calls for add, update, delete.
 export const saveEvents = (updatedEvents: Event[]): void => {
   if (typeof window !== 'undefined') {
-    localStorage.setItem('demoEvents', JSON.stringify(updatedEvents));
+    const eventsToSave = updatedEvents.map(event => ({
+      imageHint: '', // Ensure all saved events have at least an empty string
+      ...event
+    }));
+    localStorage.setItem('demoEvents', JSON.stringify(eventsToSave));
      // Dispatch a custom event that AdminEventsPage can listen to
     window.dispatchEvent(new CustomEvent('eventsUpdated'));
   }

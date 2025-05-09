@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { BarChart3, ArrowLeft, Users, Calendar, TrendingUp, Activity, UserCheck, PieChart } from "lucide-react";
+import { BarChart3, ArrowLeft, Users, Calendar, TrendingUp, Activity, UserCheck, PieChart as PieChartIcon, FileText } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line } from "recharts";
 
 const sampleMonthlyData = [
@@ -186,14 +186,22 @@ export default function AnalyticsHubPage() {
             </CardFooter>
           </Card>
 
+          <Card className="mt-8 shadow-lg">
+            <CardHeader className="items-center">
+                <FileText className="h-12 w-12 text-primary" />
+                <CardTitle className="text-xl font-semibold text-primary">Custom Reports</CardTitle>
+                <CardDescription className="text-center">Feature Coming Soon!</CardDescription>
+            </CardHeader>
+            <CardContent className="text-center">
+                <p className="text-muted-foreground max-w-md mx-auto">
+                    Soon, you&apos;ll be able to generate detailed, customizable reports with various filters and export options to gain deeper insights into your event data.
+                </p>
+            </CardContent>
+            <CardFooter className="justify-center">
+                <Button variant="outline" disabled>Explore (Coming Soon)</Button>
+            </CardFooter>
+        </Card>
 
-          <div className="flex flex-col items-center justify-center min-h-[200px] text-center border-2 border-dashed border-muted-foreground/30 rounded-lg p-8 mt-8">
-            <PieChart className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-xl font-semibold text-foreground/90">Custom Reports Feature Coming Soon</h3>
-            <p className="text-muted-foreground mt-2 max-w-md">
-              Generate detailed reports with custom filters and export options.
-            </p>
-          </div>
         </CardContent>
       </Card>
     </div>

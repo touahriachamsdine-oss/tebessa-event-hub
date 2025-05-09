@@ -3,7 +3,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, QrCode, ArrowLeft } from "lucide-react";
+import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { notFound } from "next/navigation";
 import type { Event } from "@/types/event"; // Import Event type
@@ -33,14 +33,9 @@ const formatDateDisplay = (dateStr: string | undefined): string => {
 
 // This is now an async Server Component by default in App Router
 export default async function EventDetailPage({ params }: { params: { eventId: string } }) {
-  // Fetch event data using the new shared function
-  // Note: getEventById from data/events.ts is synchronous for the demo.
-  // In a real app, this would be an async call to a database/API.
-  // Forcing it to be async-like for Server Component structure:
   const event: Event | undefined = await (async () => {
     return fetchEventById(params.eventId);
   })();
-
 
   if (!event) {
     notFound();
@@ -61,9 +56,27 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
       <Card className="max-w-3xl mx-auto shadow-2xl">
         <CardHeader className="text-center sm:text-left">
           <CardTitle className="text-3xl md:text-4xl font-bold text-primary">{event.title}</CardTitle>
-          <CardDescription className="text-lg text-foreground/80 pt-1">{event.description}</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6 pt-4">
+        <CardContent className="space-y-6 pt-0">
+          <div className="relative w-full h-64 sm:h-80 md:h-96 rounded-lg overflow-hidden shadow-xl bg-muted mb-6">
+            {event.imageUrl ? (
+              <Image
+                src={event.imageUrl}
+                alt={event.title}
+                layout="fill"
+                objectFit="cover"
+                data-ai-hint={event.imageHint || "event image"}
+                priority // Prioritize LCP image
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center" data-ai-hint="event placeholder">
+                <ImageOff className="h-24 w-24 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+          
+          <CardDescription className="text-lg text-foreground/80 pt-1">{event.description}</CardDescription>
+          
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
               <CalendarDays className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
@@ -111,15 +124,3 @@ export default async function EventDetailPage({ params }: { params: { eventId: s
     </div>
   );
 }
-
-// If using getEvents from data/events.ts which relies on localStorage,
-// generateStaticParams might not be suitable if event list is dynamic during build time.
-// For a demo with localStorage, we'd typically not use generateStaticParams.
-// If events were truly static and fetched from a non-localStorage source:
-// export async function generateStaticParams() {
-//   const events = await (async () => getPublicEvents())(); // Assuming getPublicEvents fetches static list
-//   return events.map(event => ({
-//     eventId: event.id,
-//   }));
-// }
-

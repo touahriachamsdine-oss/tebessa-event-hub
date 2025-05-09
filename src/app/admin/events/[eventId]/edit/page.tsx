@@ -3,7 +3,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -28,18 +27,7 @@ import { useParams, useRouter } from "next/navigation";
 import type { Event } from "@/types/event";
 import { getEventById, getEvents, saveEvents } from "@/data/events";
 import Link from "next/link";
-
-const eventFormSchema = z.object({
-  title: z.string().min(3, "Title must be at least 3 characters."),
-  description: z.string().min(10, "Description must be at least 10 characters."),
-  date: z.date({ required_error: "Event date is required." }),
-  time: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM e.g. 14:30)."),
-  location: z.string().min(3, "Location is required."),
-  capacity: z.coerce.number().int().positive().optional(),
-  imageUrl: z.string().url({ message: "Please enter a valid URL for the image." }).optional().or(z.literal('')),
-});
-
-type EventFormData = z.infer<typeof eventFormSchema>;
+import { eventFormSchema, type EventFormData } from "@/schemas/event";
 
 export default function EditEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -60,6 +48,7 @@ export default function EditEventPage() {
       location: "",
       capacity: undefined,
       imageUrl: "",
+      imageHint: "",
     },
   });
 
@@ -72,6 +61,7 @@ export default function EditEventPage() {
           date: eventToEdit.date ? new Date(eventToEdit.date + 'T00:00:00') : undefined, // Ensure date is a Date object
           capacity: eventToEdit.capacity ?? undefined,
           imageUrl: eventToEdit.imageUrl ?? '',
+          imageHint: eventToEdit.imageHint ?? '',
         });
         setIsLoading(false);
       } else {
@@ -104,6 +94,7 @@ export default function EditEventPage() {
         date: format(values.date, "yyyy-MM-dd"), // Format date back to YYYY-MM-DD string for storage
         capacity: values.capacity ?? undefined,
         imageUrl: values.imageUrl ?? '',
+        imageHint: values.imageHint ?? '',
       };
       
       currentEvents[eventIndex] = updatedEvent;
@@ -279,6 +270,22 @@ export default function EditEventPage() {
                     </FormControl>
                      <FormDescription>
                       Provide a direct link to an image for the event.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="imageHint"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Image Hint (Optional)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., tech conference" {...field} />
+                    </FormControl>
+                    <FormDescription>
+                      1-2 keywords describing the image (e.g., &apos;tech conference&apos;, &apos;music festival&apos;).
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

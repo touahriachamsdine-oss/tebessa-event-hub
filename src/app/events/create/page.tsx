@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,22 +21,18 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { CalendarIcon, Loader2 } from "lucide-react";
+import { CalendarIcon, Loader2, Link as LinkIcon } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-// import { Checkbox } from "@/components/ui/checkbox"; // For recurring options
-// import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"; // For capacity/waitlist type
 
 const eventFormSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters."),
   description: z.string().min(10, "Description must be at least 10 characters."),
   date: z.date({ required_error: "Event date is required." }),
-  time: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM)."),
+  time: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, "Invalid time format (HH:MM e.g. 14:30)."),
   location: z.string().min(3, "Location is required."),
   capacity: z.coerce.number().int().positive().optional(),
-  // materials: z.any().optional(), // For file upload
-  // recurring: z.boolean().optional(),
-  // recurringDetails: z.string().optional(), // if recurring is true
+  imageUrl: z.string().url({ message: "Please enter a valid URL for the image." }).optional().or(z.literal('')),
 });
 
 type EventFormData = z.infer<typeof eventFormSchema>;
@@ -52,6 +49,8 @@ export default function CreateEventPage() {
       date: undefined,
       time: "",
       location: "",
+      capacity: undefined,
+      imageUrl: "",
     },
   });
 
@@ -175,7 +174,26 @@ export default function CreateEventPage() {
                       <Input placeholder="e.g., Tebessa University Auditorium" {...field} />
                     </FormControl>
                     <FormDescription>
-                      Specify the venue or address. Google Maps integration coming soon.
+                      Specify the venue or address.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Event Image URL (Optional)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input placeholder="https://example.com/image.jpg" {...field} className="pl-10" />
+                      </div>
+                    </FormControl>
+                     <FormDescription>
+                      Provide a direct link to an image for the event.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
@@ -188,13 +206,12 @@ export default function CreateEventPage() {
                   <FormItem>
                     <FormLabel>Capacity (Optional)</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="e.g., 100" {...field} />
+                      <Input type="number" placeholder="e.g., 100" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              {/* Placeholder for more fields like recurring options, materials upload etc. */}
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                  {isSubmitting ? (
                   <>

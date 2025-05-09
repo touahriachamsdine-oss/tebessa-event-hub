@@ -102,24 +102,27 @@ export default function AdminEventsPage() {
             Add, view, edit, and delete events.
           </p>
         </div>
-        <Button asChild className="shadow-md hover:shadow-lg transition-shadow">
-          <Link href="/events/create">
-            <PlusCircle className="mr-2 h-5 w-5" /> Add New Event
-          </Link>
-        </Button>
+        {/* Add New Event button moved to CardHeader */}
       </div>
 
       <Card className="shadow-xl">
         <CardHeader>
-            <div className="flex items-center gap-2">
-                <Search className="h-5 w-5 text-muted-foreground" />
-                <Input
-                    type="text"
-                    placeholder="Search events by title, location, or date..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="max-w-md"
-                />
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <Search className="h-5 w-5 text-muted-foreground" />
+                    <Input
+                        type="text"
+                        placeholder="Search events..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="flex-grow sm:max-w-md"
+                    />
+                </div>
+                <Button asChild className="shadow-md hover:shadow-lg transition-shadow w-full sm:w-auto">
+                  <Link href="/events/create">
+                    <PlusCircle className="mr-2 h-5 w-5" /> Add New Event
+                  </Link>
+                </Button>
             </div>
         </CardHeader>
         <CardContent>

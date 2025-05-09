@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, PlusCircle, Loader2 } from "lucide-react";
+import { CalendarDays, MapPin, Loader2 } from "lucide-react";
 import type { Event } from '@/types/event'; // Import Event type
 import { getEvents } from '@/data/events'; // Use shared data fetching
 import { format } from "date-fns";
@@ -68,14 +68,7 @@ export default function EventsPage() {
             Discover exciting events happening in Tebessa.
           </p>
         </div>
-        {/* The "Create Event" button might be admin-only. 
-            For now, keeping it here, but it links to /events/create which is fine.
-            Could be conditionally rendered based on user role. */}
-        <Button asChild className="shadow-md hover:shadow-lg transition-shadow">
-          <Link href="/events/create">
-            <PlusCircle className="mr-2 h-5 w-5" /> Create Event
-          </Link>
-        </Button>
+        {/* "Create Event" button removed from here */}
       </div>
 
       {events.length === 0 ? (
@@ -84,7 +77,7 @@ export default function EventsPage() {
             <CalendarDays className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-2xl font-semibold text-foreground/90">No Upcoming Events</h3>
             <p className="text-muted-foreground mt-2">
-              Check back soon or create a new event!
+              Check back soon or ask an admin to create a new event!
             </p>
           </CardContent>
         </Card>
@@ -132,3 +125,4 @@ export default function EventsPage() {
     </div>
   );
 }
+

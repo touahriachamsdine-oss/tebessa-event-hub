@@ -11,6 +11,7 @@ export interface AppUser {
   name: string;
   familyName: string;
   email: string;
+  password?: string; // Added password field (should be hashed in a real app)
   role: UserRole;
   faculty: string;
   startupAffiliation?: string;
@@ -38,3 +39,4 @@ export interface AttendanceRecord {
   timestamp: string; // ISO date string
   status: AttendanceStatus;
 }
+

@@ -268,6 +268,7 @@
   "loginForm.toast.loginFailed.title": "فشل تسجيل الدخول",
   "loginForm.toast.loginFailed.description": "حدث خطأ غير متوقع.",
   "loginForm.toast.invalidCredentials.description": "البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.",
+  "loginForm.toast.accountNotActive.description": "حسابك غير نشط. يرجى الاتصال بالمسؤول أو انتظار الموافقة.",
   "auth.dontHaveAccount": "ليس لديك حساب؟",
   "auth.signUpLink": "إنشاء حساب",
   "forgotPassword.title": "هل نسيت كلمة المرور؟",

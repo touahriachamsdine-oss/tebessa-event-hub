@@ -19,40 +19,38 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-import { UserRole } from "@/types"; 
+import { UserRole, type AppUser } from "@/types"; 
 import { useRouter } from "next/navigation"; 
 import { useTranslation } from "@/hooks/useTranslation";
+import { getUsers } from "@/data/users"; // Import getUsers
 
-// Placeholder for server action
+// Updated loginUser function
 async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string }> {
   console.log("Attempting to log in user:", data.email);
-  await new Promise(resolve => setTimeout(resolve, 1500));
+  await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-  if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
-    console.log("Admin 'chams' logging in:", data.email);
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
-  }
-  
-  if (data.email === "soudani.mouhamedsalah@univ-tebessa.dz" && data.password === "incubatorADMIN") {
-    console.log("Admin 'soudani.mouhamedsalah@univ-tebessa.dz' logging in:", data.email);
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
-  }
+  const allUsers = getUsers();
+  const foundUser = allUsers.find(user => user.email === data.email);
 
-  if (data.email === "testadmin@example.com" && data.password === "testsodani") {
-    console.log("Admin 'testadmin@example.com' logging in:", data.email);
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: UserRole.ADMIN, email: data.email };
+  if (foundUser) {
+    if (foundUser.status !== 'active') {
+      console.log("Login failed: User not active", data.email, foundUser.status);
+      return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
+    }
+    // In a real app, passwords should be hashed and compared securely.
+    // For this demo, we compare plain text passwords.
+    if (foundUser.password === data.password) {
+      console.log(`User '${data.email}' logging in with role: ${foundUser.role}`);
+      let messageKey = "loginForm.toast.loginSuccess.description.general";
+      if (foundUser.role === UserRole.ADMIN) messageKey = "loginForm.toast.loginSuccess.description.admin";
+      else if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
+      else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
+      
+      return { success: true, messageKey, role: foundUser.role, email: foundUser.email };
+    }
   }
   
-  if (data.email === "student@example.com" && data.password === "Password123!") {
-    console.log("Student 'student@example.com' logging in");
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.student", role: UserRole.STUDENT, email: data.email };
-  }
-  if (data.email === "teacher@example.com" && data.password === "Password123!") {
-    console.log("Teacher 'teacher@example.com' logging in");
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.teacher", role: UserRole.TEACHER, email: data.email };
-  }
-  
-  console.log("Login failed for:", data.email);
+  console.log("Login failed: Invalid credentials for", data.email);
   return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" }; 
 }
 
@@ -189,3 +187,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

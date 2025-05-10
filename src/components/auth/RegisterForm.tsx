@@ -62,11 +62,12 @@ export default function RegisterForm() {
       await new Promise(resolve => setTimeout(resolve, 1500));
 
       // Create the new user object for addUser function
-      // Note: addUser will generate id, createdAt, and set status
-      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> = {
+      // Include password in the payload
+      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string } = {
         name: values.name,
         familyName: values.familyName,
         email: values.email,
+        password: values.password, // Include the password
         role: values.role,
         faculty: values.faculty,
         startupAffiliation: values.startupAffiliation || undefined,
@@ -302,3 +303,4 @@ export default function RegisterForm() {
     </Card>
   );
 }
+

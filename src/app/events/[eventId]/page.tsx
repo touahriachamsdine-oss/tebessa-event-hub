@@ -72,7 +72,7 @@ export default function EventDetailPage() {
     <div className="space-y-8">
        <Button asChild variant="outline" className="mb-6">
         <Link href="/events">
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('eventDetail.backToEvents')}
         </Link>
       </Button>
@@ -89,11 +89,11 @@ export default function EventDetailPage() {
                 alt={event.title}
                 layout="fill"
                 objectFit="cover"
-                data-ai-hint={event.imageHint || "event image"}
+                data-ai-hint={event.imageHint || "startup event"}
                 priority 
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center" data-ai-hint="event placeholder">
+              <div className="w-full h-full flex items-center justify-center" data-ai-hint="startup placeholder">
                 <ImageOff className="h-24 w-24 text-muted-foreground" />
               </div>
             )}
@@ -103,14 +103,14 @@ export default function EventDetailPage() {
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-lg">
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
-              <CalendarDays className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
+              <CalendarDays className="mr-3 h-6 w-6 text-primary shrink-0 mt-1 rtl:ml-3 rtl:mr-0" />
               <div>
                 <p className="font-semibold text-foreground">{t('eventDetail.dateTimeLabel')}</p>
                 <p className="text-foreground/80">{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</p>
               </div>
             </div>
             <div className="flex items-start p-4 bg-muted/50 rounded-lg">
-              <MapPin className="mr-3 h-6 w-6 text-primary shrink-0 mt-1" />
+              <MapPin className="mr-3 h-6 w-6 text-primary shrink-0 mt-1 rtl:ml-3 rtl:mr-0" />
               <div>
                 <p className="font-semibold text-foreground">{t('eventDetail.locationLabel')}</p>
                 <p className="text-foreground/80">{event.location}</p>
@@ -122,7 +122,7 @@ export default function EventDetailPage() {
 
           <div className="text-center">
             <h3 className="text-2xl font-semibold mb-3 text-foreground/90 flex items-center justify-center">
-              <QrCode className="mr-2 h-7 w-7 text-primary" />
+              <QrCode className="mr-2 h-7 w-7 text-primary rtl:ml-2 rtl:mr-0" />
               {t('eventDetail.qrCodeSectionTitle')}
             </h3>
             <p className="text-base text-muted-foreground mb-6">
@@ -148,4 +148,3 @@ export default function EventDetailPage() {
     </div>
   );
 }
-

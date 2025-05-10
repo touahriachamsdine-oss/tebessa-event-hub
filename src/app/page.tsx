@@ -44,12 +44,12 @@ export default function Home() {
         <Card className="shadow-lg">
           <CardContent className="p-6">
             <Image
-              src="https://picsum.photos/seed/tebessa-incubator/600/400"
+              src="https://picsum.photos/seed/startup-innovation/600/400"
               alt={t('altCommunityEvent')}
               width={600}
               height={400}
               className="rounded-lg object-cover aspect-video"
-              data-ai-hint="community innovation"
+              data-ai-hint="startup innovation"
             />
           </CardContent>
         </Card>

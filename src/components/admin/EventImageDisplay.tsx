@@ -16,7 +16,7 @@ const EventImageDisplay = memo(function EventImageDisplay({ event, altText }: Ev
 
   if (hasError || !event.imageUrl) {
     return (
-      <div className="w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md" data-ai-hint="placeholder image">
+      <div className="w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md" data-ai-hint="startup placeholder">
         <ImageOff className="h-6 w-6 text-muted-foreground" />
       </div>
     );
@@ -29,11 +29,10 @@ const EventImageDisplay = memo(function EventImageDisplay({ event, altText }: Ev
       width={80}
       height={50}
       className="rounded-md object-cover aspect-[16/10]"
-      data-ai-hint={event.imageHint || "event image"}
+      data-ai-hint={event.imageHint || "startup event"}
       onError={() => setHasError(true)}
     />
   );
 });
 
 export default EventImageDisplay;
-

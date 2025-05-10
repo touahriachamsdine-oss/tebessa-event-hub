@@ -22,16 +22,16 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
     <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="relative w-full h-48">
         <Image
-          src={event.imageUrl || "https://picsum.photos/seed/eventplaceholder/400/250"}
+          src={event.imageUrl || "https://picsum.photos/seed/startup-event/400/250"}
           alt={event.title}
           layout="fill"
           objectFit="cover"
-          data-ai-hint={event.imageHint || "event placeholder"}
+          data-ai-hint={event.imageHint || "startup event"}
           priority={false} // Typically, only above-the-fold images are high priority
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.onerror = null; 
-            target.src = `https://picsum.photos/seed/${event.id || 'fallback'}/400/250`;
+            target.src = `https://picsum.photos/seed/startup-fallback-${event.id || 'generic'}/400/250`;
           }}
         />
       </div>

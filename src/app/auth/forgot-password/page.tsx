@@ -21,7 +21,6 @@ import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
 
-// Placeholder for server action
 async function requestPasswordReset(data: ForgotPasswordFormData) {
   console.log("Requesting password reset for:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1500));
@@ -43,7 +42,6 @@ export default function ForgotPasswordPage() {
   async function onSubmit(values: ForgotPasswordFormData) {
     setIsSubmitting(true);
     try {
-      // const result = await requestPasswordReset(values); // Replace with actual server action
       await new Promise(resolve => setTimeout(resolve, 1500));
       toast({
         title: t('forgotPassword.toast.requestSuccess.title'),
@@ -89,7 +87,7 @@ export default function ForgotPasswordPage() {
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />
                     {t('forgotPassword.button.sending')}
                   </>
                 ) : (
@@ -109,4 +107,3 @@ export default function ForgotPasswordPage() {
     </div>
   );
 }
-

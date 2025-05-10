@@ -1,7 +1,7 @@
 
 "use client";
 import type { ChangeEvent} from 'react';
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react'; // Import memo
 import Image from 'next/image';
 import { ImageOff } from 'lucide-react';
 import type { Event } from '@/types/event';
@@ -11,7 +11,7 @@ interface EventImageDisplayProps {
   altText: string;
 }
 
-export default function EventImageDisplay({ event, altText }: EventImageDisplayProps) {
+const EventImageDisplay = memo(function EventImageDisplay({ event, altText }: EventImageDisplayProps) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError || !event.imageUrl) {
@@ -33,4 +33,7 @@ export default function EventImageDisplay({ event, altText }: EventImageDisplayP
       onError={() => setHasError(true)}
     />
   );
-}
+});
+
+export default EventImageDisplay;
+

@@ -60,7 +60,7 @@ export default function EditEventPage() {
       if (eventToEdit) {
         form.reset({
           ...eventToEdit,
-          date: eventToEdit.date ? new Date(eventToEdit.date + 'T00:00:00') : undefined, // Ensure date is a Date object
+          date: eventToEdit.date ? new Date(eventToEdit.date + 'T00:00:00') : undefined, 
           capacity: eventToEdit.capacity ?? undefined,
           imageUrl: eventToEdit.imageUrl ?? '',
           imageHint: eventToEdit.imageHint ?? '',
@@ -93,14 +93,14 @@ export default function EditEventPage() {
       const updatedEvent: Event = {
         ...currentEvents[eventIndex],
         ...values,
-        date: format(values.date, "yyyy-MM-dd"), // Format date back to YYYY-MM-DD string for storage
+        date: format(values.date, "yyyy-MM-dd"), 
         capacity: values.capacity ?? undefined,
         imageUrl: values.imageUrl ?? '',
         imageHint: values.imageHint ?? '',
       };
       
       currentEvents[eventIndex] = updatedEvent;
-      saveEvents(currentEvents); // Simulate saving all events
+      saveEvents(currentEvents); 
 
       toast({
         title: t('eventForm.toast.eventUpdated.title'),
@@ -139,7 +139,7 @@ export default function EditEventPage() {
           <CardContent>
             <Button asChild>
               <Link href="/admin/events">
-                <ArrowLeft className="mr-2 h-4 w-4" /> {t('eventForm.notFound.goBack')}
+                <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('eventForm.notFound.goBack')}
               </Link>
             </Button>
           </CardContent>
@@ -152,7 +152,7 @@ export default function EditEventPage() {
     <div className="max-w-3xl mx-auto py-8">
         <Button asChild variant="outline" className="mb-6">
             <Link href="/admin/events">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
                 {t('eventForm.backToAdminEvents')}
             </Link>
         </Button>
@@ -209,7 +209,7 @@ export default function EditEventPage() {
                                 !field.value && "text-muted-foreground"
                               )}
                             >
-                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              <CalendarIcon className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
                               {field.value ? format(field.value, "PPP") : <span>{t('eventForm.placeholder.date')}</span>}
                             </Button>
                           </FormControl>
@@ -219,7 +219,6 @@ export default function EditEventPage() {
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            // disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() -1))} // Allow past dates for editing
                             initialFocus
                           />
                         </PopoverContent>
@@ -309,7 +308,7 @@ export default function EditEventPage() {
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                  {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />
                     {t('eventForm.button.savingChanges')}
                   </>
                 ) : (
@@ -323,4 +322,3 @@ export default function EditEventPage() {
     </div>
   );
 }
-

@@ -3,7 +3,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-// import Image from 'next/image'; // Replaced by EventImageDisplay
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -19,14 +18,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { PlusCircle, Edit, Trash2, Search } from 'lucide-react'; // Removed ImageOff as it's handled by EventImageDisplay
+import { PlusCircle, Edit, Trash2, Search } from 'lucide-react'; 
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import type { Event } from '@/types/event';
 import { getEvents, saveEvents } from '@/data/events';
 import { format } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
-import EventImageDisplay from '@/components/admin/EventImageDisplay'; // Import the new component
+import EventImageDisplay from '@/components/admin/EventImageDisplay'; 
 
 const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => string): string => {
   if (!timeStr) return t('admin.events.general.na');
@@ -115,7 +114,7 @@ export default function AdminEventsPage() {
                 </div>
                 <Button asChild className="shadow-md hover:shadow-lg transition-shadow w-full sm:w-auto">
                   <Link href="/events/create"> 
-                    <PlusCircle className="mr-2 h-5 w-5" /> {t('admin.events.addNewEvent')}
+                    <PlusCircle className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.events.addNewEvent')}
                   </Link>
                 </Button>
             </div>
@@ -156,12 +155,12 @@ export default function AdminEventsPage() {
                       <TableCell className="min-w-[200px]">{event.location}</TableCell>
                       <TableCell className="text-right space-x-1 sm:space-x-2">
                         <Button variant="outline" size="sm" onClick={() => handleEditEventNavigation(event.id)}>
-                          <Edit className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">{t('admin.events.edit')}</span>
+                          <Edit className="h-3 w-3 sm:mr-1 rtl:sm:ml-1 rtl:sm:mr-0" /> <span className="hidden sm:inline">{t('admin.events.edit')}</span>
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="destructive" size="sm">
-                              <Trash2 className="h-3 w-3 sm:mr-1" /> <span className="hidden sm:inline">{t('admin.events.delete')}</span>
+                              <Trash2 className="h-3 w-3 sm:mr-1 rtl:sm:ml-1 rtl:sm:mr-0" /> <span className="hidden sm:inline">{t('admin.events.delete')}</span>
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
@@ -191,4 +190,3 @@ export default function AdminEventsPage() {
     </div>
   );
 }
-

@@ -55,23 +55,22 @@ export default function CreateEventPage() {
     try {
       const currentEvents = getEvents();
       const newEvent: Event = {
-        id: String(Date.now()), // Simple unique ID for demo purposes
+        id: String(Date.now()), 
         ...values,
-        date: format(values.date, "yyyy-MM-dd"), // Store date as YYYY-MM-DD string
+        date: format(values.date, "yyyy-MM-dd"), 
         capacity: values.capacity ?? undefined,
         imageUrl: values.imageUrl ?? '',
         imageHint: values.imageHint ?? '',
       };
       
       const updatedEvents = [...currentEvents, newEvent];
-      saveEvents(updatedEvents); // Simulate saving
+      saveEvents(updatedEvents); 
 
       toast({
         title: t('eventForm.toast.eventCreated.title'),
         description: t('eventForm.toast.eventCreated.description', { eventTitle: values.title }),
       });
       form.reset();
-      // Optionally redirect after creation, e.g., to admin events or the new event's page
       router.push("/admin/events"); 
 
     } catch (error) {
@@ -140,7 +139,7 @@ export default function CreateEventPage() {
                                 !field.value && "text-muted-foreground"
                               )}
                             >
-                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              <CalendarIcon className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
                               {field.value ? format(field.value, "PPP") : <span>{t('eventForm.placeholder.date')}</span>}
                             </Button>
                           </FormControl>
@@ -150,7 +149,7 @@ export default function CreateEventPage() {
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() -1))} // Disable past dates
+                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() -1))} 
                             initialFocus
                           />
                         </PopoverContent>
@@ -240,7 +239,7 @@ export default function CreateEventPage() {
               <Button type="submit" className="w-full" disabled={isSubmitting}>
                  {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />
                     {t('eventForm.button.creatingEvent')}
                   </>
                 ) : (
@@ -254,4 +253,3 @@ export default function CreateEventPage() {
     </div>
   );
 }
-

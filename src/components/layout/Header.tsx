@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import Image from "next/image";
 import { UserRole } from "@/types";
 import LanguageSwitcher from "./LanguageSwitcher";
-import { ThemeToggle } from "./ThemeToggle"; // Added ThemeToggle import
+import { ThemeToggle } from "./ThemeToggle"; 
 import { useTranslation } from "@/hooks/useTranslation";
 
 
@@ -97,12 +97,12 @@ export default function Header() {
     <>
       <Button variant="outline" asChild className="border-primary text-primary hover:bg-primary/10 hover:text-primary">
         <Link href="/auth/login">
-          <LogIn className="mr-2 h-4 w-4" /> {t('login')}
+          <LogIn className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('login')}
         </Link>
       </Button>
       <Button asChild>
         <Link href="/auth/register">
-          <UserPlus className="mr-2 h-4 w-4" /> {t('register')}
+          <UserPlus className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('register')}
         </Link>
       </Button>
     </>
@@ -124,17 +124,17 @@ export default function Header() {
        {loggedInUser?.role === UserRole.ADMIN && (
          <Button variant="ghost" asChild>
            <Link href="/admin">
-             <ShieldCheck className="mr-2 h-4 w-4" /> {t('adminPanel')}
+             <ShieldCheck className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('adminPanel')}
            </Link>
          </Button>
        )}
        <Button variant="ghost" asChild>
         <Link href="/profile/settings">
-          <Settings className="mr-2 h-4 w-4" /> {t('settings')}
+          <Settings className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('settings')}
         </Link>
       </Button>
       <Button variant="outline" onClick={handleLogout} className="text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive">
-        <LogOut className="mr-2 h-4 w-4" /> {t('logout')}
+        <LogOut className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('logout')}
       </Button>
     </>
   );
@@ -145,11 +145,11 @@ export default function Header() {
          <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
            <Link href="/" className="flex items-center gap-2">
              <Building2 className="h-7 w-7 text-muted" />
-             <div className="h-6 w-48 bg-muted rounded animate-pulse" /> {/* Adjusted width for longer name */}
+             <div className="h-6 w-48 bg-muted rounded animate-pulse" /> 
            </Link>
            <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> {/* Theme toggle placeholder */}
-            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> {/* Language switcher placeholder */}
+            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> 
+            <div className="h-8 w-8 bg-muted rounded animate-pulse" /> 
              <div className="h-8 w-20 bg-muted rounded animate-pulse hidden sm:block" />
              <div className="h-8 w-24 bg-muted rounded animate-pulse hidden sm:block" />
              <div className="h-8 w-8 bg-muted rounded animate-pulse sm:hidden" />
@@ -195,7 +195,7 @@ export default function Header() {
                       href={item.href}
                       className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
                     >
-                      {item.icon && <item.icon className="mr-2 h-5 w-5" />}
+                      {item.icon && <item.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />}
                       {t(item.labelKey)}
                     </Link>
                   </SheetClose>
@@ -209,7 +209,7 @@ export default function Header() {
                             href="/admin"
                             className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
                           >
-                            <ShieldCheck className="mr-2 h-5 w-5" />
+                            <ShieldCheck className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('adminPanel')}
                           </Link>
                         </SheetClose>
@@ -219,7 +219,7 @@ export default function Header() {
                             href="/profile/settings"
                             className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
                           >
-                            <Settings className="mr-2 h-5 w-5" />
+                            <Settings className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                             {t('settings')}
                           </Link>
                         </SheetClose>
@@ -229,7 +229,7 @@ export default function Header() {
                             onClick={handleLogout}
                             className="text-lg font-medium text-destructive hover:text-destructive/80 hover:bg-destructive/10 transition-colors py-2 flex items-center w-full justify-start px-2"
                           >
-                            <LogOut className="mr-2 h-5 w-5" />
+                            <LogOut className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('logout')}
                           </Button>
                         </SheetClose>
@@ -239,14 +239,14 @@ export default function Header() {
                         <SheetClose asChild>
                            <Button variant="outline" asChild className="w-full justify-start py-2 text-lg border-primary text-primary hover:bg-primary/10 hover:text-primary">
                             <Link href="/auth/login">
-                              <LogIn className="mr-2 h-5 w-5" /> {t('login')}
+                              <LogIn className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('login')}
                             </Link>
                           </Button>
                         </SheetClose>
                         <SheetClose asChild>
                            <Button asChild className="w-full justify-start py-2 text-lg">
                             <Link href="/auth/register">
-                              <UserPlus className="mr-2 h-5 w-5" /> {t('register')}
+                              <UserPlus className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('register')}
                             </Link>
                           </Button>
                         </SheetClose>
@@ -268,7 +268,7 @@ export default function Header() {
                 href={item.href}
                 className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center"
               >
-                 {item.icon && <item.icon className="mr-1 h-4 w-4" />}
+                 {item.icon && <item.icon className="mr-1 h-4 w-4 rtl:ml-1 rtl:mr-0" />}
                 {t(item.labelKey)}
               </Link>
             ))}

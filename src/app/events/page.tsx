@@ -1,47 +1,44 @@
 
-"use client"; // Needs to be client component to use useEffect for localStorage access
+"use client"; 
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import Link from "next/link";
-import { CalendarDays, MapPin, Loader2 } from "lucide-react";
-import type { Event } from '@/types/event'; // Import Event type
-import { getEvents } from '@/data/events'; // Use shared data fetching
+import { Card, CardContent } from "@/components/ui/card"; // Removed unused imports
+import { Loader2, CalendarDays } from "lucide-react";
+import type { Event } from '@/types/event'; 
+import { getEvents } from '@/data/events'; 
 import { format } from "date-fns";
-
-// Helper function to format HH:MM time to AM/PM
-const formatTimeToAMPM = (timeStr: string | undefined): string => {
-  if (!timeStr) return "N/A";
-  const [hours, minutes] = timeStr.split(':');
-  const h = parseInt(hours, 10);
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const formattedHours = h % 12 || 12;
-  return `${formattedHours}:${minutes} ${ampm}`;
-};
-
-// Helper function to format YYYY-MM-DD date string
-const formatDateDisplay = (dateStr: string | undefined): string => {
-  if (!dateStr) return "N/A";
-  try {
-    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
-  } catch (error) {
-    console.error("Error formatting date:", dateStr, error);
-    return dateStr;
-  }
-};
+import EventCard from '@/components/events/EventCard'; // Import the new EventCard
+import { useTranslation } from '@/hooks/useTranslation';
 
 export default function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const { t } = useTranslation();
+
+
+  const formatTimeToAMPM = React.useCallback((timeStr: string | undefined): string => {
+    if (!timeStr) return t('general.na');
+    const [hours, minutes] = timeStr.split(':');
+    const h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const formattedHours = h % 12 || 12;
+    return `${formattedHours}:${minutes} ${ampm}`;
+  }, [t]);
+
+  const formatDateDisplay = React.useCallback((dateStr: string | undefined): string => {
+    if (!dateStr) return t('general.na');
+    try {
+      return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+    } catch (error) {
+      console.error("Error formatting date:", dateStr, error);
+      return dateStr;
+    }
+  }, [t]);
 
   useEffect(() => {
-    // Fetch events on the client side because getEvents might use localStorage
     setEvents(getEvents());
     setIsLoading(false);
 
-    // Listen for updates to events (e.g., from admin actions)
     const handleEventsUpdated = () => {
       setEvents(getEvents());
     };
@@ -63,66 +60,36 @@ export default function EventsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="text-center sm:text-left">
-          <h1 className="text-4xl font-bold tracking-tight text-primary">Upcoming Events</h1>
+          <h1 className="text-4xl font-bold tracking-tight text-primary">{t('events')}</h1>
           <p className="mt-2 text-lg text-foreground/80">
-            Discover exciting events happening in Tebessa.
+            {t('welcomeSubtitle')}
           </p>
         </div>
-        {/* "Create Event" button removed from here */}
       </div>
 
       {events.length === 0 ? (
         <Card className="text-center py-12">
           <CardContent>
             <CalendarDays className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-2xl font-semibold text-foreground/90">No Upcoming Events</h3>
+            <h3 className="text-2xl font-semibold text-foreground/90">{t('admin.events.noEventsYet')}</h3>
             <p className="text-muted-foreground mt-2">
-              Check back soon or ask an admin to create a new event!
+              {t('admin.events.noEventsMatch')}
             </p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <Card key={event.id} className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <div className="relative w-full h-48">
-                <Image
-                  src={event.imageUrl || "https://picsum.photos/400/250"} // Fallback image
-                  alt={event.title}
-                  layout="fill"
-                  objectFit="cover"
-                  data-ai-hint={event.imageHint || "event placeholder"}
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.onerror = null; // prevent infinite loop if fallback also fails
-                    target.src="https://picsum.photos/seed/fallback/400/250"; // generic fallback
-                  }}
-                />
-              </div>
-              <CardHeader>
-                <CardTitle className="text-xl text-primary">{event.title}</CardTitle>
-                <CardDescription className="text-sm text-foreground/70 line-clamp-3 h-[3.75rem]">{event.description}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow space-y-2 text-sm">
-                <div className="flex items-center text-muted-foreground">
-                  <CalendarDays className="h-4 w-4 mr-2 shrink-0" />
-                  <span>{formatDateDisplay(event.date)} &bull; {formatTimeToAMPM(event.time)}</span>
-                </div>
-                <div className="flex items-center text-muted-foreground">
-                  <MapPin className="h-4 w-4 mr-2 shrink-0" />
-                  <span>{event.location}</span>
-                </div>
-              </CardContent>
-              <CardFooter>
-                <Button asChild className="w-full">
-                  <Link href={`/events/${event.id}`}>View Details</Link>
-                </Button>
-              </CardFooter>
-            </Card>
+            <EventCard 
+              key={event.id} 
+              event={event} 
+              formattedDate={formatDateDisplay(event.date)}
+              formattedTime={formatTimeToAMPM(event.time)}
+              t={t}
+            />
           ))}
         </div>
       )}
     </div>
   );
 }
-

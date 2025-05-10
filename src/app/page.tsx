@@ -27,12 +27,12 @@ export default function Home() {
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
               <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-shadow">
                 <Link href="/auth/register">
-                  {t('getStarted')} <ArrowRight className="ms-2 h-5 w-5" />
+                  {t('getStarted')} <ArrowRight className="ms-2 h-5 w-5 rtl:ms-0 rtl:me-2" />
                 </Link>
               </Button>
               <Button asChild variant="secondary" size="lg" className="shadow-md hover:shadow-lg transition-shadow">
                 <Link href="/events">
-                  {t('exploreEvents')} <CalendarDays className="ms-2 h-5 w-5" />
+                  {t('exploreEvents')} <CalendarDays className="ms-2 h-5 w-5 rtl:ms-0 rtl:me-2" />
                 </Link>
               </Button>
             </div>
@@ -60,15 +60,15 @@ export default function Home() {
           </p>
           <ul className="space-y-3">
             <li className="flex items-start">
-              <CalendarDays className="h-6 w-6 text-primary me-3 mt-1 shrink-0" />
+              <CalendarDays className="h-6 w-6 text-primary me-3 mt-1 shrink-0 rtl:me-0 rtl:ms-3" />
               <span className="text-foreground/80">{t('whatWeOfferL1')}</span>
             </li>
             <li className="flex items-start">
-              <Users className="h-6 w-6 text-primary me-3 mt-1 shrink-0" />
+              <Users className="h-6 w-6 text-primary me-3 mt-1 shrink-0 rtl:me-0 rtl:ms-3" />
               <span className="text-foreground/80">{t('whatWeOfferL2')}</span>
             </li>
             <li className="flex items-start">
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary me-3 mt-1 shrink-0 lucide lucide-qr-code"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16h.01"/><path d="M16 12h.01"/><path d="M21 12h.01"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6 text-primary me-3 mt-1 shrink-0 lucide lucide-qr-code rtl:me-0 rtl:ms-3"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16h.01"/><path d="M16 12h.01"/><path d="M21 12h.01"/></svg>
               <span className="text-foreground/80">{t('whatWeOfferL3')}</span>
             </li>
           </ul>

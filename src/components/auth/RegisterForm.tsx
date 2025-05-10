@@ -30,7 +30,6 @@ import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
 
-// Placeholder for server action
 async function registerUser(data: RegisterFormData) {
   console.log("Registering user:", data);
   await new Promise(resolve => setTimeout(resolve, 2000));
@@ -153,6 +152,7 @@ export default function RegisterForm() {
                         size="sm" 
                         className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </Button>
@@ -185,6 +185,7 @@ export default function RegisterForm() {
                         size="sm" 
                         className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                       >
                         {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                       </Button>
@@ -248,7 +249,7 @@ export default function RegisterForm() {
                     <SelectContent>
                       {FACULTY_OPTIONS.map((faculty) => (
                         <SelectItem key={faculty.value} value={faculty.value}>
-                          {faculty.label}
+                          {t(faculty.value) || faculty.label} 
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -277,7 +278,7 @@ export default function RegisterForm() {
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />
                   {t('registerForm.button.registering')}
                 </>
               ) : (
@@ -290,4 +291,3 @@ export default function RegisterForm() {
     </Card>
   );
 }
-

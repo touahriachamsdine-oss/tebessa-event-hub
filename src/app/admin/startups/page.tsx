@@ -92,7 +92,7 @@ export default function StartupApprovalsPage() {
     <div className="space-y-6">
       <Button asChild variant="outline">
         <Link href="/admin">
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.startups.backToAdmin')}
         </Link>
       </Button>
@@ -178,26 +178,26 @@ export default function StartupApprovalsPage() {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => openDetailsModal(startup)}>
-                            <Eye className="mr-2 h-4 w-4" /> {t('admin.startups.actions.viewDetails')}
+                            <Eye className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.viewDetails')}
                           </DropdownMenuItem>
                           {startup.status === 'pending_approval' && (
                             <>
                               <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.approve')}
+                                <CheckCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.approve')}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.reject')}
+                                <XCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.reject')}
                               </DropdownMenuItem>
                             </>
                           )}
                            {startup.status === 'rejected' && (
                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.approve')}
+                                <CheckCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.approve')}
                               </DropdownMenuItem>
                            )}
                            {startup.status === 'approved' && (
                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4" /> {t('admin.startups.actions.markRejected')}
+                                <XCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.markRejected')}
                               </DropdownMenuItem>
                            )}
                         </DropdownMenuContent>
@@ -259,4 +259,3 @@ export default function StartupApprovalsPage() {
     </div>
   );
 }
-

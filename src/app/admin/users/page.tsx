@@ -9,7 +9,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-// import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog"; // Not used currently
 import { useToast } from '@/hooks/use-toast';
 import type { AppUser } from '@/types';
 import { UserRole } from '@/types';
@@ -125,7 +124,7 @@ export default function UserManagementPage() {
     <div className="space-y-6">
       <Button asChild variant="outline">
         <Link href="/admin">
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.users.backToAdmin')}
         </Link>
       </Button>
@@ -251,21 +250,21 @@ export default function UserManagementPage() {
                           <DropdownMenuContent align="end">
                             {user.status === 'pending_approval' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'active')}>
-                                <UserCheck className="mr-2 h-4 w-4" /> {t('admin.users.actions.approve')}
+                                <UserCheck className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.users.actions.approve')}
                               </DropdownMenuItem>
                             )}
                             {user.status === 'active' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'disabled')} className="text-destructive focus:text-destructive">
-                                <UserX className="mr-2 h-4 w-4" /> {t('admin.users.actions.disable')}
+                                <UserX className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.users.actions.disable')}
                               </DropdownMenuItem>
                             )}
                             {user.status === 'disabled' && (
                               <DropdownMenuItem onClick={() => handleStatusChange(user.id, 'active')}>
-                                <UserCheck className="mr-2 h-4 w-4" /> {t('admin.users.actions.enable')}
+                                <UserCheck className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.users.actions.enable')}
                               </DropdownMenuItem>
                             )}
                             <DropdownMenuItem disabled>
-                              <UserCog className="mr-2 h-4 w-4" /> {t('admin.users.actions.viewDetailsSoon')}
+                              <UserCog className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.users.actions.viewDetailsSoon')}
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -282,4 +281,3 @@ export default function UserManagementPage() {
     </div>
   );
 }
-

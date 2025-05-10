@@ -103,7 +103,7 @@ export default function ScanQrPage() {
         variant: 'destructive',
       });
     }
-    setIsScanning(false); 
+    // setIsScanning(false); // processAttendance should not directly control isScanning fully, only if erroring out early.
     setIsProcessing(false);
   }, [t, toast]); 
 
@@ -187,6 +187,7 @@ export default function ScanQrPage() {
     return () => {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
       }
       if (streamRef.current) {
         streamRef.current.getTracks().forEach(track => track.stop());
@@ -204,6 +205,7 @@ export default function ScanQrPage() {
     if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !ctxRef.current || !currentUser || isProcessing) {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
       }
       return;
     }
@@ -214,12 +216,23 @@ export default function ScanQrPage() {
 
     const scanLoop = () => {
       if (!isScanning || !videoRef.current || !canvasRef.current || !ctxRef.current || video.readyState !== video.HAVE_ENOUGH_DATA || isProcessing) {
-        if (hasCameraPermission) { // Only continue loop if permission is still granted
+        if (isScanning && hasCameraPermission && !isProcessing) {
           animationFrameId.current = requestAnimationFrame(scanLoop);
+        } else if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+            animationFrameId.current = null;
         }
         return;
       }
       
+      if (video.videoWidth === 0 || video.videoHeight === 0) {
+        // Video dimensions not ready, try again next frame
+        if (isScanning && hasCameraPermission && !isProcessing) {
+            animationFrameId.current = requestAnimationFrame(scanLoop);
+        }
+        return;
+      }
+
       const MAX_SCAN_DIMENSION = 640; 
       let scanCanvasWidth = video.videoWidth;
       let scanCanvasHeight = video.videoHeight;
@@ -246,7 +259,7 @@ export default function ScanQrPage() {
           });
 
           if (code && code.data) {
-            setIsScanning(false); // Stop scanning immediately
+            setIsScanning(false); 
             setScannedData(code.data);
             if (currentUser && code.data.startsWith("event_id:")) {
               const eventId = code.data.substring("event_id:".length);
@@ -258,8 +271,9 @@ export default function ScanQrPage() {
                 description: t('scanQr.error.invalidQr.description'),
                 variant: 'destructive',
               });
-              setIsProcessing(false);
+              // No need to set setIsProcessing(false) here, as processAttendance wasn't called
             }
+            return; // Stop this iteration of scanLoop
           }
         } catch (e) {
           console.error("Error processing image data for QR scan:", e);
@@ -270,12 +284,16 @@ export default function ScanQrPage() {
             variant: 'destructive',
           });
           setIsScanning(false);
-          setIsProcessing(false);
+          // No need to set setIsProcessing(false) here, as it's likely false or handled by processAttendance
+          return; // Stop this iteration of scanLoop
         }
       }
 
       if (isScanning && hasCameraPermission && !isProcessing) { 
         animationFrameId.current = requestAnimationFrame(scanLoop);
+      } else if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
       }
     };
 
@@ -284,6 +302,7 @@ export default function ScanQrPage() {
     return () => {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
       }
     };
   }, [isScanning, hasCameraPermission, currentUser, processAttendance, t, toast, isProcessing]);
@@ -329,14 +348,13 @@ export default function ScanQrPage() {
               className="w-full h-full object-cover"
               playsInline 
               muted 
-              autoPlay={hasCameraPermission} // Only autoplay if permission is granted
+              autoPlay={hasCameraPermission} 
             />
-            {/* Scan Viewfinder Overlay */}
             {hasCameraPermission && !isInitializingCamera && (
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className={cn(
                   "w-[70%] h-[70%] border-4 rounded-lg shadow-xl",
-                  isScanning && !error ? "border-green-500 animate-pulse" : "border-primary/50",
+                  isScanning && !error && !isProcessing ? "border-green-500 animate-pulse" : "border-primary/50",
                   error ? "border-destructive" : ""
                   )}>
                 </div>

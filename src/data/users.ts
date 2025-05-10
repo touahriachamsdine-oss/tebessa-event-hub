@@ -17,6 +17,7 @@ const initialSampleUsers: AppUser[] = [
     status: 'active',
     createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days ago
     startupAffiliation: 'GreenTech Solutions',
+    startupId: 'startup1',
   },
   {
     id: 'user2',
@@ -51,6 +52,7 @@ const initialSampleUsers: AppUser[] = [
     status: 'disabled',
     createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), // 20 days ago
     startupAffiliation: 'EduInnovate',
+    startupId: 'startup2',
   },
   {
     id: 'adminUser',
@@ -90,62 +92,116 @@ const initialSampleUsers: AppUser[] = [
 const USERS_STORAGE_KEY = 'demoUsers';
 
 export const getUsers = (): AppUser[] => {
+  let usersToReturn: AppUser[];
+
   if (typeof window !== 'undefined') {
     const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
     if (storedUsers) {
       try {
-        const users = JSON.parse(storedUsers) as AppUser[];
-        // Check if admin users might have stale data (e.g., missing passwords)
-        const admins = users.filter(u => u.role === UserRole.ADMIN);
-        const initialAdmins = initialSampleUsers.filter(u => u.role === UserRole.ADMIN);
+        const parsedUsers = JSON.parse(storedUsers) as AppUser[];
+        
+        // Merge stored users with initial sample users to ensure all fields are present,
+        // especially `startupAffiliation` and `startupId` for existing users in localStorage.
+        usersToReturn = initialSampleUsers.map(initialUser => {
+          const storedUser = parsedUsers.find(su => su.email === initialUser.email);
+          if (storedUser) {
+            // User exists in localStorage, merge: localStorage takes precedence for most fields,
+            // but ensure critical fields like password and potentially startupId from initial data are considered if missing.
+            return {
+              ...initialUser, // provides defaults (like password, role if not stored properly)
+              ...storedUser,  // overrides with what's actually stored (e.g. changed status, name)
+              // Ensure startupAffiliation and startupId are correctly sourced
+              startupAffiliation: storedUser.hasOwnProperty('startupAffiliation') ? storedUser.startupAffiliation : initialUser.startupAffiliation,
+              startupId: storedUser.hasOwnProperty('startupId') ? storedUser.startupId : initialUser.startupId,
+            };
+          }
+          return initialUser; // User not in localStorage, use initial version
+        });
 
-        // If there are admins in stored data and any of them are missing a password,
-        // or if the number of admins doesn't match initial data (could indicate partial/old data),
-        // it's safer to re-seed.
-        const shouldReseed = admins.length > 0 && 
-                             (admins.some(a => a.password === undefined) || 
-                              admins.length !== initialAdmins.length ||
-                              !admins.every(storedAdmin => 
-                                initialAdmins.find(initAdmin => initAdmin.email === storedAdmin.email && initAdmin.password !== undefined)
-                              )
-                             );
+        // Add users from localStorage that are not in initialSampleUsers (e.g., newly registered)
+        parsedUsers.forEach(storedUser => {
+          if (!usersToReturn.find(u => u.email === storedUser.email)) {
+            usersToReturn.push(storedUser);
+          }
+        });
+        
+        // Admin re-seeding logic for passwords if necessary
+        const currentAdminsInStorage = usersToReturn.filter(u => u.role === UserRole.ADMIN);
+        let adminDataModified = false;
+        initialSampleUsers.filter(iu => iu.role === UserRole.ADMIN).forEach(initialAdmin => {
+            const adminInCurrentData = currentAdminsInStorage.find(ca => ca.email === initialAdmin.email);
+            if (adminInCurrentData) {
+                if (!adminInCurrentData.password && initialAdmin.password) {
+                    adminInCurrentData.password = initialAdmin.password;
+                    adminDataModified = true;
+                }
+            } else {
+                // This case should be rare if merge above is correct, but as a safeguard
+                usersToReturn.push(initialAdmin);
+                adminDataModified = true;
+            }
+        });
 
-        if (shouldReseed) {
-          console.warn("Admin user data in localStorage might be stale or incomplete. Re-seeding from initialSampleUsers.");
-          localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initialSampleUsers));
-          return JSON.parse(JSON.stringify(initialSampleUsers));
+        if(adminDataModified) {
+            console.warn("Admin user data updated/merged from initial samples.");
+            saveUsers(usersToReturn); // Persist merged data
         }
-        return users;
+
       } catch (e) {
-        console.error("Failed to parse users from localStorage, re-initializing.", e);
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initialSampleUsers));
-        return JSON.parse(JSON.stringify(initialSampleUsers));
+        console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
+        usersToReturn = [...initialSampleUsers];
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
       }
     } else {
       // If no stored users, initialize with sample users
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(initialSampleUsers));
-      return JSON.parse(JSON.stringify(initialSampleUsers));
+      usersToReturn = [...initialSampleUsers];
+      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
     }
+  } else {
+    // Fallback for server-side rendering or if window is not defined
+    usersToReturn = [...initialSampleUsers];
   }
-  // Fallback for server-side rendering or if window is not defined
-  return JSON.parse(JSON.stringify(initialSampleUsers));
+  // Return a deep copy, ensuring startupAffiliation is undefined if falsy (e.g. empty string)
+  return JSON.parse(JSON.stringify(usersToReturn.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
 };
+
 
 export const saveUsers = (updatedUsers: AppUser[]): void => {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(updatedUsers));
+    // Before saving, ensure startupAffiliation is consistently handled (e.g., undefined if empty)
+    const usersToSave = updatedUsers.map(user => ({
+      ...user,
+      startupAffiliation: user.startupAffiliation || undefined,
+      startupId: user.startupId || undefined,
+    }));
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToSave));
     window.dispatchEvent(new CustomEvent('usersUpdated'));
   }
-  console.log("Users saved (simulated):", updatedUsers);
+  // console.log("Users saved (simulated):", updatedUsers);
 };
 
-export const addUser = (newUser: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): AppUser => {
+export const addUser = (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): AppUser => {
   const currentUsers = getUsers();
+  
+  // Check if user already exists
+  const existingUser = currentUsers.find(user => user.email === newUserPayload.email);
+  if (existingUser) {
+    // Handle existing user case, e.g., throw error or return existing user
+    console.warn(`User with email ${newUserPayload.email} already exists.`);
+    // For now, let's prevent adding a duplicate and return the existing one or throw.
+    // Depending on desired behavior, you might update the existing user or simply disallow.
+    // throw new Error(`User with email ${newUserPayload.email} already exists.`);
+    return existingUser; // Or handle as an update if appropriate
+  }
+
   const userToAdd: AppUser = {
-    ...newUser,
+    ...newUserPayload,
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7), 
     createdAt: new Date().toISOString(),
     status: 'pending_approval', 
+    // startupAffiliation and startupId are directly from newUserPayload
+    startupAffiliation: newUserPayload.startupAffiliation || undefined,
+    startupId: newUserPayload.startupId || undefined,
   };
   const updatedUsers = [...currentUsers, userToAdd];
   saveUsers(updatedUsers);

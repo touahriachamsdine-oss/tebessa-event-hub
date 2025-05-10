@@ -19,7 +19,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 interface LoggedInUser {
   email: string;
   role: UserRole; 
-  startupAffiliation?: string; // Added for My Startup link
+  startupAffiliation?: string; 
 }
 
 export default function Header() {
@@ -36,7 +36,8 @@ export default function Header() {
       try {
         const userStr = localStorage.getItem('loggedInUser');
         if (userStr) {
-          setLoggedInUser(JSON.parse(userStr));
+          const parsedUser: LoggedInUser = JSON.parse(userStr);
+          setLoggedInUser(parsedUser);
         } else {
           setLoggedInUser(null);
         }

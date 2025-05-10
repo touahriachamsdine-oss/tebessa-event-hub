@@ -24,11 +24,11 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getUsers } from "@/data/users";
 
-async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string; startupAffiliation?: string }> {
+async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string; startupAffiliation?: string; startupId?: string }> {
   console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-  const allUsers = getUsers();
+  const allUsers = getUsers(); // This now uses the enhanced getUsers
   const foundUser = allUsers.find(user => user.email === data.email && user.password === data.password);
 
   if (!foundUser) {
@@ -43,8 +43,9 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
       messageKey: "loginForm.toast.loginSuccess.description.admin", 
       role: foundUser.role, 
       email: foundUser.email,
-      // Admins might not have startup affiliation, or it could be added if needed:
-      // startupAffiliation: foundUser.startupAffiliation 
+      // Admins typically don't have startup affiliation, but pass if present
+      startupAffiliation: foundUser.startupAffiliation, 
+      startupId: foundUser.startupId,
     };
   } else {
     if (foundUser.status !== 'active') {
@@ -54,7 +55,7 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
       }
       return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
     }
-    console.log(`User '${data.email}' logging in with role: ${foundUser.role}`);
+    console.log(`User '${data.email}' logging in with role: ${foundUser.role}, affiliation: ${foundUser.startupAffiliation}, startupId: ${foundUser.startupId}`);
     let messageKey = "loginForm.toast.loginSuccess.description.general";
     if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
     else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
@@ -64,7 +65,8 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
       messageKey, 
       role: foundUser.role, 
       email: foundUser.email,
-      startupAffiliation: foundUser.startupAffiliation // Pass startupAffiliation for non-admin users
+      startupAffiliation: foundUser.startupAffiliation,
+      startupId: foundUser.startupId,
     };
   }
 }
@@ -89,13 +91,18 @@ export default function LoginPage() {
     try {
       const result = await loginUser(values);
       if (result.success && result.role && result.email) {
-        const userToStore: { email: string; role: UserRole; startupAffiliation?: string } = {
+        const userToStore: { email: string; role: UserRole; startupAffiliation?: string; startupId?: string } = {
           email: result.email,
           role: result.role,
         };
-        if (result.startupAffiliation) {
+        // Store startupAffiliation and startupId if they are truthy strings
+        if (result.startupAffiliation && result.startupAffiliation.trim() !== "") {
           userToStore.startupAffiliation = result.startupAffiliation;
         }
+        if (result.startupId && result.startupId.trim() !== "") {
+          userToStore.startupId = result.startupId;
+        }
+        
         localStorage.setItem('loggedInUser', JSON.stringify(userToStore));
         window.dispatchEvent(new CustomEvent('authChange'));
 

@@ -118,4 +118,3 @@ export const addUser = (newUser: Omit<AppUser, 'id' | 'createdAt' | 'status'>): 
   saveUsers(updatedUsers);
   return userToAdd;
 };
-```

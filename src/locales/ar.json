@@ -401,8 +401,14 @@
   "scanQr.error.attendanceFailed.title": "خطأ في الحضور",
   "scanQr.error.attendanceFailed.description": "تعذر تسجيل الحضور. يرجى المحاولة مرة أخرى.",
   "scanQr.status.scanning": "جاري المسح...",
+  "scanQr.status.processing": "جاري المعالجة...",
   "scanQr.error.scanProcessError.title": "خطأ في المسح",
   "scanQr.error.scanProcessError.description": "تعذر معالجة الصورة للمسح. يرجى المحاولة مرة أخرى.",
+  "scanQr.footerNote": "تأكد من أن رمز الاستجابة السريعة مضاء جيدًا وفي منتصف نافذة العرض.",
+  "scanQr.success.checkedInTitle": "تم تسجيل الدخول بنجاح!",
+  "scanQr.success.checkedOutTitle": "تم تسجيل الخروج بنجاح!",
+  "scanQr.success.checkedInDetail": "أنت الآن مسجل الدخول لـ: {{eventName}}.",
+  "scanQr.success.checkedOutDetail": "أنت الآن مسجل الخروج من: {{eventName}}.",
   "eventDetail.backToEvents": "العودة إلى الفعاليات",
   "eventDetail.dateTimeLabel": "التاريخ والوقت",
   "eventDetail.locationLabel": "الموقع",
@@ -413,6 +419,3 @@
   "loadingAdminArea": "جاري تحميل منطقة الإدارة...",
   "unauthorizedAccess": "غير مصرح به. جاري التوجيه لتسجيل الدخول..."
 }
-
-
-    

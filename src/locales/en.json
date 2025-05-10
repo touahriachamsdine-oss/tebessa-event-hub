@@ -401,8 +401,14 @@
   "scanQr.error.attendanceFailed.title": "Attendance Error",
   "scanQr.error.attendanceFailed.description": "Could not log attendance. Please try again.",
   "scanQr.status.scanning": "Scanning...",
+  "scanQr.status.processing": "Processing...",
   "scanQr.error.scanProcessError.title": "Scan Error",
   "scanQr.error.scanProcessError.description": "Could not process image for scanning. Please try again.",
+  "scanQr.footerNote": "Ensure the QR code is well-lit and centered in the viewfinder.",
+  "scanQr.success.checkedInTitle": "Check-In Successful!",
+  "scanQr.success.checkedOutTitle": "Check-Out Successful!",
+  "scanQr.success.checkedInDetail": "You are now checked in for: {{eventName}}.",
+  "scanQr.success.checkedOutDetail": "You are now checked out from: {{eventName}}.",
   "eventDetail.backToEvents": "Back to Events",
   "eventDetail.dateTimeLabel": "Date & Time",
   "eventDetail.locationLabel": "Location",
@@ -413,6 +419,3 @@
   "loadingAdminArea": "Loading Admin Area...",
   "unauthorizedAccess": "Unauthorized. Redirecting to login..."
 }
-
-
-    

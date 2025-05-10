@@ -3,16 +3,17 @@
 
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import jsQR from 'jsqr';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { QrCode, VideoOff, LogIn, Loader2 } from 'lucide-react';
+import { QrCode, VideoOff, LogIn, Loader2, CheckCircle, XCircle, Camera } from 'lucide-react';
 import Link from 'next/link';
 import type { AppUser, AttendanceStatus } from '@/types';
 import { getEventById } from '@/data/events';
 import { addAttendanceEntry, getLatestUserAttendanceForEvent } from '@/data/attendance';
 import { useTranslation } from '@/hooks/useTranslation';
+import { cn } from '@/lib/utils';
 
 interface LoggedInUser {
   email: string;
@@ -28,8 +29,10 @@ export default function ScanQrPage() {
 
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
   const [scannedData, setScannedData] = useState<string | null>(null);
+  const [processedEventInfo, setProcessedEventInfo] = useState<{eventName: string, status: AttendanceStatus} | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState<boolean>(false);
+  const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<LoggedInUser | null>(null);
   const [isInitializingCamera, setIsInitializingCamera] = useState(true);
 
@@ -56,7 +59,11 @@ export default function ScanQrPage() {
   }, []);
 
 
-  const processAttendance = useCallback((userId: string, eventId: string) => {
+  const processAttendance = useCallback(async (userId: string, eventId: string) => {
+    setIsProcessing(true);
+    setError(null);
+    setProcessedEventInfo(null);
+
     const event = getEventById(eventId);
     if (!event) {
       const eventNotFoundMsg = t('scanQr.error.eventNotFound.description', { eventId });
@@ -67,20 +74,25 @@ export default function ScanQrPage() {
         variant: 'destructive',
       });
       setIsScanning(false);
+      setIsProcessing(false);
       return;
     }
 
     const latestRecord = getLatestUserAttendanceForEvent(userId, eventId);
-    // Toggle status: if no record or last was 'checked_out', new is 'checked_in'. Otherwise, new is 'checked_out'.
     const newStatus: AttendanceStatus =
       !latestRecord || latestRecord.status === 'checked_out' ? 'checked_in' : 'checked_out';
 
     try {
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 700)); 
       addAttendanceEntry(userId, eventId, newStatus);
       const statusMsg = newStatus === 'checked_in' ? t('scanQr.success.checkedIn') : t('scanQr.success.checkedOut');
+      setProcessedEventInfo({ eventName: event.title, status: newStatus });
       toast({
         title: t('scanQr.success.attendanceLogged.title'),
         description: `${statusMsg} "${event.title}".`,
+        variant: newStatus === 'checked_in' ? 'default' : 'default', 
+        className: newStatus === 'checked_in' ? 'bg-green-500 text-white dark:bg-green-700' : 'bg-orange-500 text-white dark:bg-orange-700',
       });
     } catch (e) {
       console.error("Error logging attendance:", e);
@@ -91,9 +103,8 @@ export default function ScanQrPage() {
         variant: 'destructive',
       });
     }
-    // Stop scanning after processing one QR code successfully or with error.
-    // User can press "Start Scan" again for another scan.
     setIsScanning(false); 
+    setIsProcessing(false);
   }, [t, toast]); 
 
   const startScan = () => {
@@ -107,6 +118,7 @@ export default function ScanQrPage() {
     }
     setScannedData(null);
     setError(null);
+    setProcessedEventInfo(null);
     setIsScanning(true);
   };
 
@@ -149,7 +161,7 @@ export default function ScanQrPage() {
         let toastTitle = t('scanQr.cameraError.generic.title');
         let toastDescription = t('scanQr.cameraError.generic.description');
         if (err instanceof Error) {
-          if (err.name === "NotAllowedError") {
+          if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
             toastTitle = t('scanQr.cameraError.permissionDenied.title');
             toastDescription = t('scanQr.cameraError.permissionDenied.description');
           } else if (err.name === "NotFoundError") {
@@ -189,7 +201,7 @@ export default function ScanQrPage() {
   }, [toast, currentUser, t]);
 
   useEffect(() => {
-    if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !ctxRef.current || !currentUser) {
+    if (!isScanning || !hasCameraPermission || !videoRef.current || !canvasRef.current || !ctxRef.current || !currentUser || isProcessing) {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
@@ -201,8 +213,8 @@ export default function ScanQrPage() {
     const ctx = ctxRef.current;
 
     const scanLoop = () => {
-      if (!videoRef.current || !canvasRef.current || !ctxRef.current || video.readyState !== video.HAVE_ENOUGH_DATA) {
-        if (isScanning && hasCameraPermission) {
+      if (!isScanning || !videoRef.current || !canvasRef.current || !ctxRef.current || video.readyState !== video.HAVE_ENOUGH_DATA || isProcessing) {
+        if (hasCameraPermission) { // Only continue loop if permission is still granted
           animationFrameId.current = requestAnimationFrame(scanLoop);
         }
         return;
@@ -234,6 +246,7 @@ export default function ScanQrPage() {
           });
 
           if (code && code.data) {
+            setIsScanning(false); // Stop scanning immediately
             setScannedData(code.data);
             if (currentUser && code.data.startsWith("event_id:")) {
               const eventId = code.data.substring("event_id:".length);
@@ -245,7 +258,7 @@ export default function ScanQrPage() {
                 description: t('scanQr.error.invalidQr.description'),
                 variant: 'destructive',
               });
-              setIsScanning(false); 
+              setIsProcessing(false);
             }
           }
         } catch (e) {
@@ -257,24 +270,23 @@ export default function ScanQrPage() {
             variant: 'destructive',
           });
           setIsScanning(false);
+          setIsProcessing(false);
         }
       }
 
-      if (isScanning && hasCameraPermission) { 
+      if (isScanning && hasCameraPermission && !isProcessing) { 
         animationFrameId.current = requestAnimationFrame(scanLoop);
       }
     };
 
-    if (isScanning) {
-        animationFrameId.current = requestAnimationFrame(scanLoop);
-    }
+    animationFrameId.current = requestAnimationFrame(scanLoop);
     
     return () => {
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  }, [isScanning, hasCameraPermission, currentUser, processAttendance, t, toast]);
+  }, [isScanning, hasCameraPermission, currentUser, processAttendance, t, toast, isProcessing]);
 
 
   if (!currentUser) {
@@ -301,82 +313,129 @@ export default function ScanQrPage() {
 
   return (
     <div className="flex flex-col items-center space-y-6">
-      <Card className="w-full max-w-2xl shadow-2xl">
+      <Card className="w-full max-w-xl shadow-2xl overflow-hidden">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary flex items-center justify-center">
-            <QrCode className="mr-2 h-8 w-8" /> {t('scanQr.title')}
+            <QrCode className="mr-3 h-8 w-8" /> {t('scanQr.title')}
           </CardTitle>
-          <CardDescription className="text-foreground/80">
+          <CardDescription className="text-foreground/80 px-4">
             {t('scanQr.description')}
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col items-center space-y-4">
-          <div className="w-full aspect-video bg-muted rounded-md overflow-hidden relative">
+        <CardContent className="flex flex-col items-center space-y-6 p-4 md:p-6">
+          <div className="w-full max-w-md aspect-square bg-muted rounded-lg overflow-hidden relative border-4 border-primary/20 shadow-inner">
             <video
               ref={videoRef}
               className="w-full h-full object-cover"
               playsInline 
               muted 
-              autoPlay 
+              autoPlay={hasCameraPermission} // Only autoplay if permission is granted
             />
+            {/* Scan Viewfinder Overlay */}
+            {hasCameraPermission && !isInitializingCamera && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div className={cn(
+                  "w-[70%] h-[70%] border-4 rounded-lg shadow-xl",
+                  isScanning && !error ? "border-green-500 animate-pulse" : "border-primary/50",
+                  error ? "border-destructive" : ""
+                  )}>
+                </div>
+              </div>
+            )}
             {isInitializingCamera && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4">
-                <Loader2 className="h-12 w-12 animate-spin mb-4" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-primary-foreground p-4">
+                <Loader2 className="h-12 w-12 animate-spin mb-4 text-primary" />
                 <p className="text-lg font-semibold">{t('scanQr.video.initializing')}</p>
               </div>
             )}
             {!isInitializingCamera && hasCameraPermission === false && (
-               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4 text-center">
+               <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 text-primary-foreground p-4 text-center">
                   <VideoOff className="h-16 w-16 mb-4" />
                   <p className="text-lg font-semibold">{t('scanQr.video.permissionRequired')}</p>
                   <p className="text-sm">{error || t('scanQr.video.enablePermission')}</p>
               </div>
             )}
-             {isScanning && !scannedData && !error && (
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-background bg-foreground/70 px-3 py-1.5 rounded-md text-sm animate-pulse backdrop-blur-sm">
+             {isScanning && !scannedData && !error && !isProcessing && (
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-background bg-foreground/80 px-3 py-1.5 rounded-md text-sm animate-pulse backdrop-blur-sm">
                 {t('scanQr.status.scanning')}
+              </div>
+            )}
+            {isProcessing && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-primary-foreground p-4">
+                <Loader2 className="h-12 w-12 animate-spin mb-4 text-primary" />
+                <p className="text-lg font-semibold">{t('scanQr.status.processing')}</p>
               </div>
             )}
           </div>
           <canvas ref={canvasRef} style={{ display: 'none' }} />
 
           {hasCameraPermission && (
-            <Button onClick={startScan} disabled={isScanning || !hasCameraPermission || isInitializingCamera} className="w-full md:w-auto">
+            <Button 
+              onClick={startScan} 
+              disabled={isScanning || !hasCameraPermission || isInitializingCamera || isProcessing} 
+              className="w-full md:w-auto min-w-[150px] transition-all duration-300 ease-in-out transform hover:scale-105"
+              size="lg"
+            >
               {isScanning ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   {t('scanQr.button.scanning')}
                 </>
-                ) : t('scanQr.button.startScan')}
+                ) : isProcessing ? (
+                <>
+                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  {t('scanQr.status.processing')}
+                </>
+                ) : (
+                <>
+                  <Camera className="mr-2 h-5 w-5" />
+                  {t('scanQr.button.startScan')}
+                </>
+                )}
             </Button>
           )}
            {!hasCameraPermission && !isInitializingCamera && (
-             <Alert variant="destructive" className="w-full">
+             <Alert variant="destructive" className="w-full max-w-md">
                <VideoOff className="h-4 w-4" />
               <AlertTitle>{t('scanQr.cameraError.generic.title')}</AlertTitle>
               <AlertDescription>{error || t('scanQr.video.enablePermission')}</AlertDescription>
             </Alert>
            )}
 
-          {scannedData && !isScanning && ( 
-            <Alert variant="default" className="w-full">
-              <QrCode className="h-4 w-4" />
-              <AlertTitle>{t('scanQr.scanResult.title')}</AlertTitle>
+          {processedEventInfo && !isScanning && !isProcessing && ( 
+            <Alert 
+              variant={processedEventInfo.status === 'checked_in' ? 'default' : 'default'} 
+              className={cn("w-full max-w-md", 
+                processedEventInfo.status === 'checked_in' ? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700' : 
+                'bg-orange-100 border-orange-500 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700'
+              )}
+            >
+              {processedEventInfo.status === 'checked_in' ? <CheckCircle className="h-5 w-5" /> : <XCircle className="h-5 w-5" />}
+              <AlertTitle>
+                {processedEventInfo.status === 'checked_in' ? t('scanQr.success.checkedInTitle') : t('scanQr.success.checkedOutTitle')}
+              </AlertTitle>
               <AlertDescription className="break-all">
-                {t('scanQr.scanResult.rawData')}: <strong>{scannedData}</strong>
+                {processedEventInfo.status === 'checked_in' ? 
+                  t('scanQr.success.checkedInDetail', { eventName: processedEventInfo.eventName }) : 
+                  t('scanQr.success.checkedOutDetail', { eventName: processedEventInfo.eventName })}
+                <br /> {t('scanQr.scanResult.rawData')}: <strong>{scannedData}</strong>
               </AlertDescription>
             </Alert>
           )}
-          {error && !isScanning && ( 
-             <Alert variant="destructive" className="w-full">
+          {error && !isScanning && !isProcessing && ( 
+             <Alert variant="destructive" className="w-full max-w-md">
               <AlertTitle>{t('scanQr.error.generic.title') || "Error"}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
         </CardContent>
+        <CardFooter className='justify-center'>
+            <p className='text-xs text-muted-foreground'>
+                {t('scanQr.footerNote')}
+            </p>
+        </CardFooter>
       </Card>
     </div>
   );
 }
 
-    

@@ -14,7 +14,8 @@ export interface AppUser {
   password?: string; // Added password field (should be hashed in a real app)
   role: UserRole;
   faculty: string;
-  startupAffiliation?: string;
+  startupAffiliation?: string; // Name of the startup
+  startupId?: string; // Optional: Link to Startup.id for more robust relationship
   status: 'active' | 'pending_approval' | 'disabled';
   createdAt: string; // ISO date string
 }
@@ -23,9 +24,10 @@ export interface Startup {
   id: string;
   name: string;
   founderName: string; // Name of the person who registered the startup
-  founderEmail: string;
+  founderEmail: string; // Email of the person who registered
   description: string;
   website?: string;
+  photoUrls?: string[]; // Array of URLs for startup photos
   status: 'pending_approval' | 'approved' | 'rejected';
   submittedAt: string; // ISO date string
 }

@@ -14,8 +14,9 @@ import { useToast } from '@/hooks/use-toast';
 import type { Startup } from '@/types';
 import { getStartups, saveStartups } from '@/data/startups';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, Eye, Loader2 } from 'lucide-react';
+import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, Eye, Loader2, Image as ImageIcon } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import Image from 'next/image'; // For displaying images
 
 export default function StartupApprovalsPage() {
   const [startups, setStartups] = useState<Startup[]>([]);
@@ -73,7 +74,7 @@ export default function StartupApprovalsPage() {
       const statusMatch = filterStatus === 'all' || startup.status === filterStatus;
       return searchMatch && statusMatch;
     });
-  }, [startups, searchTerm, filterStatus]);
+  }, [startups, searchTerm, filterStatus, t]);
 
   const openDetailsModal = (startup: Startup) => {
     setSelectedStartup(startup);
@@ -214,10 +215,10 @@ export default function StartupApprovalsPage() {
 
       {selectedStartup && (
         <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <AlertDialogContent>
+          <AlertDialogContent className="max-w-lg">
             <AlertDialogHeader>
               <AlertDialogTitle>{selectedStartup.name}</AlertDialogTitle>
-              <AlertDialogDescription className="space-y-2">
+              <AlertDialogDescription className="space-y-3 text-sm max-h-[60vh] overflow-y-auto pr-2">
                 <p><strong>{t('admin.startups.modal.founder')}:</strong> {selectedStartup.founderName} ({selectedStartup.founderEmail})</p>
                 <p><strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(selectedStartup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
                 <p><strong>{t('admin.startups.modal.status')}:</strong> <span className={`font-medium ${
@@ -226,6 +227,28 @@ export default function StartupApprovalsPage() {
                 }`}>{getStatusText(selectedStartup.status)}</span></p>
                 <p><strong>{t('admin.startups.modal.description')}:</strong> {selectedStartup.description}</p>
                 {selectedStartup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={selectedStartup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{selectedStartup.website}</a></p>}
+                {selectedStartup.photoUrls && selectedStartup.photoUrls.length > 0 && (
+                  <div>
+                    <strong>{t('admin.startups.modal.photos')}:</strong>
+                    <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+                      {selectedStartup.photoUrls.map((url, index) => (
+                        <div key={index} className="relative aspect-video rounded-md overflow-hidden border">
+                          <Image 
+                            src={url || "https://picsum.photos/200/300"} // Fallback
+                            alt={`${t('admin.startups.modal.photoAlt', { startupName: selectedStartup.name, number: index + 1})}`} 
+                            layout="fill"
+                            objectFit="cover"
+                            data-ai-hint="startup photo"
+                            onError={(e) => { e.currentTarget.src = "https://picsum.photos/seed/error/200/300"; }} // Generic fallback
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                 {(!selectedStartup.photoUrls || selectedStartup.photoUrls.length === 0) && (
+                    <p><strong>{t('admin.startups.modal.photos')}:</strong> {t('admin.startups.modal.noPhotos')}</p>
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

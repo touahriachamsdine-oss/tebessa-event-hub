@@ -29,8 +29,9 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-import { addUser } from "@/data/users";
+import { addUser, getUsers, saveUsers } from "@/data/users";
 import type { AppUser } from "@/types";
+import { getStartupByName, addStartup as createNewStartupEntry } from "@/data/startups";
 
 
 export default function RegisterForm() {
@@ -58,22 +59,42 @@ export default function RegisterForm() {
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
     try {
-      // Simulate API call (or replace with actual API call)
       await new Promise(resolve => setTimeout(resolve, 1500));
 
-      // Create the new user object for addUser function
-      // Include password in the payload
-      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string } = {
+      let startupIdToAffiliate: string | undefined = undefined;
+      let finalStartupAffiliationName = values.startupAffiliation;
+
+      if (values.startupAffiliation) {
+        let existingStartup = getStartupByName(values.startupAffiliation);
+        if (!existingStartup) {
+          // Create a new startup entry
+          const newStartup = createNewStartupEntry({
+            name: values.startupAffiliation,
+            founderName: `${values.name} ${values.familyName}`,
+            founderEmail: values.email,
+            description: t('profile.startup.defaultDescription', {startupName: values.startupAffiliation}), // Default description
+            // website: '', // Default empty website
+          });
+          startupIdToAffiliate = newStartup.id;
+          finalStartupAffiliationName = newStartup.name; // Use the name from the created startup
+        } else {
+          startupIdToAffiliate = existingStartup.id;
+          finalStartupAffiliationName = existingStartup.name; // Ensure consistency
+        }
+      }
+
+      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string; startupId?: string } = {
         name: values.name,
         familyName: values.familyName,
         email: values.email,
-        password: values.password, // Include the password
+        password: values.password,
         role: values.role,
         faculty: values.faculty,
-        startupAffiliation: values.startupAffiliation || undefined,
+        startupAffiliation: finalStartupAffiliationName || undefined,
+        startupId: startupIdToAffiliate,
       };
 
-      addUser(newUserPayload); // Add user to the data store
+      addUser(newUserPayload); 
 
       toast({
         title: t('registerForm.toast.registrationSubmitted.title'),
@@ -303,4 +324,3 @@ export default function RegisterForm() {
     </Card>
   );
 }
-

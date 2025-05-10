@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -19,6 +19,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 interface LoggedInUser {
   email: string;
   role: UserRole; 
+  startupAffiliation?: string; // Added for My Startup link
 }
 
 export default function Header() {
@@ -128,6 +129,13 @@ export default function Header() {
            </Link>
          </Button>
        )}
+       {loggedInUser && loggedInUser.startupAffiliation && (
+          <Button variant="ghost" asChild>
+            <Link href="/profile/startup">
+              <Briefcase className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('profile.myStartup')}
+            </Link>
+          </Button>
+        )}
        <Button variant="ghost" asChild>
         <Link href="/profile/settings">
           <Settings className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('settings')}
@@ -211,6 +219,17 @@ export default function Header() {
                           >
                             <ShieldCheck className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('adminPanel')}
+                          </Link>
+                        </SheetClose>
+                        )}
+                        {loggedInUser.startupAffiliation && (
+                           <SheetClose asChild>
+                           <Link
+                            href="/profile/startup"
+                            className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                          >
+                            <Briefcase className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
+                             {t('profile.myStartup')}
                           </Link>
                         </SheetClose>
                         )}

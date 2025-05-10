@@ -1,4 +1,3 @@
-
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,12 +18,11 @@ import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-import { UserRole, type AppUser } from "@/types"; 
-import { useRouter } from "next/navigation"; 
+import { UserRole, type AppUser } from "@/types";
+import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getUsers } from "@/data/users"; // Import getUsers
+import { getUsers } from "@/data/users";
 
-// Updated loginUser function
 async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string }> {
   console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
@@ -32,33 +30,41 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
   const allUsers = getUsers();
   const foundUser = allUsers.find(user => user.email === data.email);
 
-  if (foundUser) {
+  if (!foundUser) {
+    console.log("Login failed: User not found", data.email);
+    return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
+  }
+
+  if (!foundUser.password || foundUser.password !== data.password) {
+    console.log("Login failed: Password mismatch for", data.email);
+    return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
+  }
+
+  if (foundUser.role === UserRole.ADMIN) {
+    console.log(`Admin user '${data.email}' logging in.`);
+    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: foundUser.role, email: foundUser.email };
+  } else {
     if (foundUser.status !== 'active') {
       console.log("Login failed: User not active", data.email, foundUser.status);
+      if (foundUser.status === 'pending_approval') {
+         return { success: false, messageKey: "loginForm.toast.accountPendingApproval.description" };
+      }
       return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
     }
-    // In a real app, passwords should be hashed and compared securely.
-    // For this demo, we compare plain text passwords.
-    if (foundUser.password === data.password) {
-      console.log(`User '${data.email}' logging in with role: ${foundUser.role}`);
-      let messageKey = "loginForm.toast.loginSuccess.description.general";
-      if (foundUser.role === UserRole.ADMIN) messageKey = "loginForm.toast.loginSuccess.description.admin";
-      else if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
-      else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
-      
-      return { success: true, messageKey, role: foundUser.role, email: foundUser.email };
-    }
+    console.log(`User '${data.email}' logging in with role: ${foundUser.role}`);
+    let messageKey = "loginForm.toast.loginSuccess.description.general";
+    if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
+    else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
+    
+    return { success: true, messageKey, role: foundUser.role, email: foundUser.email };
   }
-  
-  console.log("Login failed: Invalid credentials for", data.email);
-  return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" }; 
 }
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
-  const router = useRouter(); 
+  const router = useRouter();
   const { t } = useTranslation();
 
   const form = useForm<LoginFormData>({
@@ -77,7 +83,7 @@ export default function LoginPage() {
         localStorage.setItem('loggedInUser', JSON.stringify({ email: result.email, role: result.role }));
         window.dispatchEvent(new CustomEvent('authChange'));
 
-        let redirectPath = "/events"; 
+        let redirectPath = "/events";
         if (result.role === UserRole.ADMIN) redirectPath = "/admin";
         
         toast({
@@ -85,7 +91,7 @@ export default function LoginPage() {
           description: t(result.messageKey),
         });
         
-        router.push(redirectPath); 
+        router.push(redirectPath);
       } else {
          toast({
           title: t('loginForm.toast.loginFailed.title'),
@@ -137,16 +143,16 @@ export default function LoginPage() {
                     <FormLabel>{t('registerForm.label.password')}</FormLabel>
                     <FormControl>
                       <div className="relative">
-                        <Input 
+                        <Input
                           type={showPassword ? "text" : "password"}
                           placeholder={t('registerForm.placeholder.password')}
-                          {...field} 
+                          {...field}
                           className="pr-10 rtl:pl-10 rtl:pr-3"
                         />
-                        <Button 
-                          type="button" 
-                          variant="ghost" 
-                          size="sm" 
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
                           className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent rtl:left-0 rtl:right-auto"
                           onClick={() => setShowPassword(!showPassword)}
                           aria-label={showPassword ? "Hide password" : "Show password"}
@@ -187,4 +193,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

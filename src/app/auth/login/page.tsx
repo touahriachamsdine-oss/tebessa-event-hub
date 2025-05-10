@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,26 +24,28 @@ import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
 import { getUsers } from "@/data/users";
 
-async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string }> {
+async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string; startupAffiliation?: string }> {
   console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
   const allUsers = getUsers();
-  const foundUser = allUsers.find(user => user.email === data.email);
+  const foundUser = allUsers.find(user => user.email === data.email && user.password === data.password);
 
   if (!foundUser) {
-    console.log("Login failed: User not found", data.email);
-    return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
-  }
-
-  if (!foundUser.password || foundUser.password !== data.password) {
-    console.log("Login failed: Password mismatch for", data.email);
+    console.log("Login failed: User not found or password mismatch", data.email);
     return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
   }
 
   if (foundUser.role === UserRole.ADMIN) {
     console.log(`Admin user '${data.email}' logging in.`);
-    return { success: true, messageKey: "loginForm.toast.loginSuccess.description.admin", role: foundUser.role, email: foundUser.email };
+    return { 
+      success: true, 
+      messageKey: "loginForm.toast.loginSuccess.description.admin", 
+      role: foundUser.role, 
+      email: foundUser.email,
+      // Admins might not have startup affiliation, or it could be added if needed:
+      // startupAffiliation: foundUser.startupAffiliation 
+    };
   } else {
     if (foundUser.status !== 'active') {
       console.log("Login failed: User not active", data.email, foundUser.status);
@@ -56,7 +59,13 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
     if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
     else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
     
-    return { success: true, messageKey, role: foundUser.role, email: foundUser.email };
+    return { 
+      success: true, 
+      messageKey, 
+      role: foundUser.role, 
+      email: foundUser.email,
+      startupAffiliation: foundUser.startupAffiliation // Pass startupAffiliation for non-admin users
+    };
   }
 }
 
@@ -80,7 +89,14 @@ export default function LoginPage() {
     try {
       const result = await loginUser(values);
       if (result.success && result.role && result.email) {
-        localStorage.setItem('loggedInUser', JSON.stringify({ email: result.email, role: result.role }));
+        const userToStore: { email: string; role: UserRole; startupAffiliation?: string } = {
+          email: result.email,
+          role: result.role,
+        };
+        if (result.startupAffiliation) {
+          userToStore.startupAffiliation = result.startupAffiliation;
+        }
+        localStorage.setItem('loggedInUser', JSON.stringify(userToStore));
         window.dispatchEvent(new CustomEvent('authChange'));
 
         let redirectPath = "/events";

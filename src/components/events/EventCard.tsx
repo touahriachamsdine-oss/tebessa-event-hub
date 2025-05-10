@@ -17,26 +17,31 @@ interface EventCardProps {
   t: ReturnType<typeof useTranslation>['t'];
 }
 
+const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
+
 const EventCard = memo(function EventCard({ event, formattedDate, formattedTime, t }: EventCardProps) {
-  const placeholderSeed = encodeURIComponent(event.imageHint || 'startup');
-  const defaultImageUrl = `https://picsum.photos/seed/${placeholderSeed}/400/250`;
-  const fallbackImageUrl = `https://picsum.photos/seed/startup-fallback-${event.id || 'generic'}/400/250`;
+  const imageUrlToDisplay = event.imageUrl || DEFAULT_EVENT_IMAGE_URL;
+  const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
+  const fallbackImageUrl = `https://picsum.photos/seed/fallback-${event.id || 'generic'}/400/250`;
+
 
   return (
     <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="relative w-full h-48">
         <Image
-          src={event.imageUrl || defaultImageUrl}
+          src={imageUrlToDisplay}
           alt={event.title}
           layout="fill"
           objectFit="cover"
-          data-ai-hint={event.imageHint || "startup event"}
+          data-ai-hint={imageHintToDisplay}
           priority={false} 
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             if (target.src !== fallbackImageUrl) { // Prevent infinite loop if fallback also fails
                 target.onerror = null; 
                 target.src = fallbackImageUrl;
+                target.setAttribute('data-ai-hint', 'placeholder image');
             }
           }}
         />
@@ -67,4 +72,3 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
 });
 
 export default EventCard;
-

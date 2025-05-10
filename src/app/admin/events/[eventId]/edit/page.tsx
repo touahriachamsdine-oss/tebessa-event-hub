@@ -30,6 +30,9 @@ import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
 
+const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
+
 export default function EditEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -62,8 +65,8 @@ export default function EditEventPage() {
           ...eventToEdit,
           date: eventToEdit.date ? new Date(eventToEdit.date + 'T00:00:00') : undefined, 
           capacity: eventToEdit.capacity ?? undefined,
-          imageUrl: eventToEdit.imageUrl ?? '',
-          imageHint: eventToEdit.imageHint ?? '',
+          imageUrl: eventToEdit.imageUrl || DEFAULT_EVENT_IMAGE_URL,
+          imageHint: eventToEdit.imageHint || (eventToEdit.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
         });
         setIsLoading(false);
       } else {
@@ -95,8 +98,8 @@ export default function EditEventPage() {
         ...values,
         date: format(values.date, "yyyy-MM-dd"), 
         capacity: values.capacity ?? undefined,
-        imageUrl: values.imageUrl ?? '',
-        imageHint: values.imageHint ?? '',
+        imageUrl: values.imageUrl || DEFAULT_EVENT_IMAGE_URL,
+        imageHint: values.imageHint || (values.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
       };
       
       currentEvents[eventIndex] = updatedEvent;

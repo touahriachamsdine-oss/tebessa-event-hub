@@ -1,5 +1,5 @@
 
-"use client"; // Added "use client" to use useTranslation hook
+"use client"; 
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,12 +7,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { notFound, useParams } from "next/navigation"; // useParams for client component
+import { notFound, useParams } from "next/navigation"; 
 import type { Event } from "@/types/event"; 
 import { getEventById as fetchEventById } from "@/data/events"; 
 import { format } from "date-fns";
-import React, { useEffect, useState } from 'react'; // For client component
-import { useTranslation } from "@/hooks/useTranslation"; // For localization
+import React, { useEffect, useState } from 'react'; 
+import { useTranslation } from "@/hooks/useTranslation"; 
+
+const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
 
 export default function EventDetailPage() {
   const params = useParams();
@@ -67,6 +70,8 @@ export default function EventDetailPage() {
 
   const qrCodeData = `event_id:${event.id}`; 
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrCodeData)}`;
+  const imageUrlToDisplay = event.imageUrl || DEFAULT_EVENT_IMAGE_URL;
+  const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
 
   return (
     <div className="space-y-8">
@@ -83,17 +88,17 @@ export default function EventDetailPage() {
         </CardHeader>
         <CardContent className="space-y-6 pt-0">
           <div className="relative w-full h-64 sm:h-80 md:h-96 rounded-lg overflow-hidden shadow-xl bg-muted mb-6">
-            {event.imageUrl ? (
+            {imageUrlToDisplay ? (
               <Image
-                src={event.imageUrl}
+                src={imageUrlToDisplay}
                 alt={event.title}
                 layout="fill"
                 objectFit="cover"
-                data-ai-hint={event.imageHint || "startup event"}
+                data-ai-hint={imageHintToDisplay}
                 priority 
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center" data-ai-hint="startup placeholder">
+              <div className="w-full h-full flex items-center justify-center" data-ai-hint="placeholder image">
                 <ImageOff className="h-24 w-24 text-muted-foreground" />
               </div>
             )}

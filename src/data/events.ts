@@ -1,6 +1,9 @@
 
 import type { Event } from '@/types/event';
 
+const NEW_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const NEW_IMAGE_HINT = "startup illustration";
+
 // This will be the "source of truth" for the demo.
 // In a real app, this would be fetched from a database.
 export const sampleEventsData: Event[] = [
@@ -11,8 +14,8 @@ export const sampleEventsData: Event[] = [
     time: "18:00",
     location: "Innovation Hub, Tebessa University",
     description: "Join us for an evening of networking and inspiring talks from local tech leaders.",
-    imageUrl: "https://picsum.photos/seed/event1/400/250",
-    imageHint: "tech meetup",
+    imageUrl: NEW_IMAGE_URL,
+    imageHint: NEW_IMAGE_HINT,
     capacity: 100,
   },
   {
@@ -22,8 +25,8 @@ export const sampleEventsData: Event[] = [
     time: "14:00",
     location: "Main Auditorium, City Center",
     description: "Witness the next generation of entrepreneurs pitch their groundbreaking ideas.",
-    imageUrl: "https://picsum.photos/seed/event2/400/250",
-    imageHint: "startup pitch",
+    imageUrl: NEW_IMAGE_URL,
+    imageHint: NEW_IMAGE_HINT,
     capacity: 150,
   },
   {
@@ -33,8 +36,8 @@ export const sampleEventsData: Event[] = [
     time: "09:00",
     location: "Faculty of Sciences, Tebessa",
     description: "A full-day hands-on workshop exploring the latest advancements in AI.",
-    imageUrl: "https://picsum.photos/seed/event3/400/250",
-    imageHint: "ai workshop",
+    imageUrl: NEW_IMAGE_URL,
+    imageHint: NEW_IMAGE_HINT,
     capacity: 50,
   },
 ];
@@ -50,48 +53,61 @@ export const getEvents = (): Event[] => {
     const storedEvents = localStorage.getItem('demoEvents');
     if (storedEvents) {
       try {
-        // Ensure existing events from localStorage have imageHint
+        // Ensure existing events from localStorage have imageHint and correct image URL if they were old placeholders
         const parsedEvents: Event[] = JSON.parse(storedEvents);
-        return parsedEvents.map(event => ({
-          imageHint: '', // Default empty string if missing
-          ...event,
-        }));
+        return parsedEvents.map(event => {
+          const isPlaceholderImage = event.imageUrl?.includes('picsum.photos');
+          return {
+            ...event,
+            imageUrl: isPlaceholderImage || !event.imageUrl ? NEW_IMAGE_URL : event.imageUrl,
+            imageHint: event.imageHint || NEW_IMAGE_HINT,
+          };
+        });
       } catch (e) {
         console.error("Failed to parse events from localStorage", e);
         // Fallback to sampleEventsData if localStorage is corrupt
-        const eventsWithHint = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
-        localStorage.setItem('demoEvents', JSON.stringify(eventsWithHint));
-        return JSON.parse(JSON.stringify(eventsWithHint));
+        const eventsWithDefaults = sampleEventsData.map(event => ({ ...event, imageUrl: NEW_IMAGE_URL, imageHint: NEW_IMAGE_HINT }));
+        localStorage.setItem('demoEvents', JSON.stringify(eventsWithDefaults));
+        return JSON.parse(JSON.stringify(eventsWithDefaults));
       }
     } else {
-      const eventsWithHint = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
-      localStorage.setItem('demoEvents', JSON.stringify(eventsWithHint));
-      return JSON.parse(JSON.stringify(eventsWithHint));
+      const eventsWithDefaults = sampleEventsData.map(event => ({ ...event, imageUrl: NEW_IMAGE_URL, imageHint: NEW_IMAGE_HINT }));
+      localStorage.setItem('demoEvents', JSON.stringify(eventsWithDefaults));
+      return JSON.parse(JSON.stringify(eventsWithDefaults));
     }
   }
   // Fallback for server-side rendering or if window is not defined
-  const eventsWithHintSsr = sampleEventsData.map(event => ({ imageHint: '', ...event, ...event }));
-  return JSON.parse(JSON.stringify(eventsWithHintSsr));
+  const eventsWithDefaultsSsr = sampleEventsData.map(event => ({ ...event, imageUrl: NEW_IMAGE_URL, imageHint: NEW_IMAGE_HINT }));
+  return JSON.parse(JSON.stringify(eventsWithDefaultsSsr));
 };
 
 // Function to simulate fetching a single event by ID
 export const getEventById = (id: string): Event | undefined => {
   const currentEvents = getEvents(); // Use getEvents to ensure we're checking the potentially modified list
   const event = currentEvents.find(event => event.id === id);
-  if (event && event.imageHint === undefined) {
-    return { ...event, imageHint: '' };
+  if (event) {
+    const isPlaceholderImage = event.imageUrl?.includes('picsum.photos');
+    return { 
+        ...event, 
+        imageUrl: isPlaceholderImage || !event.imageUrl ? NEW_IMAGE_URL : event.imageUrl,
+        imageHint: event.imageHint || NEW_IMAGE_HINT 
+    };
   }
-  return event;
+  return undefined;
 };
 
 // Function to simulate saving events (e.g., after add, edit, delete)
 // In a real app, this would be separate API calls for add, update, delete.
 export const saveEvents = (updatedEvents: Event[]): void => {
   if (typeof window !== 'undefined') {
-    const eventsToSave = updatedEvents.map(event => ({
-      imageHint: '', // Ensure all saved events have at least an empty string
-      ...event
-    }));
+    const eventsToSave = updatedEvents.map(event => {
+       const isPlaceholderImage = event.imageUrl?.includes('picsum.photos');
+      return {
+        ...event,
+        imageUrl: isPlaceholderImage || !event.imageUrl ? NEW_IMAGE_URL : event.imageUrl,
+        imageHint: event.imageHint || NEW_IMAGE_HINT,
+      }
+    });
     localStorage.setItem('demoEvents', JSON.stringify(eventsToSave));
      // Dispatch a custom event that AdminEventsPage can listen to
     window.dispatchEvent(new CustomEvent('eventsUpdated'));

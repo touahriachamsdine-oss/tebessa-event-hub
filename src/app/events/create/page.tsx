@@ -29,6 +29,8 @@ import { useRouter } from "next/navigation";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
 
+const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
 
 export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -45,8 +47,8 @@ export default function CreateEventPage() {
       time: "",
       location: "",
       capacity: undefined,
-      imageUrl: "",
-      imageHint: "",
+      imageUrl: DEFAULT_EVENT_IMAGE_URL,
+      imageHint: DEFAULT_EVENT_IMAGE_HINT,
     },
   });
 
@@ -59,8 +61,8 @@ export default function CreateEventPage() {
         ...values,
         date: format(values.date, "yyyy-MM-dd"), 
         capacity: values.capacity ?? undefined,
-        imageUrl: values.imageUrl ?? '',
-        imageHint: values.imageHint ?? '',
+        imageUrl: values.imageUrl || DEFAULT_EVENT_IMAGE_URL,
+        imageHint: values.imageHint || DEFAULT_EVENT_IMAGE_HINT,
       };
       
       const updatedEvents = [...currentEvents, newEvent];

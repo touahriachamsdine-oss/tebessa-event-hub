@@ -29,12 +29,8 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-
-async function registerUser(data: RegisterFormData) {
-  console.log("Registering user:", data);
-  await new Promise(resolve => setTimeout(resolve, 2000));
-  return { success: true, message: "Registration successful! Please check your email to verify." };
-}
+import { addUser } from "@/data/users";
+import type { AppUser } from "@/types";
 
 
 export default function RegisterForm() {
@@ -62,7 +58,22 @@ export default function RegisterForm() {
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
     try {
+      // Simulate API call (or replace with actual API call)
       await new Promise(resolve => setTimeout(resolve, 1500));
+
+      // Create the new user object for addUser function
+      // Note: addUser will generate id, createdAt, and set status
+      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> = {
+        name: values.name,
+        familyName: values.familyName,
+        email: values.email,
+        role: values.role,
+        faculty: values.faculty,
+        startupAffiliation: values.startupAffiliation || undefined,
+      };
+
+      addUser(newUserPayload); // Add user to the data store
+
       toast({
         title: t('registerForm.toast.registrationSubmitted.title'),
         description: t('registerForm.toast.registrationSubmitted.description'),
@@ -291,3 +302,4 @@ export default function RegisterForm() {
     </Card>
   );
 }
+```

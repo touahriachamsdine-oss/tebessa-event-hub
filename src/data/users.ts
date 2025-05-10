@@ -106,3 +106,16 @@ export const saveUsers = (updatedUsers: AppUser[]): void => {
   console.log("Users saved (simulated):", updatedUsers);
 };
 
+export const addUser = (newUser: Omit<AppUser, 'id' | 'createdAt' | 'status'>): AppUser => {
+  const currentUsers = getUsers();
+  const userToAdd: AppUser = {
+    ...newUser,
+    id: String(Date.now()) + Math.random().toString(36).substring(2, 7), // Generate a unique ID
+    createdAt: new Date().toISOString(),
+    status: 'pending_approval', // Default status for new registrations
+  };
+  const updatedUsers = [...currentUsers, userToAdd];
+  saveUsers(updatedUsers);
+  return userToAdd;
+};
+```

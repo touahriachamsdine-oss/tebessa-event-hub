@@ -1,4 +1,3 @@
-
 import type { Startup } from '@/types';
 import { getUsers, saveUsers } from './users'; // To update user's startupId
 

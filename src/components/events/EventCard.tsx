@@ -18,20 +18,26 @@ interface EventCardProps {
 }
 
 const EventCard = memo(function EventCard({ event, formattedDate, formattedTime, t }: EventCardProps) {
+  const placeholderSeed = encodeURIComponent(event.imageHint || 'startup');
+  const defaultImageUrl = `https://picsum.photos/seed/${placeholderSeed}/400/250`;
+  const fallbackImageUrl = `https://picsum.photos/seed/startup-fallback-${event.id || 'generic'}/400/250`;
+
   return (
     <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300">
       <div className="relative w-full h-48">
         <Image
-          src={event.imageUrl || "https://picsum.photos/seed/startup-event/400/250"}
+          src={event.imageUrl || defaultImageUrl}
           alt={event.title}
           layout="fill"
           objectFit="cover"
           data-ai-hint={event.imageHint || "startup event"}
-          priority={false} // Typically, only above-the-fold images are high priority
+          priority={false} 
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            target.onerror = null; 
-            target.src = `https://picsum.photos/seed/startup-fallback-${event.id || 'generic'}/400/250`;
+            if (target.src !== fallbackImageUrl) { // Prevent infinite loop if fallback also fails
+                target.onerror = null; 
+                target.src = fallbackImageUrl;
+            }
           }}
         />
       </div>
@@ -61,3 +67,4 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
 });
 
 export default EventCard;
+

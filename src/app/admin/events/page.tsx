@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+// import Image from 'next/image'; // Replaced by EventImageDisplay
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
@@ -19,13 +19,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { PlusCircle, Edit, Trash2, Search, ImageOff } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Search } from 'lucide-react'; // Removed ImageOff as it's handled by EventImageDisplay
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import type { Event } from '@/types/event';
 import { getEvents, saveEvents } from '@/data/events';
 import { format } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
+import EventImageDisplay from '@/components/admin/EventImageDisplay'; // Import the new component
 
 const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => string): string => {
   if (!timeStr) return t('admin.events.general.na');
@@ -38,12 +39,11 @@ const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => strin
 
 const formatDateDisplay = (dateStr: string | undefined, t: (key: string) => string): string => {
   if (!dateStr) return t('admin.events.general.na');
-  // Assuming dateStr is 'YYYY-MM-DD'. Add 'T00:00:00' to ensure correct date parsing across timezones.
   try {
     return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
   } catch (error) {
     console.error("Error formatting date:", dateStr, error);
-    return dateStr; // Fallback to original string if formatting fails
+    return dateStr; 
   }
 };
 
@@ -71,7 +71,7 @@ export default function AdminEventsPage() {
     const eventToDelete = events.find(event => event.id === eventId);
     const updatedEvents = events.filter(event => event.id !== eventId);
     setEvents(updatedEvents);
-    saveEvents(updatedEvents); // Persist changes (simulated)
+    saveEvents(updatedEvents); 
     toast({
       title: t('admin.events.toast.eventDeleted.title'),
       description: t('admin.events.toast.eventDeleted.description', { eventTitle: eventToDelete?.title || eventId }),
@@ -146,31 +146,10 @@ export default function AdminEventsPage() {
                   {filteredEvents.map((event) => (
                     <TableRow key={event.id}>
                       <TableCell>
-                        {event.imageUrl ? (
-                           <Image
-                            src={event.imageUrl}
-                            alt={t('admin.events.imageAlt', {eventTitle: event.title})}
-                            width={80}
-                            height={50}
-                            className="rounded-md object-cover aspect-[16/10]"
-                            data-ai-hint={event.imageHint || "event image"}
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none'; // Hide broken image
-                              const parent = target.parentElement;
-                              if (parent && !parent.querySelector('.fallback-image-placeholder')) { // Prevent multiple fallbacks
-                                const fallback = document.createElement('div');
-                                fallback.className = "w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md fallback-image-placeholder";
-                                fallback.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image-off h-6 w-6 text-muted-foreground"><path d="M21.44 21.44a1 1 0 0 1-1.41 0L2.59 4.03A1 1 0 0 1 4 2.59l17.41 17.41a1 1 0 0 1 0 1.44Z"/><path d="M10.5 10.5a4 4 0 1 1-5.03-5.03"/><path d="M14 14a3 3 0 0 1-4.12-.1L4.5 19.27A2 2 0 0 0 6.33 21h11.34A2 2 0 0 0 19.5 19.27l-2.88-4.32"/><line x1="2" x2="22" y1="2" y2="22"/></svg>';
-                                parent.appendChild(fallback);
-                              }
-                            }}
-                          />
-                        ) : (
-                          <div className="w-[80px] h-[50px] flex items-center justify-center bg-muted rounded-md fallback-image-placeholder" data-ai-hint="placeholder image">
-                             <ImageOff className="h-6 w-6 text-muted-foreground" />
-                          </div>
-                        )}
+                        <EventImageDisplay 
+                          event={event} 
+                          altText={t('admin.events.imageAlt', {eventTitle: event.title})} 
+                        />
                       </TableCell>
                       <TableCell className="font-medium min-w-[150px]">{event.title}</TableCell>
                       <TableCell className="min-w-[180px]">{formatDateDisplay(event.date, t)} &bull; {formatTimeToAMPM(event.time, t)}</TableCell>

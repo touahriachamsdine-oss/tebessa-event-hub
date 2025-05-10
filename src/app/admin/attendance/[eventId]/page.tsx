@@ -7,7 +7,7 @@ import { useParams, notFound } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, ListChecks, Clock, CalendarDays, MapPin, CheckCircle, XCircle, Info } from 'lucide-react';
+import { ArrowLeft, ListChecks, Clock, CalendarDays, MapPin, CheckCircle, XCircle, Info, Users } from 'lucide-react';
 import type { Event } from '@/types/event';
 import type { AppUser, AttendanceRecord, AttendanceStatus } from '@/types';
 import { getEventById } from '@/data/events';
@@ -91,7 +91,7 @@ export default function EventAttendanceDetailPage() {
           lastCheckInTime = parseISO(log.timestamp);
         } else if (log.status === 'checked_out' && lastCheckInTime) {
           totalDurationMs += parseISO(log.timestamp).getTime() - lastCheckInTime.getTime();
-          lastCheckInTime = null; // Reset for the next check-in/check-out pair
+          lastCheckInTime = null; 
         }
       });
       
@@ -128,6 +128,8 @@ export default function EventAttendanceDetailPage() {
     return status;
   }
 
+  const totalParticipants = processedAttendance.length;
+
   return (
     <div className="space-y-6">
       <Button asChild variant="outline">
@@ -148,9 +150,10 @@ export default function EventAttendanceDetailPage() {
               </CardDescription>
             </div>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-muted-foreground">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm text-muted-foreground">
             <div className="flex items-center"><CalendarDays className="mr-2 h-4 w-4 text-primary/70" /> {t('admin.attendanceDetail.dateLabel')}: {format(parseISO(event.date + 'T00:00:00'), "MMMM d, yyyy")}</div>
             <div className="flex items-center"><MapPin className="mr-2 h-4 w-4 text-primary/70" /> {t('admin.attendanceDetail.locationLabel')}: {event.location}</div>
+            <div className="flex items-center"><Users className="mr-2 h-4 w-4 text-primary/70" /> {t('admin.attendanceDetail.totalParticipants')}: {totalParticipants}</div>
           </div>
         </CardHeader>
         <CardContent>
@@ -203,5 +206,3 @@ export default function EventAttendanceDetailPage() {
     </div>
   );
 }
-
-    

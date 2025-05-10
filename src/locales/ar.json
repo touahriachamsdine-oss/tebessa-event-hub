@@ -109,6 +109,7 @@
   "admin.attendanceDetail.description": "سجلات مفصلة للمشاركين في هذه الفعالية.",
   "admin.attendanceDetail.dateLabel": "التاريخ",
   "admin.attendanceDetail.locationLabel": "الموقع",
+  "admin.attendanceDetail.totalParticipants": "إجمالي المشاركين",
   "admin.attendanceDetail.noRecords": "لم يتم العثور على سجلات حضور لهذه الفعالية.",
   "admin.attendanceDetail.table.participant": "المشارك",
   "admin.attendanceDetail.table.email": "البريد الإلكتروني",

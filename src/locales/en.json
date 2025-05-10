@@ -109,6 +109,7 @@
   "admin.attendanceDetail.description": "Detailed logs for participants of this event.",
   "admin.attendanceDetail.dateLabel": "Date",
   "admin.attendanceDetail.locationLabel": "Location",
+  "admin.attendanceDetail.totalParticipants": "Total Participants",
   "admin.attendanceDetail.noRecords": "No attendance records found for this event.",
   "admin.attendanceDetail.table.participant": "Participant",
   "admin.attendanceDetail.table.email": "Email",

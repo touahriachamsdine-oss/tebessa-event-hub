@@ -311,7 +311,7 @@ export default function ScanQrPage() {
   if (!currentUser) {
     return (
       <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
-        <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up">
+        <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-primary">{t('scanQr.loginRequired.title')}</CardTitle>
           </CardHeader>
@@ -319,7 +319,7 @@ export default function ScanQrPage() {
             <p className="text-foreground/80 mb-6">
               {t('scanQr.loginRequired.description')}
             </p>
-            <Button asChild className="w-full transform hover:scale-105 active:scale-95 transition-transform">
+            <Button asChild className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
               <Link href="/auth/login">
                 <LogIn className="mr-2 h-4 w-4" /> {t('scanQr.loginRequired.button')}
               </Link>
@@ -332,7 +332,7 @@ export default function ScanQrPage() {
 
   return (
     <div className="flex flex-col items-center space-y-6 animate-fade-in">
-      <Card className="w-full max-w-xl shadow-2xl overflow-hidden animate-fade-in-up">
+      <Card className="w-full max-w-xl shadow-2xl overflow-hidden animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary flex items-center justify-center">
             <QrCode className="mr-3 h-8 w-8" /> {t('scanQr.title')}
@@ -391,7 +391,7 @@ export default function ScanQrPage() {
             <Button 
               onClick={startScan} 
               disabled={isScanning || !hasCameraPermission || isInitializingCamera || isProcessing} 
-              className="w-full md:w-auto min-w-[150px] transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95"
+              className="w-full md:w-auto min-w-[150px] transition-all duration-300 ease-in-out transform hover:scale-105 hover:-translate-y-0.5 active:scale-95"
               size="lg"
             >
               {isScanning ? (

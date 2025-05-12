@@ -75,7 +75,7 @@ export default function AdminPage() {
         {adminSectionsData.map((section, index) => (
           <Card 
             key={section.titleKey} 
-            className="shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col animate-subtle-slide-in-up hover:scale-105"
+            className="shadow-lg hover:shadow-xl transition-all duration-300 ease-in-out flex flex-col animate-subtle-slide-in-up hover:scale-105 hover:-translate-y-1"
             style={{ animationDelay: `${index * 0.1}s` }}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -86,14 +86,14 @@ export default function AdminPage() {
               <p className="text-sm text-foreground/70 mb-4">{t(section.descriptionKey)}</p>
             </CardContent>
             <CardContent> 
-              <Button asChild variant="secondary" className="w-full transform hover:scale-105 active:scale-95 transition-transform">
+              <Button asChild variant="secondary" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
                 <Link href={section.href}>{t('admin.goTo', { sectionName: t(section.titleKey) })}</Link>
               </Button>
             </CardContent>
           </Card>
         ))}
       </div>
-       <Card className="mt-12 shadow-xl animate-subtle-slide-in-up" style={{ animationDelay: `${adminSectionsData.length * 0.1}s` }}>
+       <Card className="mt-12 shadow-xl animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{ animationDelay: `${adminSectionsData.length * 0.1}s` }}>
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-primary">{t('admin.quickOverview.title')}</CardTitle>
           <CardDescription>{t('admin.quickOverview.description')}</CardDescription>
@@ -102,7 +102,7 @@ export default function AdminPage() {
           {quickStatsData.map((stat, index) => (
             <Card 
               key={stat.titleKey} 
-              className="shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 animate-scale-in"
+              className="shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 ease-in-out animate-scale-in hover:scale-[1.02] hover:-translate-y-1"
               style={{ animationDelay: `${index * 0.05}s` }}
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

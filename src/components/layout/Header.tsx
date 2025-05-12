@@ -98,12 +98,12 @@ export default function Header() {
 
   const AuthButtonsDesktop = () => (
     <>
-      <Button variant="outline" asChild className="border-primary text-primary hover:bg-primary/10 hover:text-primary">
+      <Button variant="outline" asChild className="border-primary text-primary hover:bg-primary/10 hover:text-primary transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
         <Link href="/auth/login">
           <LogIn className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('login')}
         </Link>
       </Button>
-      <Button asChild>
+      <Button asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
         <Link href="/auth/register">
           <UserPlus className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('register')}
         </Link>
@@ -112,7 +112,7 @@ export default function Header() {
   );
 
   const UserProfileIcon = () => (
-    <Link href="/profile/settings" className="flex items-center">
+    <Link href="/profile/settings" className="flex items-center transform hover:scale-110 hover:-translate-y-px transition-transform duration-150 ease-in-out">
       {profileImageUrl ? (
         <Image src={profileImageUrl} alt="Profile" width={32} height={32} className="rounded-full h-8 w-8 object-cover" data-ai-hint="user avatar" />
       ) : (
@@ -125,25 +125,25 @@ export default function Header() {
     <>
        <UserProfileIcon />
        {loggedInUser?.role === UserRole.ADMIN && (
-         <Button variant="ghost" asChild>
+         <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
            <Link href="/admin">
              <ShieldCheck className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('adminPanel')}
            </Link>
          </Button>
        )}
        {loggedInUser && loggedInUser.startupAffiliation && (
-          <Button variant="ghost" asChild>
+          <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
             <Link href="/profile/startup">
               <Briefcase className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('profile.myStartup')}
             </Link>
           </Button>
         )}
-       <Button variant="ghost" asChild>
+       <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
         <Link href="/profile/settings">
           <Settings className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('settings')}
         </Link>
       </Button>
-      <Button variant="outline" onClick={handleLogout} className="text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive">
+      <Button variant="outline" onClick={handleLogout} className="text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
         <LogOut className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('logout')}
       </Button>
     </>
@@ -203,7 +203,7 @@ export default function Header() {
                   <SheetClose asChild key={item.labelKey}>
                     <Link
                       href={item.href}
-                      className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                      className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
                     >
                       {item.icon && <item.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />}
                       {t(item.labelKey)}
@@ -217,7 +217,7 @@ export default function Header() {
                            <SheetClose asChild>
                            <Link
                             href="/admin"
-                            className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                            className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
                           >
                             <ShieldCheck className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('adminPanel')}
@@ -228,7 +228,7 @@ export default function Header() {
                            <SheetClose asChild>
                            <Link
                             href="/profile/startup"
-                            className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                            className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
                           >
                             <Briefcase className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('profile.myStartup')}
@@ -238,7 +238,7 @@ export default function Header() {
                         <SheetClose asChild>
                            <Link
                             href="/profile/settings"
-                            className="text-lg font-medium text-foreground hover:text-primary transition-colors py-2 flex items-center px-2"
+                            className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
                           >
                             <Settings className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                             {t('settings')}
@@ -248,7 +248,7 @@ export default function Header() {
                           <Button
                             variant="ghost"
                             onClick={handleLogout}
-                            className="text-lg font-medium text-destructive hover:text-destructive/80 hover:bg-destructive/10 transition-colors py-2 flex items-center w-full justify-start px-2"
+                            className="text-lg font-medium text-destructive hover:text-destructive/80 hover:bg-destructive/10 hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center w-full justify-start px-2"
                           >
                             <LogOut className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
                              {t('logout')}
@@ -258,14 +258,14 @@ export default function Header() {
                     ) : ( 
                        <>
                         <SheetClose asChild>
-                           <Button variant="outline" asChild className="w-full justify-start py-2 text-lg border-primary text-primary hover:bg-primary/10 hover:text-primary">
+                           <Button variant="outline" asChild className="w-full justify-start py-2 text-lg border-primary text-primary hover:bg-primary/10 hover:text-primary transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
                             <Link href="/auth/login">
                               <LogIn className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('login')}
                             </Link>
                           </Button>
                         </SheetClose>
                         <SheetClose asChild>
-                           <Button asChild className="w-full justify-start py-2 text-lg">
+                           <Button asChild className="w-full justify-start py-2 text-lg transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
                             <Link href="/auth/register">
                               <UserPlus className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('register')}
                             </Link>
@@ -287,7 +287,7 @@ export default function Header() {
               <Link
                 key={item.labelKey}
                 href={item.href}
-                className="text-sm font-medium text-foreground hover:text-primary transition-colors flex items-center"
+                className="text-sm font-medium text-foreground hover:text-primary hover:opacity-80 hover:-translate-y-px transition-all duration-150 ease-in-out flex items-center"
               >
                  {item.icon && <item.icon className="mr-1 h-4 w-4 rtl:ml-1 rtl:mr-0" />}
                 {t(item.labelKey)}

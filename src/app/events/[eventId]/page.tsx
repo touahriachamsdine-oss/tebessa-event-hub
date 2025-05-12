@@ -75,14 +75,14 @@ export default function EventDetailPage() {
 
   return (
     <div className="space-y-8 animate-fade-in">
-       <Button asChild variant="outline" className="mb-6 transform hover:scale-105 active:scale-95 transition-transform">
+       <Button asChild variant="outline" className="mb-6 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
         <Link href="/events">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('eventDetail.backToEvents')}
         </Link>
       </Button>
 
-      <Card className="max-w-3xl mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl transition-shadow duration-300">
+      <Card className="max-w-3xl mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader className="text-center sm:text-left">
           <CardTitle className="text-3xl md:text-4xl font-bold text-primary">{event.title}</CardTitle>
         </CardHeader>

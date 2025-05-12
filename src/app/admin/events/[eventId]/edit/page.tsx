@@ -132,7 +132,7 @@ export default function EditEventPage() {
   if (eventNotFound) {
     return (
       <div className="max-w-3xl mx-auto py-8 text-center animate-fade-in">
-        <Card className="shadow-2xl animate-fade-in-up">
+        <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
           <CardHeader>
             <CardTitle className="text-3xl font-bold text-destructive">{t('eventForm.notFound.title')}</CardTitle>
             <CardDescription className="text-foreground/80">
@@ -140,7 +140,7 @@ export default function EditEventPage() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Button asChild className="transform hover:scale-105 active:scale-95 transition-transform">
+            <Button asChild className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
               <Link href="/admin/events">
                 <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('eventForm.notFound.goBack')}
               </Link>
@@ -153,13 +153,13 @@ export default function EditEventPage() {
 
   return (
     <div className="max-w-3xl mx-auto py-8 animate-fade-in">
-        <Button asChild variant="outline" className="mb-6 transform hover:scale-105 active:scale-95 transition-transform">
+        <Button asChild variant="outline" className="mb-6 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
             <Link href="/admin/events">
                 <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
                 {t('eventForm.backToAdminEvents')}
             </Link>
         </Button>
-      <Card className="shadow-2xl animate-fade-in-up">
+      <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <CardTitle className="text-3xl font-bold text-primary">{t('eventForm.edit.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
@@ -308,7 +308,7 @@ export default function EditEventPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
+              <Button type="submit" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting}>
                  {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />

@@ -27,7 +27,7 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
 
 
   return (
-    <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-2xl hover:scale-105 transition-all duration-300 ease-in-out animate-scale-in">
+    <Card className="flex flex-col overflow-hidden shadow-lg hover:shadow-2xl hover:scale-[1.03] hover:-translate-y-1 transition-all duration-300 ease-in-out animate-scale-in">
       <div className="relative w-full h-48">
         <Image
           src={imageUrlToDisplay}
@@ -63,7 +63,7 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
         </div>
       </CardContent>
       <CardFooter>
-        <Button asChild className="w-full transform hover:scale-105 active:scale-95 transition-transform">
+        <Button asChild className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
           <Link href={`/events/${event.id}`}>{t('exploreEvents')}</Link> 
         </Button>
       </CardFooter>

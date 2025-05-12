@@ -91,14 +91,14 @@ export default function StartupApprovalsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
+      <Button asChild variant="outline" className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.startups.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl animate-fade-in-up">
+      <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Building className="h-8 w-8 text-primary" />
@@ -173,7 +173,7 @@ export default function StartupApprovalsPage() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 transform hover:scale-110 active:scale-90 transition-transform">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -232,7 +232,7 @@ export default function StartupApprovalsPage() {
                     <strong>{t('admin.startups.modal.photos')}:</strong>
                     <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
                       {selectedStartup.photoUrls.map((url, index) => (
-                        <div key={index} className="relative aspect-video rounded-md overflow-hidden border">
+                        <div key={index} className="relative aspect-video rounded-md overflow-hidden border hover:scale-105 transition-transform duration-200">
                           <Image 
                             src={url || "https://picsum.photos/200/300"} // Fallback
                             alt={`${t('admin.startups.modal.photoAlt', { startupName: selectedStartup.name, number: index + 1})}`} 
@@ -260,7 +260,7 @@ export default function StartupApprovalsPage() {
                       handleStatusChange(selectedStartup.id, 'approved');
                       setIsModalOpen(false);
                     }}
-                    className="bg-green-600 hover:bg-green-700 text-white"
+                    className="bg-green-600 hover:bg-green-700 text-white transform hover:scale-105 active:scale-95 transition-all duration-200 ease-in-out"
                   >
                     {t('admin.startups.modal.approve')}
                   </AlertDialogAction>
@@ -269,7 +269,7 @@ export default function StartupApprovalsPage() {
                       handleStatusChange(selectedStartup.id, 'rejected');
                       setIsModalOpen(false);
                     }}
-                     className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                     className="bg-destructive hover:bg-destructive/90 text-destructive-foreground transform hover:scale-105 active:scale-95 transition-all duration-200 ease-in-out"
                   >
                     {t('admin.startups.modal.reject')}
                   </AlertDialogAction>

@@ -60,14 +60,14 @@ export default function SystemSettingsPage() {
 
   return (
     <div className="space-y-6 animate-fade-in">
-      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
+      <Button asChild variant="outline" className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t('admin.settings.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl animate-fade-in-up">
+      <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Settings className="h-8 w-8 text-primary" />
@@ -150,7 +150,7 @@ export default function SystemSettingsPage() {
 
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full md:w-auto transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
+            <Button type="submit" className="w-full md:w-auto transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

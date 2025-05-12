@@ -99,7 +99,7 @@ export default function AdminEventsPage() {
         </div>
       </div>
 
-      <Card className="shadow-xl animate-fade-in-up">
+      <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
                 <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -112,7 +112,7 @@ export default function AdminEventsPage() {
                         className="flex-grow sm:max-w-md"
                     />
                 </div>
-                <Button asChild className="shadow-md hover:shadow-lg transition-shadow w-full sm:w-auto transform hover:scale-105 active:scale-95">
+                <Button asChild className="shadow-md hover:shadow-lg transition-all duration-200 ease-in-out w-full sm:w-auto transform hover:scale-105 hover:-translate-y-0.5 active:scale-95">
                   <Link href="/events/create"> 
                     <PlusCircle className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.events.addNewEvent')}
                   </Link>
@@ -154,12 +154,12 @@ export default function AdminEventsPage() {
                       <TableCell className="min-w-[180px]">{formatDateDisplay(event.date, t)} &bull; {formatTimeToAMPM(event.time, t)}</TableCell>
                       <TableCell className="min-w-[200px]">{event.location}</TableCell>
                       <TableCell className="text-right space-x-1 sm:space-x-2">
-                        <Button variant="outline" size="sm" onClick={() => handleEditEventNavigation(event.id)} className="transform hover:scale-110 active:scale-90 transition-transform">
+                        <Button variant="outline" size="sm" onClick={() => handleEditEventNavigation(event.id)} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                           <Edit className="h-3 w-3 sm:mr-1 rtl:sm:ml-1 rtl:sm:mr-0" /> <span className="hidden sm:inline">{t('admin.events.edit')}</span>
                         </Button>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm" className="transform hover:scale-110 active:scale-90 transition-transform">
+                            <Button variant="destructive" size="sm" className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                               <Trash2 className="h-3 w-3 sm:mr-1 rtl:sm:ml-1 rtl:sm:mr-0" /> <span className="hidden sm:inline">{t('admin.events.delete')}</span>
                             </Button>
                           </AlertDialogTrigger>

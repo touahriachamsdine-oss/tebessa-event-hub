@@ -118,11 +118,11 @@ export default function ManageStartupPage() {
      // Should be redirected by useEffect, but as a fallback.
     return (
          <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
-            <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up">
+            <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
                 <CardHeader><CardTitle>{t('auth.accessDenied')}</CardTitle></CardHeader>
                 <CardContent>
                     <p>{t('auth.pleaseLogin')}</p>
-                    <Button asChild className="mt-4"><Link href="/auth/login">{t('login')}</Link></Button>
+                    <Button asChild className="mt-4 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out"><Link href="/auth/login">{t('login')}</Link></Button>
                 </CardContent>
             </Card>
         </div>
@@ -132,7 +132,7 @@ export default function ManageStartupPage() {
   if (!startup) {
     return (
       <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
-        <Card className="w-full max-w-lg text-center shadow-xl animate-fade-in-up">
+        <Card className="w-full max-w-lg text-center shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
           <CardHeader>
             <Building className="h-12 w-12 mx-auto text-primary mb-4" />
             <CardTitle className="text-2xl font-bold text-primary">{t('profile.startup.noAffiliation.title')}</CardTitle>
@@ -178,7 +178,7 @@ export default function ManageStartupPage() {
 
   return (
     <div className="max-w-3xl mx-auto py-8 animate-fade-in">
-      <Card className="shadow-2xl animate-fade-in-up">
+      <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <div className="flex items-center gap-3">
             <Building className="h-8 w-8 text-primary" />
@@ -251,21 +251,21 @@ export default function ManageStartupPage() {
                           </FormItem>
                         )}
                       />
-                      <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} disabled={startup.status === 'rejected'}>
+                      <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} disabled={startup.status === 'rejected'} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                         <Trash2 className="h-4 w-4" />
                          <span className="sr-only">{t('profile.startup.button.removePhoto')}</span>
                       </Button>
                     </div>
                   ))}
                   {fields.length < 5 && (
-                    <Button type="button" variant="outline" onClick={() => append("")} disabled={startup.status === 'rejected' || fields.length >= 5}>
+                    <Button type="button" variant="outline" onClick={() => append("")} disabled={startup.status === 'rejected' || fields.length >= 5} className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
                       <PlusCircle className="mr-2 h-4 w-4" /> {t('profile.startup.button.addPhotoUrl')}
                     </Button>
                   )}
                   {fields.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
                         {fields.map((item, index) => form.getValues(`photoUrls.${index}`) && (
-                            <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in" style={{animationDelay: `${index * 0.1}s`}}>
+                            <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in hover:scale-105 transition-transform duration-200 ease-in-out" style={{animationDelay: `${index * 0.1}s`}}>
                                 <Image 
                                     src={form.getValues(`photoUrls.${index}`) || "https://picsum.photos/200/300"} 
                                     alt={`${t('profile.startup.photoPreviewAltText', { startupName: startup.name, number: index + 1})}`}
@@ -282,7 +282,7 @@ export default function ManageStartupPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting || startup.status === 'rejected'}>
+              <Button type="submit" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting || startup.status === 'rejected'}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

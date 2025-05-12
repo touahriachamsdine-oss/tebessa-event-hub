@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
   
   return (
     <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
-      <Card className="w-full max-w-md mx-auto shadow-2xl animate-fade-in-up">
+      <Card className="w-full max-w-md mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary">{t('forgotPassword.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
@@ -84,7 +84,7 @@ export default function ForgotPasswordPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
+              <Button type="submit" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />

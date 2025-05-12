@@ -334,6 +334,8 @@
   "admin.settings.security.maxAttemptsLabel": "Max Attempts",
   "admin.settings.security.windowMinutesLabel": "Per (Minutes)",
   "admin.settings.email.title": "Email Settings",
+  "admin.settings.email.smtpSecurityWarningTitle": "SMTP Configuration Security",
+  "admin.settings.email.smtpSecurityWarningDescription": "Warning: Storing SMTP credentials directly in client-side or localStorage is highly insecure for production environments. These settings are for demonstration purposes only. In a real application, SMTP configuration and email sending should be handled by a secure backend service.",
   "admin.settings.email.smtpConfigTitle": "SMTP Server Configuration",
   "admin.settings.email.smtpConfigDescription": "Configure your SMTP server for sending emails. (UI only, no backend effect in demo)",
   "admin.settings.email.smtpHostLabel": "SMTP Host",

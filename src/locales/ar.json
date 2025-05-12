@@ -334,6 +334,8 @@
   "admin.settings.security.maxAttemptsLabel": "أقصى عدد للمحاولات",
   "admin.settings.security.windowMinutesLabel": "لكل (دقائق)",
   "admin.settings.email.title": "إعدادات البريد الإلكتروني",
+  "admin.settings.email.smtpSecurityWarningTitle": "تحذير أمان تكوين SMTP",
+  "admin.settings.email.smtpSecurityWarningDescription": "تحذير: تخزين بيانات اعتماد SMTP مباشرة في جانب العميل أو localStorage غير آمن للغاية لبيئات الإنتاج. هذه الإعدادات لأغراض العرض التوضيحي فقط. في تطبيق حقيقي، يجب التعامل مع تكوين SMTP وإرسال البريد الإلكتروني بواسطة خدمة خلفية آمنة.",
   "admin.settings.email.smtpConfigTitle": "تكوين خادم SMTP",
   "admin.settings.email.smtpConfigDescription": "قم بتكوين خادم SMTP الخاص بك لإرسال رسائل البريد الإلكتروني. (واجهة مستخدم فقط، لا يوجد تأثير على الواجهة الخلفية في العرض التجريبي)",
   "admin.settings.email.smtpHostLabel": "مضيف SMTP",

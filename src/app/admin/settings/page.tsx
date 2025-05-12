@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,59 +10,78 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { Settings, ArrowLeft, Loader2, Bell, Users, Palette, Globe, Shield, Mail } from "lucide-react";
+import { Settings, ArrowLeft, Loader2, Bell, Users, Palette, Globe, Shield, Mail, Info } from "lucide-react";
 import { useTranslation } from '@/hooks/useTranslation';
+import type { SystemSettings } from '@/types/settings';
+import { defaultSystemSettings } from '@/types/settings';
+import { getSystemSettings, saveSystemSettings } from '@/data/settings';
+// Removed direct import of emailService, as it's configured via saveSystemSettings
 
 export default function SystemSettingsPage() {
   const { toast } = useToast();
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [appSettings, setAppSettings] = useState<SystemSettings>(defaultSystemSettings);
 
-  const [globalThemeSettings, setGlobalThemeSettings] = useState({
-    siteName: "Tebessa College Incubator",
-    defaultEventCapacity: 100,
-    allowPublicSubmissions: true,
-    notificationEmail: "admin@tebessaincubator.dz",
-    maintenanceMode: false,
-    timezone: "Africa/Algiers",
-    globalThemeColor: "purple",
-    defaultLanguage: "en",
-    // Security Settings
-    cspDirectives: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://img.freepik.com https://api.qrserver.com https://as1.ftcdn.net https://as2.ftcdn.net https://t4.ftcdn.net; font-src 'self'; connect-src 'self';",
-    rateLimitRequests: 5,
-    rateLimitWindowMinutes: 15,
-    // Email Settings
-    smtpHost: "",
-    smtpPort: 587,
-    smtpUsername: "",
-    smtpPassword: "",
-    smtpSecure: true,
-  });
+  useEffect(() => {
+    setAppSettings(getSystemSettings());
+    setIsLoading(false);
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
-    if (type === 'checkbox' && e.target instanceof HTMLInputElement) { // This condition seems unlikely for current setup but kept for robustness
-      setGlobalThemeSettings(prev => ({ ...prev, [name]: e.target.checked }));
-    } else {
-      setGlobalThemeSettings(prev => ({ ...prev, [name]: type === 'number' ? parseInt(value, 10) : value }));
+    
+    let processedValue: string | number | boolean = value;
+    if (type === 'number') {
+      processedValue = value === '' ? '' : parseInt(value, 10); 
+      if (isNaN(processedValue as number) && value !== '') {
+        // Keep it as an empty string if parsing fails and input is not empty,
+        // allowing form validation to catch it if it's required or invalid.
+        // Or set to a default/previous valid value if preferred.
+        // For this demo, if it's not empty and not a number, it might become NaN when passed to parseInt
+        // but the schema validation for Zod should catch non-numeric inputs if the schema expects a number.
+        // For controlled components, best to handle what `parseInt` returns.
+        // If value is empty string, `parseInt('')` is NaN. If `0`, it's `0`.
+        // We want to allow empty string for optional number fields to clear them.
+        // The schema should coerce empty strings to undefined for optional numbers if needed.
+        processedValue = value === '' ? undefined : parseInt(value, 10);
+      }
     }
-  };
-
-  const handleSwitchChange = (name: keyof typeof globalThemeSettings, checked: boolean) => {
-    setGlobalThemeSettings(prev => ({ ...prev, [name]: checked }));
+    
+    setAppSettings(prev => ({ 
+      ...prev, 
+      [name]: processedValue 
+    }));
   };
   
-  const handleSelectChange = (name: keyof typeof globalThemeSettings, value: string) => {
-     setGlobalThemeSettings(prev => ({...prev, [name]: value}));
+  const handleSwitchChange = (name: keyof SystemSettings, checked: boolean) => {
+    setAppSettings(prev => ({ ...prev, [name]: checked }));
+  };
+  
+  const handleSelectChange = (name: keyof SystemSettings, value: string) => {
+     setAppSettings(prev => ({...prev, [name]: value}));
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500)); 
+
+    // Ensure numeric fields that might be empty strings are converted to numbers or undefined
+    const settingsToSave: SystemSettings = {
+      ...appSettings,
+      defaultEventCapacity: appSettings.defaultEventCapacity === undefined || appSettings.defaultEventCapacity === null || (typeof appSettings.defaultEventCapacity === 'string' && appSettings.defaultEventCapacity.trim() === '') ? defaultSystemSettings.defaultEventCapacity : Number(appSettings.defaultEventCapacity),
+      rateLimitRequests: appSettings.rateLimitRequests === undefined || appSettings.rateLimitRequests === null || (typeof appSettings.rateLimitRequests === 'string' && appSettings.rateLimitRequests.trim() === '') ? defaultSystemSettings.rateLimitRequests : Number(appSettings.rateLimitRequests),
+      rateLimitWindowMinutes: appSettings.rateLimitWindowMinutes === undefined || appSettings.rateLimitWindowMinutes === null || (typeof appSettings.rateLimitWindowMinutes === 'string' && appSettings.rateLimitWindowMinutes.trim() === '') ? defaultSystemSettings.rateLimitWindowMinutes : Number(appSettings.rateLimitWindowMinutes),
+      smtpPort: appSettings.smtpPort === undefined || appSettings.smtpPort === null || (typeof appSettings.smtpPort === 'string' && appSettings.smtpPort.trim() === '') ? defaultSystemSettings.smtpPort : Number(appSettings.smtpPort),
+    };
     
-    console.log("Global settings saved (simulated):", globalThemeSettings);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000)); 
+    
+    saveSystemSettings(settingsToSave);
     
     toast({
       title: t('admin.settings.toast.saved.title'),
@@ -70,6 +89,14 @@ export default function SystemSettingsPage() {
     });
     setIsSubmitting(false);
   };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -100,11 +127,11 @@ export default function SystemSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label htmlFor="siteName">{t('admin.settings.general.siteName')}</Label>
-                  <Input id="siteName" name="siteName" value={globalThemeSettings.siteName} onChange={handleChange} />
+                  <Input id="siteName" name="siteName" value={appSettings.siteName} onChange={handleChange} />
                 </div>
                 <div>
                   <Label htmlFor="globalThemeColor">{t('admin.settings.general.globalThemeColor')}</Label>
-                  <Select name="globalThemeColor" value={globalThemeSettings.globalThemeColor} onValueChange={(value) => handleSelectChange("globalThemeColor", value)}>
+                  <Select name="globalThemeColor" value={appSettings.globalThemeColor} onValueChange={(value) => handleSelectChange("globalThemeColor", value)}>
                     <SelectTrigger id="globalThemeColor">
                       <SelectValue placeholder={t('admin.settings.general.selectTheme')}/>
                     </SelectTrigger>
@@ -121,7 +148,7 @@ export default function SystemSettingsPage() {
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                 <div>
                     <Label htmlFor="defaultLanguage">{t('admin.settings.general.defaultLanguage')}</Label>
-                    <Select name="defaultLanguage" value={globalThemeSettings.defaultLanguage} onValueChange={(value) => handleSelectChange("defaultLanguage", value)}>
+                    <Select name="defaultLanguage" value={appSettings.defaultLanguage} onValueChange={(value) => handleSelectChange("defaultLanguage", value)}>
                         <SelectTrigger id="defaultLanguage">
                         <SelectValue placeholder={t('admin.settings.general.selectLanguage')}/>
                         </SelectTrigger>
@@ -134,7 +161,7 @@ export default function SystemSettingsPage() {
                 </div>
                  <div>
                   <Label htmlFor="timezone">{t('admin.settings.eventUser.timezone')}</Label>
-                   <Select name="timezone" value={globalThemeSettings.timezone} onValueChange={(value) => handleSelectChange("timezone", value)}>
+                   <Select name="timezone" value={appSettings.timezone} onValueChange={(value) => handleSelectChange("timezone", value)}>
                     <SelectTrigger id="timezone">
                       <SelectValue placeholder={t('admin.settings.eventUser.selectTimezone')}/>
                     </SelectTrigger>
@@ -147,7 +174,7 @@ export default function SystemSettingsPage() {
                 </div>
               </div>
               <div className="flex items-center space-x-2 pt-2">
-                <Switch id="maintenanceMode" name="maintenanceMode" checked={globalThemeSettings.maintenanceMode} onCheckedChange={(checked) => handleSwitchChange("maintenanceMode", checked)} />
+                <Switch id="maintenanceMode" name="maintenanceMode" checked={appSettings.maintenanceMode} onCheckedChange={(checked) => handleSwitchChange("maintenanceMode", checked)} />
                 <Label htmlFor="maintenanceMode">{t('admin.settings.general.maintenanceMode')}</Label>
               </div>
             </div>
@@ -158,11 +185,11 @@ export default function SystemSettingsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
                   <Label htmlFor="defaultEventCapacity">{t('admin.settings.eventUser.defaultCapacity')}</Label>
-                  <Input id="defaultEventCapacity" name="defaultEventCapacity" type="number" value={globalThemeSettings.defaultEventCapacity} onChange={handleChange} />
+                  <Input id="defaultEventCapacity" name="defaultEventCapacity" type="number" value={appSettings.defaultEventCapacity || ''} onChange={handleChange} />
                 </div>
               </div>
               <div className="flex items-center space-x-2 pt-2">
-                <Switch id="allowPublicSubmissions" name="allowPublicSubmissions" checked={globalThemeSettings.allowPublicSubmissions} onCheckedChange={(checked) => handleSwitchChange("allowPublicSubmissions", checked)} />
+                <Switch id="allowPublicSubmissions" name="allowPublicSubmissions" checked={appSettings.allowPublicSubmissions} onCheckedChange={(checked) => handleSwitchChange("allowPublicSubmissions", checked)} />
                 <Label htmlFor="allowPublicSubmissions">{t('admin.settings.eventUser.allowPublicSubmissions')}</Label>
               </div>
             </div>
@@ -172,7 +199,7 @@ export default function SystemSettingsPage() {
               <h3 className="text-lg font-medium text-primary flex items-center"><Shield className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.security.title')}</h3>
               <div>
                 <Label htmlFor="cspDirectives">{t('admin.settings.security.cspLabel')}</Label>
-                <Textarea id="cspDirectives" name="cspDirectives" value={globalThemeSettings.cspDirectives} onChange={handleChange} rows={5} placeholder="default-src 'self'; ..." />
+                <Textarea id="cspDirectives" name="cspDirectives" value={appSettings.cspDirectives} onChange={handleChange} rows={5} placeholder="default-src 'self'; ..." />
                 <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.security.cspDescription')}</p>
               </div>
               <div>
@@ -181,11 +208,11 @@ export default function SystemSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="rateLimitRequests">{t('admin.settings.security.maxAttemptsLabel')}</Label>
-                    <Input id="rateLimitRequests" name="rateLimitRequests" type="number" value={globalThemeSettings.rateLimitRequests} onChange={handleChange} placeholder="5" />
+                    <Input id="rateLimitRequests" name="rateLimitRequests" type="number" value={appSettings.rateLimitRequests || ''} onChange={handleChange} placeholder="5" />
                   </div>
                   <div>
                     <Label htmlFor="rateLimitWindowMinutes">{t('admin.settings.security.windowMinutesLabel')}</Label>
-                    <Input id="rateLimitWindowMinutes" name="rateLimitWindowMinutes" type="number" value={globalThemeSettings.rateLimitWindowMinutes} onChange={handleChange} placeholder="15" />
+                    <Input id="rateLimitWindowMinutes" name="rateLimitWindowMinutes" type="number" value={appSettings.rateLimitWindowMinutes || ''} onChange={handleChange} placeholder="15" />
                   </div>
                 </div>
               </div>
@@ -194,9 +221,14 @@ export default function SystemSettingsPage() {
             {/* Email Settings */}
             <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
                <h3 className="text-lg font-medium text-primary flex items-center"><Mail className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.email.title')}</h3>
+               <Alert variant="default" className="bg-primary/5 border-primary/20">
+                 <Info className="h-4 w-4 !text-primary" />
+                 <AlertTitle className="!text-primary">{t('admin.settings.email.smtpSecurityWarningTitle')}</AlertTitle>
+                 <AlertDescription>{t('admin.settings.email.smtpSecurityWarningDescription')}</AlertDescription>
+               </Alert>
                <div>
                   <Label htmlFor="notificationEmail">{t('admin.settings.notifications.email')}</Label>
-                  <Input id="notificationEmail" name="notificationEmail" type="email" value={globalThemeSettings.notificationEmail} onChange={handleChange} />
+                  <Input id="notificationEmail" name="notificationEmail" type="email" value={appSettings.notificationEmail} onChange={handleChange} />
                   <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.notifications.emailHint')}</p>
                </div>
                <div>
@@ -205,23 +237,23 @@ export default function SystemSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="smtpHost">{t('admin.settings.email.smtpHostLabel')}</Label>
-                    <Input id="smtpHost" name="smtpHost" value={globalThemeSettings.smtpHost} onChange={handleChange} placeholder="smtp.example.com" />
+                    <Input id="smtpHost" name="smtpHost" value={appSettings.smtpHost} onChange={handleChange} placeholder="smtp.example.com" />
                   </div>
                   <div>
                     <Label htmlFor="smtpPort">{t('admin.settings.email.smtpPortLabel')}</Label>
-                    <Input id="smtpPort" name="smtpPort" type="number" value={globalThemeSettings.smtpPort} onChange={handleChange} placeholder="587" />
+                    <Input id="smtpPort" name="smtpPort" type="number" value={appSettings.smtpPort || ''} onChange={handleChange} placeholder="587" />
                   </div>
                   <div>
                     <Label htmlFor="smtpUsername">{t('admin.settings.email.smtpUsernameLabel')}</Label>
-                    <Input id="smtpUsername" name="smtpUsername" value={globalThemeSettings.smtpUsername} onChange={handleChange} placeholder="user@example.com" />
+                    <Input id="smtpUsername" name="smtpUsername" value={appSettings.smtpUsername} onChange={handleChange} placeholder="user@example.com" />
                   </div>
                   <div>
                     <Label htmlFor="smtpPassword">{t('admin.settings.email.smtpPasswordLabel')}</Label>
-                    <Input id="smtpPassword" name="smtpPassword" type="password" value={globalThemeSettings.smtpPassword} onChange={handleChange} placeholder="********" />
+                    <Input id="smtpPassword" name="smtpPassword" type="password" value={appSettings.smtpPassword || ''} onChange={handleChange} placeholder="********" />
                   </div>
                 </div>
                 <div className="flex items-center space-x-2 pt-3">
-                  <Switch id="smtpSecure" name="smtpSecure" checked={globalThemeSettings.smtpSecure} onCheckedChange={(checked) => handleSwitchChange("smtpSecure", checked)} />
+                  <Switch id="smtpSecure" name="smtpSecure" checked={appSettings.smtpSecure} onCheckedChange={(checked) => handleSwitchChange("smtpSecure", checked)} />
                   <Label htmlFor="smtpSecure">{t('admin.settings.email.smtpSecureLabel')}</Label>
                 </div>
                </div>
@@ -254,4 +286,3 @@ export default function SystemSettingsPage() {
     </div>
   );
 }
-

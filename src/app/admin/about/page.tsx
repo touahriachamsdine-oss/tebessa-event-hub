@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Info, PlusCircle, Trash2, ArrowLeft, ImageIcon, FileText } from "lucide-react";
+import { Loader2, Info, PlusCircle, Trash2, ArrowLeft, ImageIcon } from "lucide-react";
 import Link from 'next/link';
 import { getAboutUsContent, saveAboutUsContent } from '@/data/about';
 import type { AboutUsContent } from '@/types';
@@ -46,11 +46,11 @@ export default function ManageAboutUsPage() {
     control: form.control,
     name: "imageUrls",
   });
-   const { fields: imageHintFields, append: appendImageHint, remove: removeImageHint } = useFieldArray({
+   const { fields: imageHintFields, append: appendImageHint, remove: removeImageHint } = useFieldArray({ // Keep for consistency, though not directly iterated
     control: form.control,
     name: "imageHints",
   });
-  const { fields: imageDescriptionFields, append: appendImageDescription, remove: removeImageDescription } = useFieldArray({
+  const { fields: imageDescriptionFields, append: appendImageDescription, remove: removeImageDescription } = useFieldArray({ // Keep for consistency
     control: form.control,
     name: "imageDescriptions",
   });
@@ -93,6 +93,7 @@ export default function ManageAboutUsPage() {
   };
   
   const handleAddField = () => {
+    // The schema has max(5)
     if (imageUrlFields.length < 5) {
       appendImageUrl("");
       appendImageHint("");
@@ -101,9 +102,18 @@ export default function ManageAboutUsPage() {
   };
 
   const handleRemoveField = (index: number) => {
-    removeImageUrl(index);
-    removeImageHint(index);
-    removeImageDescription(index);
+    // The schema has min(1) for imageUrls array
+    if (imageUrlFields.length > 1) {
+      removeImageUrl(index);
+      removeImageHint(index);
+      removeImageDescription(index);
+    } else {
+      toast({
+        title: t('admin.about.toast.error.title'),
+        description: "At least one image set is required.", // Consider adding a specific translation key
+        variant: "destructive",
+      });
+    }
   };
 
 
@@ -176,7 +186,14 @@ export default function ManageAboutUsPage() {
                             </FormItem>
                           )}
                         />
-                        <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveField(index)} className="shrink-0">
+                        <Button 
+                          type="button" 
+                          variant="destructive" 
+                          size="icon" 
+                          onClick={() => handleRemoveField(index)} 
+                          className="shrink-0"
+                          disabled={imageUrlFields.length <= 1} // Disable if only one item left
+                        >
                           <Trash2 className="h-4 w-4" />
                           <span className="sr-only">{t('admin.about.button.removeImage')}</span>
                         </Button>
@@ -207,7 +224,7 @@ export default function ManageAboutUsPage() {
                             </FormItem>
                         )}
                       />
-                      {form.getValues(`imageUrls.${index}`) && (
+                      {form.watch(`imageUrls.${index}`) && ( // Use watch to reactively update preview
                         <div className="mt-2">
                            <Image 
                             src={form.getValues(`imageUrls.${index}`) || "https://picsum.photos/200/150"}
@@ -228,10 +245,10 @@ export default function ManageAboutUsPage() {
                     </Button>
                   )}
                 </div>
-                <FormMessage>{form.formState.errors.imageUrls?.message || form.formState.errors.imageHints?.message || form.formState.errors.imageDescriptions?.message}</FormMessage>
-                 <FormMessage>{form.formState.errors.imageUrls?.root?.message}</FormMessage>
-
-
+                {/* Display root-level errors for arrays if any, e.g. from refine */}
+                {form.formState.errors.imageUrls?.root && <FormMessage>{form.formState.errors.imageUrls.root.message}</FormMessage>}
+                 {form.formState.errors.imageHints?.root && <FormMessage>{form.formState.errors.imageHints.root.message}</FormMessage>}
+                 {form.formState.errors.imageDescriptions?.root && <FormMessage>{form.formState.errors.imageDescriptions.root.message}</FormMessage>}
               </div>
             </CardContent>
             <CardFooter>

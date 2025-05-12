@@ -63,8 +63,8 @@ export default function AdminPage() {
   const { t } = useTranslation();
 
   return (
-    <div className="space-y-8">
-      <div className="text-center">
+    <div className="space-y-8 animate-fade-in">
+      <div className="text-center animate-subtle-slide-in-up">
         <h1 className="text-4xl font-bold tracking-tight text-primary">{t('admin.title')}</h1>
         <p className="mt-2 text-lg text-foreground/80">
           {t('admin.subtitle')}
@@ -72,8 +72,12 @@ export default function AdminPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {adminSectionsData.map((section) => (
-          <Card key={section.titleKey} className="shadow-lg hover:shadow-xl transition-shadow flex flex-col">
+        {adminSectionsData.map((section, index) => (
+          <Card 
+            key={section.titleKey} 
+            className="shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col animate-subtle-slide-in-up hover:scale-105"
+            style={{ animationDelay: `${index * 0.1}s` }}
+          >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-xl font-medium text-primary">{t(section.titleKey)}</CardTitle>
               <section.icon className="h-6 w-6 text-muted-foreground" />
@@ -82,21 +86,25 @@ export default function AdminPage() {
               <p className="text-sm text-foreground/70 mb-4">{t(section.descriptionKey)}</p>
             </CardContent>
             <CardContent> 
-              <Button asChild variant="secondary" className="w-full">
+              <Button asChild variant="secondary" className="w-full transform hover:scale-105 active:scale-95 transition-transform">
                 <Link href={section.href}>{t('admin.goTo', { sectionName: t(section.titleKey) })}</Link>
               </Button>
             </CardContent>
           </Card>
         ))}
       </div>
-       <Card className="mt-12 shadow-xl">
+       <Card className="mt-12 shadow-xl animate-subtle-slide-in-up" style={{ animationDelay: `${adminSectionsData.length * 0.1}s` }}>
         <CardHeader>
           <CardTitle className="text-2xl font-bold text-primary">{t('admin.quickOverview.title')}</CardTitle>
           <CardDescription>{t('admin.quickOverview.description')}</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {quickStatsData.map((stat) => (
-            <Card key={stat.titleKey} className="shadow-md hover:shadow-lg hover:border-primary/30 transition-all">
+          {quickStatsData.map((stat, index) => (
+            <Card 
+              key={stat.titleKey} 
+              className="shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 animate-scale-in"
+              style={{ animationDelay: `${index * 0.05}s` }}
+            >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">{t(stat.titleKey)}</CardTitle>
                 <stat.icon className="h-4 w-4 text-muted-foreground" />

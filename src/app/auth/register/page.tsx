@@ -8,7 +8,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 export default function RegisterPage() {
   const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center justify-center py-12">
+    <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
       <RegisterForm />
       <p className="mt-8 text-center text-sm text-foreground/80">
         {t('auth.alreadyHaveAccount')}{" "}

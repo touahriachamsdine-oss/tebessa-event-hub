@@ -310,8 +310,8 @@ export default function ScanQrPage() {
 
   if (!currentUser) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <Card className="w-full max-w-md text-center shadow-xl">
+      <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+        <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up">
           <CardHeader>
             <CardTitle className="text-2xl font-bold text-primary">{t('scanQr.loginRequired.title')}</CardTitle>
           </CardHeader>
@@ -319,7 +319,7 @@ export default function ScanQrPage() {
             <p className="text-foreground/80 mb-6">
               {t('scanQr.loginRequired.description')}
             </p>
-            <Button asChild className="w-full">
+            <Button asChild className="w-full transform hover:scale-105 active:scale-95 transition-transform">
               <Link href="/auth/login">
                 <LogIn className="mr-2 h-4 w-4" /> {t('scanQr.loginRequired.button')}
               </Link>
@@ -331,8 +331,8 @@ export default function ScanQrPage() {
   }
 
   return (
-    <div className="flex flex-col items-center space-y-6">
-      <Card className="w-full max-w-xl shadow-2xl overflow-hidden">
+    <div className="flex flex-col items-center space-y-6 animate-fade-in">
+      <Card className="w-full max-w-xl shadow-2xl overflow-hidden animate-fade-in-up">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary flex items-center justify-center">
             <QrCode className="mr-3 h-8 w-8" /> {t('scanQr.title')}
@@ -391,7 +391,7 @@ export default function ScanQrPage() {
             <Button 
               onClick={startScan} 
               disabled={isScanning || !hasCameraPermission || isInitializingCamera || isProcessing} 
-              className="w-full md:w-auto min-w-[150px] transition-all duration-300 ease-in-out transform hover:scale-105"
+              className="w-full md:w-auto min-w-[150px] transition-all duration-300 ease-in-out transform hover:scale-105 active:scale-95"
               size="lg"
             >
               {isScanning ? (
@@ -423,7 +423,7 @@ export default function ScanQrPage() {
           {processedEventInfo && !isScanning && !isProcessing && ( 
             <Alert 
               variant={processedEventInfo.status === 'checked_in' ? 'default' : 'default'} 
-              className={cn("w-full max-w-md", 
+              className={cn("w-full max-w-md animate-scale-in", 
                 processedEventInfo.status === 'checked_in' ? 'bg-green-100 border-green-500 text-green-700 dark:bg-green-900/30 dark:text-green-300 dark:border-green-700' : 
                 'bg-orange-100 border-orange-500 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-700'
               )}
@@ -441,7 +441,7 @@ export default function ScanQrPage() {
             </Alert>
           )}
           {error && !isScanning && !isProcessing && ( 
-             <Alert variant="destructive" className="w-full max-w-md">
+             <Alert variant="destructive" className="w-full max-w-md animate-scale-in">
               <AlertTitle>{t('scanQr.error.generic.title') || "Error"}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -456,4 +456,3 @@ export default function ScanQrPage() {
     </div>
   );
 }
-

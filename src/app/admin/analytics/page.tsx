@@ -34,15 +34,15 @@ export default function AnalyticsHubPage() {
   const sampleEventCategories = React.useMemo(() => getSampleEventCategories(t), [t]);
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline" className="mb-4">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="mb-4 transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t('admin.analytics.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <BarChart3 className="h-8 w-8 text-primary" />
@@ -56,50 +56,26 @@ export default function AnalyticsHubPage() {
         </CardHeader>
         <CardContent className="space-y-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{t('admin.analytics.totalUsers')}</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-primary">1,234</div>
-                <p className="text-xs text-muted-foreground">{t('admin.analytics.totalUsersChange')}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{t('admin.analytics.activeEvents')}</CardTitle>
-                <Calendar className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-primary">12</div>
-                <p className="text-xs text-muted-foreground">{t('admin.analytics.activeEventsChange')}</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{t('admin.analytics.overallAttendanceRate')}</CardTitle>
-                <UserCheck className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-primary">78%</div>
-                <p className="text-xs text-muted-foreground">{t('admin.analytics.overallAttendanceRateDesc')}</p>
-              </CardContent>
-            </Card>
-             <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{t('admin.analytics.peakActivityDay')}</CardTitle>
-                <Activity className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-primary">{t('admin.analytics.peakActivityDayValue')}</div>
-                <p className="text-xs text-muted-foreground">{t('admin.analytics.peakActivityDayDesc')}</p>
-              </CardContent>
-            </Card>
+            {[{titleKey: 'admin.analytics.totalUsers', icon: Users, value: '1,234', changeKey: 'admin.analytics.totalUsersChange'},
+              {titleKey: 'admin.analytics.activeEvents', icon: Calendar, value: '12', changeKey: 'admin.analytics.activeEventsChange'},
+              {titleKey: 'admin.analytics.overallAttendanceRate', icon: UserCheck, value: '78%', changeKey: 'admin.analytics.overallAttendanceRateDesc'},
+              {titleKey: 'admin.analytics.peakActivityDay', icon: Activity, value: t('admin.analytics.peakActivityDayValue'), changeKey: 'admin.analytics.peakActivityDayDesc'}
+            ].map((stat, index) => (
+              <Card key={stat.titleKey} className="animate-scale-in" style={{animationDelay: `${index*0.1}s`}}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">{t(stat.titleKey)}</CardTitle>
+                  <stat.icon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-primary">{stat.value}</div>
+                  <p className="text-xs text-muted-foreground">{t(stat.changeKey)}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="lg:col-span-2">
+            <Card className="lg:col-span-2 animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
               <CardHeader>
                 <CardTitle>{t('admin.analytics.userGrowthTitle')}</CardTitle>
                 <CardDescription>{t('admin.analytics.userGrowthDesc')}</CardDescription>
@@ -129,7 +105,7 @@ export default function AnalyticsHubPage() {
               </CardFooter>
             </Card>
 
-            <Card>
+            <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
                 <CardHeader>
                     <CardTitle>{t('admin.analytics.eventCategoriesTitle')}</CardTitle>
                     <CardDescription>{t('admin.analytics.eventCategoriesDesc')}</CardDescription>
@@ -169,7 +145,7 @@ export default function AnalyticsHubPage() {
             </Card>
           </div>
           
-          <Card>
+          <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
             <CardHeader>
               <CardTitle>{t('admin.analytics.monthlyAttendanceTitle')}</CardTitle>
               <CardDescription>{t('admin.analytics.monthlyAttendanceDesc')}</CardDescription>
@@ -193,7 +169,7 @@ export default function AnalyticsHubPage() {
             </CardFooter>
           </Card>
 
-          <Card className="mt-8 shadow-lg">
+          <Card className="mt-8 shadow-lg animate-subtle-slide-in-up" style={{animationDelay: '0.7s'}}>
             <CardHeader className="items-center">
                 <FileText className="h-12 w-12 text-primary" />
                 <CardTitle className="text-xl font-semibold text-primary">{t('admin.analytics.customReportsTitle')}</CardTitle>

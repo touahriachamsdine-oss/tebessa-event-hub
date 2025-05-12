@@ -59,15 +59,15 @@ export default function SystemSettingsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t('admin.settings.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Settings className="h-8 w-8 text-primary" />
@@ -81,7 +81,7 @@ export default function SystemSettingsPage() {
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-8 pt-6">
-            <div className="space-y-4 border p-4 rounded-lg">
+            <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.1s'}}>
               <h3 className="text-lg font-medium text-primary flex items-center"><Palette className="mr-2 h-5 w-5" /> {t('admin.settings.general.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -110,7 +110,7 @@ export default function SystemSettingsPage() {
               </div>
             </div>
 
-            <div className="space-y-4 border p-4 rounded-lg">
+            <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
               <h3 className="text-lg font-medium text-primary flex items-center"><Users className="mr-2 h-5 w-5" /> {t('admin.settings.eventUser.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <div>
@@ -137,7 +137,7 @@ export default function SystemSettingsPage() {
               </div>
             </div>
             
-            <div className="space-y-4 border p-4 rounded-lg">
+            <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.3s'}}>
                <h3 className="text-lg font-medium text-primary flex items-center"><Bell className="mr-2 h-5 w-5" /> {t('admin.settings.notifications.title')}</h3>
                <div>
                   <Label htmlFor="notificationEmail">{t('admin.settings.notifications.email')}</Label>
@@ -150,7 +150,7 @@ export default function SystemSettingsPage() {
 
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full md:w-auto" disabled={isSubmitting}>
+            <Button type="submit" className="w-full md:w-auto transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -166,4 +166,3 @@ export default function SystemSettingsPage() {
     </div>
   );
 }
-

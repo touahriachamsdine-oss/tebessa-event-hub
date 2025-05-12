@@ -13,8 +13,8 @@ export default function Home() {
 
   return (
     <div className="space-y-12">
-      <section className="text-center py-12 md:py-20">
-        <Card className="max-w-3xl mx-auto shadow-xl">
+      <section className="text-center py-12 md:py-20 animate-fade-in-up">
+        <Card className="max-w-3xl mx-auto shadow-xl hover:shadow-2xl transition-shadow duration-300">
           <CardHeader>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
               {t('welcomeTitle')}
@@ -25,12 +25,12 @@ export default function Home() {
               {t('welcomeSubtitle')}
             </p>
             <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
-              <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-shadow">
+              <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-shadow transform hover:scale-105">
                 <Link href="/auth/register">
                   {t('getStarted')} <ArrowRight className="ms-2 h-5 w-5 rtl:ms-0 rtl:me-2" />
                 </Link>
               </Button>
-              <Button asChild variant="secondary" size="lg" className="shadow-md hover:shadow-lg transition-shadow">
+              <Button asChild variant="secondary" size="lg" className="shadow-md hover:shadow-lg transition-shadow transform hover:scale-105">
                 <Link href="/events">
                   {t('exploreEvents')} <CalendarDays className="ms-2 h-5 w-5 rtl:ms-0 rtl:me-2" />
                 </Link>
@@ -40,8 +40,8 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="grid md:grid-cols-2 gap-8 items-center">
-        <Card className="shadow-lg">
+      <section className="grid md:grid-cols-2 gap-8 items-center animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
+        <Card className="shadow-lg hover:shadow-xl transition-shadow duration-300">
           <CardContent className="p-6">
             <Image
               src="https://picsum.photos/seed/startup-innovation/600/400"
@@ -75,8 +75,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-12 text-center">
-         <Card className="max-w-2xl mx-auto shadow-xl">
+      <section className="py-12 text-center animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
+         <Card className="max-w-2xl mx-auto shadow-xl hover:shadow-2xl transition-shadow duration-300">
             <CardHeader>
               <CardTitle className="text-primary">{t('joinCommunityTitle')}</CardTitle>
             </CardHeader>
@@ -84,7 +84,7 @@ export default function Home() {
               <p className="text-foreground/80 mb-6">
                 {t('joinCommunityP1')}
               </p>
-              <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-shadow">
+              <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-shadow transform hover:scale-105">
                 <Link href="/auth/register">
                   {t('signUpToday')}
                 </Link>

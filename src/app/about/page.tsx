@@ -45,8 +45,8 @@ export default function AboutUsPage() {
   }
 
   return (
-    <div className="space-y-12 py-8">
-      <Card className="shadow-xl bg-card text-card-foreground">
+    <div className="space-y-12 py-8 animate-fade-in">
+      <Card className="shadow-xl bg-card text-card-foreground animate-subtle-slide-in-up">
         <CardHeader className="text-center">
           <CardTitle className="text-4xl font-bold text-primary">{t('aboutUs.title')}</CardTitle>
         </CardHeader>
@@ -60,7 +60,8 @@ export default function AboutUsPage() {
               {content.imageUrls.map((url, index) => (
                 <React.Fragment key={index}>
                   <div 
-                    className={`flex flex-col ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} items-center md:items-start gap-6 md:gap-8 p-4 md:p-6 rounded-lg shadow-lg bg-background text-foreground hover:shadow-xl transition-shadow duration-300`}
+                    className={`flex flex-col ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} items-center md:items-start gap-6 md:gap-8 p-4 md:p-6 rounded-lg shadow-lg bg-background text-foreground hover:shadow-xl transition-shadow duration-300 animate-scale-in`}
+                    style={{ animationDelay: `${index * 0.15}s` }}
                   >
                     <div className="w-full md:w-1/2 lg:w-2/5 relative aspect-[16/10] rounded-lg overflow-hidden shadow-md">
                       <Image

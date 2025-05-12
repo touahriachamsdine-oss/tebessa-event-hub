@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, Trash2, PlusCircle, Building, Info, Image as ImageIcon } from "lucide-react";
 import Link from 'next/link';
@@ -116,8 +117,8 @@ export default function ManageStartupPage() {
   if (!currentUser) {
      // Should be redirected by useEffect, but as a fallback.
     return (
-         <div className="flex flex-col items-center justify-center py-12">
-            <Card className="w-full max-w-md text-center shadow-xl">
+         <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+            <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up">
                 <CardHeader><CardTitle>{t('auth.accessDenied')}</CardTitle></CardHeader>
                 <CardContent>
                     <p>{t('auth.pleaseLogin')}</p>
@@ -130,8 +131,8 @@ export default function ManageStartupPage() {
   
   if (!startup) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <Card className="w-full max-w-lg text-center shadow-xl">
+      <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+        <Card className="w-full max-w-lg text-center shadow-xl animate-fade-in-up">
           <CardHeader>
             <Building className="h-12 w-12 mx-auto text-primary mb-4" />
             <CardTitle className="text-2xl font-bold text-primary">{t('profile.startup.noAffiliation.title')}</CardTitle>
@@ -176,8 +177,8 @@ export default function ManageStartupPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8">
-      <Card className="shadow-2xl">
+    <div className="max-w-3xl mx-auto py-8 animate-fade-in">
+      <Card className="shadow-2xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-3">
             <Building className="h-8 w-8 text-primary" />
@@ -264,7 +265,7 @@ export default function ManageStartupPage() {
                   {fields.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
                         {fields.map((item, index) => form.getValues(`photoUrls.${index}`) && (
-                            <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border">
+                            <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in" style={{animationDelay: `${index * 0.1}s`}}>
                                 <Image 
                                     src={form.getValues(`photoUrls.${index}`) || "https://picsum.photos/200/300"} 
                                     alt={`${t('profile.startup.photoPreviewAltText', { startupName: startup.name, number: index + 1})}`}
@@ -281,7 +282,7 @@ export default function ManageStartupPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full" disabled={isSubmitting || startup.status === 'rejected'}>
+              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting || startup.status === 'rejected'}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

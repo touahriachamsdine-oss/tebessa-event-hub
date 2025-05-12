@@ -110,8 +110,8 @@ export default function ProfileSettingsPage() {
 
 
   return (
-    <div className="max-w-2xl mx-auto py-8">
-      <Card className="shadow-2xl">
+    <div className="max-w-2xl mx-auto py-8 animate-fade-in">
+      <Card className="shadow-2xl animate-fade-in-up">
         <CardHeader>
           <CardTitle className="text-3xl font-bold text-primary">{t('profileSettings.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
@@ -147,7 +147,7 @@ export default function ProfileSettingsPage() {
             </div>
           </CardContent>
           <CardFooter>
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -163,4 +163,3 @@ export default function ProfileSettingsPage() {
     </div>
   );
 }
-

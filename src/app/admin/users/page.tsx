@@ -121,15 +121,15 @@ export default function UserManagementPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.users.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Users className="h-8 w-8 text-primary" />
@@ -179,7 +179,7 @@ export default function UserManagementPage() {
           </div>
 
           {filteredUsers.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
+            <div className="text-center py-12 text-muted-foreground animate-scale-in">
               <p>
                 {users.length === 0 ? t('admin.users.noUsersYet') : t('admin.users.noUsersMatch')}
               </p>
@@ -202,8 +202,8 @@ export default function UserManagementPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredUsers.map((user) => (
-                  <TableRow key={user.id}>
+                {filteredUsers.map((user, index) => (
+                  <TableRow key={user.id} className="hover:bg-muted/20 transition-colors animate-subtle-slide-in-up" style={{animationDelay: `${index * 0.05}s`}}>
                     <TableCell className="font-medium">{user.name} {user.familyName}</TableCell>
                     <TableCell>{user.email}</TableCell>
                     <TableCell>
@@ -243,7 +243,7 @@ export default function UserManagementPage() {
                        {user.role !== UserRole.ADMIN && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 transform hover:scale-110 active:scale-90 transition-transform">
                               <MoreVertical className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>

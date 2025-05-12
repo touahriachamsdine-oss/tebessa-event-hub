@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -89,15 +90,15 @@ export default function StartupApprovalsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.startups.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Building className="h-8 w-8 text-primary" />
@@ -134,7 +135,7 @@ export default function StartupApprovalsPage() {
           </div>
 
           {filteredStartups.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
+            <div className="text-center py-12 text-muted-foreground animate-scale-in">
               <p>
                 {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
               </p>
@@ -155,8 +156,8 @@ export default function StartupApprovalsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredStartups.map((startup) => (
-                  <TableRow key={startup.id}>
+                {filteredStartups.map((startup, index) => (
+                  <TableRow key={startup.id} className="hover:bg-muted/20 transition-colors animate-subtle-slide-in-up" style={{animationDelay: `${index * 0.05}s`}}>
                     <TableCell className="font-medium">{startup.name}</TableCell>
                     <TableCell>{startup.founderName} ({startup.founderEmail})</TableCell>
                     <TableCell>{format(parseISO(startup.submittedAt), "MMM d, yyyy")}</TableCell>
@@ -172,7 +173,7 @@ export default function StartupApprovalsPage() {
                     <TableCell className="text-right">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Button variant="ghost" size="icon" className="h-8 w-8 transform hover:scale-110 active:scale-90 transition-transform">
                             <MoreVertical className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>

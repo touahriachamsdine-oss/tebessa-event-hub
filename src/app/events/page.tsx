@@ -57,7 +57,7 @@ export default function EventsPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 animate-fade-in">
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="text-center sm:text-left">
           <h1 className="text-4xl font-bold tracking-tight text-primary">{t('events')}</h1>
@@ -68,7 +68,7 @@ export default function EventsPage() {
       </div>
 
       {events.length === 0 ? (
-        <Card className="text-center py-12">
+        <Card className="text-center py-12 animate-scale-in">
           <CardContent>
             <CalendarDays className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-2xl font-semibold text-foreground/90">{t('admin.events.noEventsYet')}</h3>
@@ -79,14 +79,15 @@ export default function EventsPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event) => (
-            <EventCard 
-              key={event.id} 
-              event={event} 
-              formattedDate={formatDateDisplay(event.date)}
-              formattedTime={formatTimeToAMPM(event.time)}
-              t={t}
-            />
+          {events.map((event, index) => (
+            <div key={event.id} style={{ animationDelay: `${index * 0.1}s` }} className="animate-subtle-slide-in-up">
+              <EventCard 
+                event={event} 
+                formattedDate={formatDateDisplay(event.date)}
+                formattedTime={formatTimeToAMPM(event.time)}
+                t={t}
+              />
+            </div>
           ))}
         </div>
       )}

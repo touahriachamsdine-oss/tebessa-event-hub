@@ -126,15 +126,15 @@ export default function ManageAboutUsPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8">
-      <Button asChild variant="outline" className="mb-6">
+    <div className="max-w-3xl mx-auto py-8 animate-fade-in">
+      <Button asChild variant="outline" className="mb-6 transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('admin.about.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-2xl">
+      <Card className="shadow-2xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-3">
             <Info className="h-8 w-8 text-primary" />
@@ -168,7 +168,7 @@ export default function ManageAboutUsPage() {
                 <FormDescription>{t('admin.about.description.imagesSection')}</FormDescription>
                 <div className="space-y-4 mt-2">
                   {imageUrlFields.map((item, index) => (
-                    <div key={item.id} className="space-y-3 p-4 border rounded-lg shadow-sm">
+                    <div key={item.id} className="space-y-3 p-4 border rounded-lg shadow-sm animate-subtle-slide-in-up" style={{animationDelay: `${index * 0.1}s`}}>
                       <div className="flex items-end gap-2">
                          <FormField
                           control={form.control}
@@ -191,7 +191,7 @@ export default function ManageAboutUsPage() {
                           variant="destructive" 
                           size="icon" 
                           onClick={() => handleRemoveField(index)} 
-                          className="shrink-0"
+                          className="shrink-0 transform hover:scale-110 active:scale-90 transition-transform"
                           disabled={imageUrlFields.length <= 1} // Disable if only one item left
                         >
                           <Trash2 className="h-4 w-4" />
@@ -240,7 +240,7 @@ export default function ManageAboutUsPage() {
                     </div>
                   ))}
                   {imageUrlFields.length < 5 && (
-                    <Button type="button" variant="outline" onClick={handleAddField}>
+                    <Button type="button" variant="outline" onClick={handleAddField} className="transform hover:scale-105 active:scale-95 transition-transform">
                       <PlusCircle className="mr-2 h-4 w-4" /> {t('admin.about.button.addImage')}
                     </Button>
                   )}
@@ -252,7 +252,7 @@ export default function ManageAboutUsPage() {
               </div>
             </CardContent>
             <CardFooter>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

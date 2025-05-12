@@ -40,15 +40,15 @@ export default function AttendanceRecordsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t('admin.attendance.backToAdmin')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <ListChecks className="h-8 w-8 text-primary" />
@@ -92,12 +92,12 @@ export default function AttendanceRecordsPage() {
                 </TableHeader>
                 <TableBody>
                   {filteredEvents.map((event) => (
-                    <TableRow key={event.id}>
+                    <TableRow key={event.id} className="hover:bg-muted/20 transition-colors">
                       <TableCell className="font-medium">{event.title}</TableCell>
                       <TableCell>{formatDateDisplay(event.date, t)}</TableCell>
                       <TableCell>{event.location}</TableCell>
                       <TableCell className="text-right">
-                        <Button asChild variant="outline" size="sm">
+                        <Button asChild variant="outline" size="sm" className="transform hover:scale-105 active:scale-95 transition-transform">
                           <Link href={`/admin/attendance/${event.id}`}>
                             <Eye className="mr-2 h-4 w-4" /> {t('admin.attendance.viewLogs')}
                           </Link>

@@ -74,15 +74,15 @@ export default function EventDetailPage() {
   const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
 
   return (
-    <div className="space-y-8">
-       <Button asChild variant="outline" className="mb-6">
+    <div className="space-y-8 animate-fade-in">
+       <Button asChild variant="outline" className="mb-6 transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/events">
           <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
           {t('eventDetail.backToEvents')}
         </Link>
       </Button>
 
-      <Card className="max-w-3xl mx-auto shadow-2xl">
+      <Card className="max-w-3xl mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl transition-shadow duration-300">
         <CardHeader className="text-center sm:text-left">
           <CardTitle className="text-3xl md:text-4xl font-bold text-primary">{event.title}</CardTitle>
         </CardHeader>

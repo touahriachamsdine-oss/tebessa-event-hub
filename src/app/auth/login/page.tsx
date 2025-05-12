@@ -28,47 +28,52 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
   console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-  const allUsers = getUsers(); // This now uses the enhanced getUsers
+  const allUsers = getUsers(); 
   const foundUser = allUsers.find(user => user.email === data.email && user.password === data.password);
 
   if (!foundUser) {
-    console.log("Login failed: User not found or password mismatch", data.email);
+    console.log("Login failed: User not found or password mismatch for", data.email);
+    const specificAdmin = allUsers.find(u => u.email === data.email && u.role === UserRole.ADMIN);
+    if (specificAdmin) console.log("Attempted admin login with wrong password:", data.email);
     return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
   }
-
+  
+  // Check if it's an admin with correct credentials
   if (foundUser.role === UserRole.ADMIN) {
-    console.log(`Admin user '${data.email}' logging in.`);
-    return { 
-      success: true, 
-      messageKey: "loginForm.toast.loginSuccess.description.admin", 
-      role: foundUser.role, 
-      email: foundUser.email,
-      // Admins typically don't have startup affiliation, but pass if present
-      startupAffiliation: foundUser.startupAffiliation, 
-      startupId: foundUser.startupId,
-    };
-  } else {
-    if (foundUser.status !== 'active') {
-      console.log("Login failed: User not active", data.email, foundUser.status);
-      if (foundUser.status === 'pending_approval') {
-         return { success: false, messageKey: "loginForm.toast.accountPendingApproval.description" };
-      }
-      return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
-    }
-    console.log(`User '${data.email}' logging in with role: ${foundUser.role}, affiliation: ${foundUser.startupAffiliation}, startupId: ${foundUser.startupId}`);
-    let messageKey = "loginForm.toast.loginSuccess.description.general";
-    if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
-    else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
-    
-    return { 
-      success: true, 
-      messageKey, 
-      role: foundUser.role, 
-      email: foundUser.email,
-      startupAffiliation: foundUser.startupAffiliation,
-      startupId: foundUser.startupId,
-    };
+     console.log(`Admin user '${data.email}' logging in.`);
+     return { 
+        success: true, 
+        messageKey: "loginForm.toast.loginSuccess.description.admin", 
+        role: foundUser.role, 
+        email: foundUser.email,
+        startupAffiliation: foundUser.startupAffiliation, 
+        startupId: foundUser.startupId,
+      };
   }
+
+  // For non-admin users, check status
+  if (foundUser.status !== 'active') {
+    console.log("Login failed: User not active", data.email, foundUser.status);
+    if (foundUser.status === 'pending_approval') {
+       return { success: false, messageKey: "loginForm.toast.accountPendingApproval.description" };
+    }
+    return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
+  }
+
+  // For active non-admin users
+  console.log(`User '${data.email}' logging in with role: ${foundUser.role}, affiliation: ${foundUser.startupAffiliation}, startupId: ${foundUser.startupId}`);
+  let messageKey = "loginForm.toast.loginSuccess.description.general";
+  if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
+  else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
+  
+  return { 
+    success: true, 
+    messageKey, 
+    role: foundUser.role, 
+    email: foundUser.email,
+    startupAffiliation: foundUser.startupAffiliation,
+    startupId: foundUser.startupId,
+  };
 }
 
 export default function LoginPage() {
@@ -95,7 +100,6 @@ export default function LoginPage() {
           email: result.email,
           role: result.role,
         };
-        // Store startupAffiliation and startupId if they are truthy strings
         if (result.startupAffiliation && result.startupAffiliation.trim() !== "") {
           userToStore.startupAffiliation = result.startupAffiliation;
         }
@@ -134,8 +138,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center py-12">
-      <Card className="w-full max-w-md mx-auto shadow-2xl">
+    <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+      <Card className="w-full max-w-md mx-auto shadow-2xl animate-fade-in-up">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary">{t('loginForm.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
@@ -193,7 +197,7 @@ export default function LoginPage() {
                   {t('loginForm.forgotPasswordLink')}
                 </Link>
               </div>
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" className="w-full transform hover:scale-105 active:scale-95 transition-transform" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />

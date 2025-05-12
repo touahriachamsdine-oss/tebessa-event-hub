@@ -131,15 +131,15 @@ export default function EventAttendanceDetailPage() {
   const totalParticipants = processedAttendance.length;
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="outline">
+    <div className="space-y-6 animate-fade-in">
+      <Button asChild variant="outline" className="transform hover:scale-105 active:scale-95 transition-transform">
         <Link href="/admin/attendance">
           <ArrowLeft className="mr-2 h-4 w-4" />
           {t('admin.attendanceDetail.backToList')}
         </Link>
       </Button>
 
-      <Card className="shadow-xl">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4 mb-2">
              <ListChecks className="h-8 w-8 text-primary" />
@@ -158,7 +158,7 @@ export default function EventAttendanceDetailPage() {
         </CardHeader>
         <CardContent>
           {processedAttendance.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground">
+            <div className="text-center py-12 text-muted-foreground animate-scale-in">
               <Info className="h-12 w-12 mx-auto mb-2" />
               <p>{t('admin.attendanceDetail.noRecords')}</p>
             </div>
@@ -176,8 +176,8 @@ export default function EventAttendanceDetailPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {processedAttendance.map(({ user, logs, totalDurationMs, firstCheckIn, lastActivity }) => (
-                    <TableRow key={user.id}>
+                  {processedAttendance.map(({ user, logs, totalDurationMs, firstCheckIn, lastActivity }, index) => (
+                    <TableRow key={user.id} className="hover:bg-muted/20 transition-colors animate-subtle-slide-in-up" style={{animationDelay: `${index * 0.05}s`}}>
                       <TableCell className="font-medium">{user.name} {user.familyName}</TableCell>
                       <TableCell>{user.email}</TableCell>
                       <TableCell>{firstCheckIn ? formatDateTime(firstCheckIn, t) : t('general.na')}</TableCell>

@@ -16,7 +16,7 @@ import { getUsers, saveUsers } from '@/data/users'; // For password update simul
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changePasswordSchema, type ChangePasswordFormData } from '@/schemas/profile';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form"; // Added FormDescription
 import { Separator } from '@/components/ui/separator';
 
 export default function ProfileSettingsPage() {

@@ -14,6 +14,11 @@ const defaultAboutUsContent: AboutUsContent = {
     "modern workspace",
     "collaborative meeting",
     "innovation lab",
+  ],
+  imageDescriptions: [
+    "Our state-of-the-art facilities provide a modern and inspiring workspace, designed to foster creativity and productivity among our entrepreneurs.",
+    "Collaboration is at the heart of our incubator. This image captures a glimpse into one of our many collaborative meetings where ideas flourish and partnerships are formed.",
+    "The innovation lab is where groundbreaking ideas come to life. Equipped with the latest technology, it's a space for students and faculty to experiment and develop their tech projects."
   ]
 };
 
@@ -24,10 +29,12 @@ export const getAboutUsContent = (): AboutUsContent => {
       try {
         const parsed = JSON.parse(storedContent) as AboutUsContent;
         // Ensure structure matches, especially if new fields are added later
+        const imageUrls = Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 ? parsed.imageUrls : defaultAboutUsContent.imageUrls;
         return {
           description: parsed.description || defaultAboutUsContent.description,
-          imageUrls: Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 ? parsed.imageUrls : defaultAboutUsContent.imageUrls,
-          imageHints: Array.isArray(parsed.imageHints) && parsed.imageHints.length === parsed.imageUrls.length ? parsed.imageHints : defaultAboutUsContent.imageHints,
+          imageUrls: imageUrls,
+          imageHints: Array.isArray(parsed.imageHints) && parsed.imageHints.length === imageUrls.length ? parsed.imageHints : defaultAboutUsContent.imageHints.slice(0, imageUrls.length),
+          imageDescriptions: Array.isArray(parsed.imageDescriptions) && parsed.imageDescriptions.length === imageUrls.length ? parsed.imageDescriptions : defaultAboutUsContent.imageDescriptions.slice(0, imageUrls.length),
         };
       } catch (e) {
         console.error("Failed to parse About Us content from localStorage", e);

@@ -8,6 +8,7 @@ import { getAboutUsContent } from '@/data/about';
 import type { AboutUsContent } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Loader2, ImageOff } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
 
 export default function AboutUsPage() {
   const [content, setContent] = useState<AboutUsContent | null>(null);
@@ -45,7 +46,7 @@ export default function AboutUsPage() {
 
   return (
     <div className="space-y-12 py-8">
-      <Card className="shadow-xl">
+      <Card className="shadow-xl bg-card text-card-foreground">
         <CardHeader className="text-center">
           <CardTitle className="text-4xl font-bold text-primary">{t('aboutUs.title')}</CardTitle>
         </CardHeader>
@@ -55,28 +56,41 @@ export default function AboutUsPage() {
           </CardDescription>
 
           {content.imageUrls && content.imageUrls.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 px-4 md:px-0">
+            <div className="space-y-12 pt-8">
               {content.imageUrls.map((url, index) => (
-                <div key={index} className="relative aspect-[4/3] rounded-lg overflow-hidden shadow-lg">
-                  <Image
-                    src={url}
-                    alt={t('aboutUs.imageAlt', { number: index + 1 })}
-                    layout="fill"
-                    objectFit="cover"
-                    data-ai-hint={content.imageHints?.[index] || "office space"}
-                    onError={(e) => {
-                      const target = e.currentTarget as HTMLImageElement;
-                      target.src = "https://picsum.photos/seed/error/800/600"; 
-                      target.alt = "Error loading image";
-                    }}
-                  />
-                   {/* Fallback in case image doesn't load, though onError handles it */}
-                   {!url && (
-                    <div className="absolute inset-0 bg-muted flex items-center justify-center">
-                      <ImageOff className="h-16 w-16 text-muted-foreground" />
+                <React.Fragment key={index}>
+                  <div 
+                    className={`flex flex-col ${index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} items-center md:items-start gap-6 md:gap-8 p-4 md:p-6 rounded-lg shadow-lg bg-background text-foreground hover:shadow-xl transition-shadow duration-300`}
+                  >
+                    <div className="w-full md:w-1/2 lg:w-2/5 relative aspect-[16/10] rounded-lg overflow-hidden shadow-md">
+                      <Image
+                        src={url}
+                        alt={t('aboutUs.imageAlt', { number: index + 1 })}
+                        layout="fill"
+                        objectFit="cover"
+                        data-ai-hint={content.imageHints?.[index] || "office space"}
+                        onError={(e) => {
+                          const target = e.currentTarget as HTMLImageElement;
+                          target.src = "https://picsum.photos/seed/error/800/600"; 
+                          target.alt = "Error loading image";
+                        }}
+                      />
+                       {!url && (
+                        <div className="absolute inset-0 bg-muted flex items-center justify-center">
+                          <ImageOff className="h-16 w-16 text-muted-foreground" />
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                    <div className="w-full md:w-1/2 lg:w-3/5 p-2 md:p-0">
+                      {content.imageDescriptions?.[index] && (
+                        <p className="text-base md:text-lg text-foreground/90 leading-relaxed whitespace-pre-line">
+                          {content.imageDescriptions[index]}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  {index < content.imageUrls.length - 1 && <Separator className="my-8 bg-border/50" />}
+                </React.Fragment>
               ))}
             </div>
           )}

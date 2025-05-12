@@ -9,9 +9,12 @@ export const aboutUsFormSchema = z.object({
   imageHints: z.array(
     z.string().min(1, "Image hint cannot be empty.").max(50, "Hint should be 1-2 words and less than 50 characters.")
   ).min(1).max(5),
-}).refine(data => data.imageUrls.length === data.imageHints.length, {
-    message: "Number of image URLs and hints must match.",
-    path: ["imageHints"], 
+  imageDescriptions: z.array(
+    z.string().min(10, "Image description must be at least 10 characters.").max(500, "Image description cannot exceed 500 characters.")
+  ).min(1).max(5),
+}).refine(data => data.imageUrls.length === data.imageHints.length && data.imageUrls.length === data.imageDescriptions.length, {
+    message: "Number of image URLs, hints, and descriptions must match.",
+    path: ["imageDescriptions"], 
 });
 
 export type AboutUsFormData = z.infer<typeof aboutUsFormSchema>;

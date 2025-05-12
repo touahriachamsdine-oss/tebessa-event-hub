@@ -43,7 +43,8 @@ export interface AttendanceRecord {
 }
 
 export interface AboutUsContent {
-  description: string;
+  description: string; // Main page description
   imageUrls: string[];
-  imageHints: string[];
+  imageHints: string[]; // For data-ai-hint attribute
+  imageDescriptions: string[]; // For public display next to/below the image
 }

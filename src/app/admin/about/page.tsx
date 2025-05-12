@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Info, PlusCircle, Trash2, ArrowLeft, ImageIcon } from "lucide-react";
+import { Loader2, Info, PlusCircle, Trash2, ArrowLeft, ImageIcon, FileText } from "lucide-react";
 import Link from 'next/link';
 import { getAboutUsContent, saveAboutUsContent } from '@/data/about';
 import type { AboutUsContent } from '@/types';
@@ -38,6 +38,7 @@ export default function ManageAboutUsPage() {
       description: "",
       imageUrls: [],
       imageHints: [],
+      imageDescriptions: [],
     },
   });
 
@@ -45,12 +46,13 @@ export default function ManageAboutUsPage() {
     control: form.control,
     name: "imageUrls",
   });
-  // We need a separate field array for hints if we want to manage them independently,
-  // but for simplicity, let's assume hints correspond 1:1 with imageUrls for now.
-  // Zod schema ensures lengths match. For UI, we add hints next to their URLs.
    const { fields: imageHintFields, append: appendImageHint, remove: removeImageHint } = useFieldArray({
     control: form.control,
     name: "imageHints",
+  });
+  const { fields: imageDescriptionFields, append: appendImageDescription, remove: removeImageDescription } = useFieldArray({
+    control: form.control,
+    name: "imageDescriptions",
   });
 
 
@@ -59,7 +61,8 @@ export default function ManageAboutUsPage() {
     form.reset({
       description: currentContent.description,
       imageUrls: currentContent.imageUrls,
-      imageHints: currentContent.imageHints || currentContent.imageUrls.map(() => ""), // Initialize hints if not present
+      imageHints: currentContent.imageHints || currentContent.imageUrls.map(() => ""),
+      imageDescriptions: currentContent.imageDescriptions || currentContent.imageUrls.map(() => ""),
     });
     setIsLoading(false);
   }, [form]);
@@ -71,6 +74,7 @@ export default function ManageAboutUsPage() {
         description: values.description,
         imageUrls: values.imageUrls,
         imageHints: values.imageHints,
+        imageDescriptions: values.imageDescriptions,
       };
       saveAboutUsContent(contentToSave);
       toast({
@@ -89,13 +93,17 @@ export default function ManageAboutUsPage() {
   };
   
   const handleAddField = () => {
-    appendImageUrl("");
-    appendImageHint("");
+    if (imageUrlFields.length < 5) {
+      appendImageUrl("");
+      appendImageHint("");
+      appendImageDescription("");
+    }
   };
 
   const handleRemoveField = (index: number) => {
     removeImageUrl(index);
     removeImageHint(index);
+    removeImageDescription(index);
   };
 
 
@@ -136,9 +144,9 @@ export default function ManageAboutUsPage() {
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>{t('admin.about.label.description')}</FormLabel>
+                    <FormLabel>{t('admin.about.label.overallDescription')}</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={t('admin.about.placeholder.description')} rows={8} {...field} />
+                      <Textarea placeholder={t('admin.about.placeholder.overallDescription')} rows={8} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -146,18 +154,18 @@ export default function ManageAboutUsPage() {
               />
               
               <div>
-                <FormLabel>{t('admin.about.label.images')}</FormLabel>
-                <FormDescription>{t('admin.about.description.images')}</FormDescription>
-                <div className="space-y-3 mt-2">
+                <FormLabel>{t('admin.about.label.imagesSection')}</FormLabel>
+                <FormDescription>{t('admin.about.description.imagesSection')}</FormDescription>
+                <div className="space-y-4 mt-2">
                   {imageUrlFields.map((item, index) => (
-                    <div key={item.id} className="space-y-2 p-3 border rounded-md">
-                      <div className="flex items-center gap-2">
+                    <div key={item.id} className="space-y-3 p-4 border rounded-lg shadow-sm">
+                      <div className="flex items-end gap-2">
                          <FormField
                           control={form.control}
                           name={`imageUrls.${index}`}
                           render={({ field }) => (
                             <FormItem className="flex-grow">
-                              <FormLabel className="text-xs">{t('admin.about.label.imageUrl', { number: index + 1})}</FormLabel>
+                              <FormLabel className="text-sm">{t('admin.about.label.imageUrl', { number: index + 1})}</FormLabel>
                               <FormControl>
                                 <div className="relative">
                                   <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
@@ -168,7 +176,7 @@ export default function ManageAboutUsPage() {
                             </FormItem>
                           )}
                         />
-                        <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveField(index)} className="self-end">
+                        <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveField(index)} className="shrink-0">
                           <Trash2 className="h-4 w-4" />
                           <span className="sr-only">{t('admin.about.button.removeImage')}</span>
                         </Button>
@@ -178,9 +186,22 @@ export default function ManageAboutUsPage() {
                         name={`imageHints.${index}`}
                         render={({ field }) => (
                             <FormItem className="flex-grow">
-                               <FormLabel className="text-xs">{t('admin.about.label.imageHint', { number: index + 1})}</FormLabel>
+                               <FormLabel className="text-sm">{t('admin.about.label.imageHint', { number: index + 1})}</FormLabel>
                                <FormControl>
                                    <Input placeholder={t('admin.about.placeholder.imageHint')} {...field} />
+                               </FormControl>
+                               <FormMessage />
+                            </FormItem>
+                        )}
+                      />
+                       <FormField
+                        control={form.control}
+                        name={`imageDescriptions.${index}`}
+                        render={({ field }) => (
+                            <FormItem className="flex-grow">
+                               <FormLabel className="text-sm">{t('admin.about.label.imageDescription', { number: index + 1})}</FormLabel>
+                               <FormControl>
+                                   <Textarea placeholder={t('admin.about.placeholder.imageDescription')} {...field} rows={3} />
                                </FormControl>
                                <FormMessage />
                             </FormItem>
@@ -207,7 +228,7 @@ export default function ManageAboutUsPage() {
                     </Button>
                   )}
                 </div>
-                <FormMessage>{form.formState.errors.imageUrls?.message || form.formState.errors.imageHints?.message}</FormMessage>
+                <FormMessage>{form.formState.errors.imageUrls?.message || form.formState.errors.imageHints?.message || form.formState.errors.imageDescriptions?.message}</FormMessage>
                  <FormMessage>{form.formState.errors.imageUrls?.root?.message}</FormMessage>
 
 

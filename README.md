@@ -1,1 +1,5 @@
-as a person who dreams to be as great as al khawarizmi, nikola tesla,
+-as a person who dreams to be as great as al khawarizmi and nikola tesla, a person who always wanted to know everything about all things.
+-i had the talent, passion but never had support untill one day i met one person who had an impact that changed my whole life, Saleh SODANI the current tebessa incubator college and CATI headmaster  as im writing this on 12-05-2025.
+-after 2 years of sharpening my mind soul and brain, studied AI, became a combat sports champoin,mastred music,read many books, we had the converstation that im sure that changed my life and will change it even more.
+-this website is a token of gratitude to the headmaster im proud to say i finished this project in 3 days without counting future updates.
+ I AM TOUAHIRA Chams ddine I AM thankful for giving me a chance to shine I AM thankful for the fun time I AM thankful for all

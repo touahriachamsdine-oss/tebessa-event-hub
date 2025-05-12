@@ -8,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Settings, ArrowLeft, Loader2, Bell, Users, Palette, Globe } from "lucide-react"; // Added Globe
+import { Settings, ArrowLeft, Loader2, Bell, Users, Palette, Globe, Shield, Mail } from "lucide-react";
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function SystemSettingsPage() {
@@ -18,24 +19,33 @@ export default function SystemSettingsPage() {
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Mock global theme state, in a real app this would be stored centrally (e.g. database or global store)
   const [globalThemeSettings, setGlobalThemeSettings] = useState({
-    siteName: "Tebessa College Incubator", // Default to current app name
+    siteName: "Tebessa College Incubator",
     defaultEventCapacity: 100,
     allowPublicSubmissions: true,
-    notificationEmail: "admin@tebessaincubator.dz", // Default
+    notificationEmail: "admin@tebessaincubator.dz",
     maintenanceMode: false,
-    timezone: "Africa/Algiers", // Default
-    globalThemeColor: "purple", // Default global theme
-    defaultLanguage: "en", // Default system language
+    timezone: "Africa/Algiers",
+    globalThemeColor: "purple",
+    defaultLanguage: "en",
+    // Security Settings
+    cspDirectives: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://picsum.photos https://img.freepik.com https://api.qrserver.com https://as1.ftcdn.net https://as2.ftcdn.net https://t4.ftcdn.net; font-src 'self'; connect-src 'self';",
+    rateLimitRequests: 5,
+    rateLimitWindowMinutes: 15,
+    // Email Settings
+    smtpHost: "",
+    smtpPort: 587,
+    smtpUsername: "",
+    smtpPassword: "",
+    smtpSecure: true,
   });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
-    if (type === 'checkbox' && e.target instanceof HTMLInputElement) {
+    if (type === 'checkbox' && e.target instanceof HTMLInputElement) { // This condition seems unlikely for current setup but kept for robustness
       setGlobalThemeSettings(prev => ({ ...prev, [name]: e.target.checked }));
     } else {
-      setGlobalThemeSettings(prev => ({ ...prev, [name]: type === 'number' ? parseInt(value) : value }));
+      setGlobalThemeSettings(prev => ({ ...prev, [name]: type === 'number' ? parseInt(value, 10) : value }));
     }
   };
 
@@ -50,11 +60,8 @@ export default function SystemSettingsPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500)); 
     
-    // In a real app, you'd save globalThemeSettings.globalThemeColor to your backend/global store.
-    // For this demo, we'll just log it and show a toast.
-    // The actual application of this theme across all users is beyond client-side localStorage for a demo.
     console.log("Global settings saved (simulated):", globalThemeSettings);
     
     toast({
@@ -87,6 +94,7 @@ export default function SystemSettingsPage() {
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-8 pt-6">
+            {/* General Settings */}
             <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.1s'}}>
               <h3 className="text-lg font-medium text-primary flex items-center"><Palette className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.general.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -144,6 +152,7 @@ export default function SystemSettingsPage() {
               </div>
             </div>
 
+            {/* Event & User Settings */}
             <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
               <h3 className="text-lg font-medium text-primary flex items-center"><Users className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.eventUser.title')}</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -157,17 +166,75 @@ export default function SystemSettingsPage() {
                 <Label htmlFor="allowPublicSubmissions">{t('admin.settings.eventUser.allowPublicSubmissions')}</Label>
               </div>
             </div>
-            
+
+            {/* Security Settings */}
             <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.3s'}}>
-               <h3 className="text-lg font-medium text-primary flex items-center"><Bell className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.notifications.title')}</h3>
+              <h3 className="text-lg font-medium text-primary flex items-center"><Shield className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.security.title')}</h3>
+              <div>
+                <Label htmlFor="cspDirectives">{t('admin.settings.security.cspLabel')}</Label>
+                <Textarea id="cspDirectives" name="cspDirectives" value={globalThemeSettings.cspDirectives} onChange={handleChange} rows={5} placeholder="default-src 'self'; ..." />
+                <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.security.cspDescription')}</p>
+              </div>
+              <div>
+                <h4 className="text-md font-medium text-foreground/90">{t('admin.settings.security.rateLimitingTitle')}</h4>
+                 <p className="text-xs text-muted-foreground mb-2">{t('admin.settings.security.rateLimitingDescription')}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="rateLimitRequests">{t('admin.settings.security.maxAttemptsLabel')}</Label>
+                    <Input id="rateLimitRequests" name="rateLimitRequests" type="number" value={globalThemeSettings.rateLimitRequests} onChange={handleChange} placeholder="5" />
+                  </div>
+                  <div>
+                    <Label htmlFor="rateLimitWindowMinutes">{t('admin.settings.security.windowMinutesLabel')}</Label>
+                    <Input id="rateLimitWindowMinutes" name="rateLimitWindowMinutes" type="number" value={globalThemeSettings.rateLimitWindowMinutes} onChange={handleChange} placeholder="15" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Email Settings */}
+            <div className="space-y-4 border p-4 rounded-lg animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
+               <h3 className="text-lg font-medium text-primary flex items-center"><Mail className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.settings.email.title')}</h3>
                <div>
                   <Label htmlFor="notificationEmail">{t('admin.settings.notifications.email')}</Label>
                   <Input id="notificationEmail" name="notificationEmail" type="email" value={globalThemeSettings.notificationEmail} onChange={handleChange} />
                   <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.notifications.emailHint')}</p>
                </div>
+               <div>
+                <h4 className="text-md font-medium text-foreground/90">{t('admin.settings.email.smtpConfigTitle')}</h4>
+                <p className="text-xs text-muted-foreground mb-2">{t('admin.settings.email.smtpConfigDescription')}</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="smtpHost">{t('admin.settings.email.smtpHostLabel')}</Label>
+                    <Input id="smtpHost" name="smtpHost" value={globalThemeSettings.smtpHost} onChange={handleChange} placeholder="smtp.example.com" />
+                  </div>
+                  <div>
+                    <Label htmlFor="smtpPort">{t('admin.settings.email.smtpPortLabel')}</Label>
+                    <Input id="smtpPort" name="smtpPort" type="number" value={globalThemeSettings.smtpPort} onChange={handleChange} placeholder="587" />
+                  </div>
+                  <div>
+                    <Label htmlFor="smtpUsername">{t('admin.settings.email.smtpUsernameLabel')}</Label>
+                    <Input id="smtpUsername" name="smtpUsername" value={globalThemeSettings.smtpUsername} onChange={handleChange} placeholder="user@example.com" />
+                  </div>
+                  <div>
+                    <Label htmlFor="smtpPassword">{t('admin.settings.email.smtpPasswordLabel')}</Label>
+                    <Input id="smtpPassword" name="smtpPassword" type="password" value={globalThemeSettings.smtpPassword} onChange={handleChange} placeholder="********" />
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2 pt-3">
+                  <Switch id="smtpSecure" name="smtpSecure" checked={globalThemeSettings.smtpSecure} onCheckedChange={(checked) => handleSwitchChange("smtpSecure", checked)} />
+                  <Label htmlFor="smtpSecure">{t('admin.settings.email.smtpSecureLabel')}</Label>
+                </div>
+               </div>
+               <div className='pt-2'>
+                 <Label>{t('admin.settings.email.emailTemplatesTitle')}</Label>
+                 <Button variant="outline" disabled className="w-full md:w-auto mt-1 transform hover:scale-105 active:scale-95 transition-transform">
+                    {t('admin.settings.email.customizeTemplatesButton')}
+                 </Button>
+                 <p className="text-xs text-muted-foreground mt-1">{t('admin.settings.email.customizeTemplatesDescription')}</p>
+               </div>
             </div>
 
-             <p className="text-sm text-muted-foreground text-center">{t('admin.settings.moreSettingsHint')}</p>
+             <p className="text-sm text-muted-foreground text-center pt-4">{t('admin.settings.moreSettingsHint')}</p>
 
           </CardContent>
           <CardFooter>
@@ -187,3 +254,4 @@ export default function SystemSettingsPage() {
     </div>
   );
 }
+

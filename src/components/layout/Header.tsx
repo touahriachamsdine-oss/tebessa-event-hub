@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -93,6 +93,7 @@ export default function Header() {
     { href: "/", labelKey: "home" },
     { href: "/events", labelKey: "events" },
     { href: "/scan", labelKey: "scanQr", icon: QrCode },
+    { href: "/about", labelKey: "aboutUs.navLink", icon: Info },
   ];
 
   const AuthButtonsDesktop = () => (
@@ -303,4 +304,3 @@ export default function Header() {
     </header>
   );
 }
-

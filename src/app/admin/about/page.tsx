@@ -1,0 +1,233 @@
+
+"use client";
+
+import React, { useState, useEffect } from 'react';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useFieldArray } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Info, PlusCircle, Trash2, ArrowLeft, ImageIcon } from "lucide-react";
+import Link from 'next/link';
+import { getAboutUsContent, saveAboutUsContent } from '@/data/about';
+import type { AboutUsContent } from '@/types';
+import { aboutUsFormSchema, type AboutUsFormData } from '@/schemas/about';
+import { useTranslation } from '@/hooks/useTranslation';
+import Image from 'next/image';
+
+export default function ManageAboutUsPage() {
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
+  const { t } = useTranslation();
+
+  const form = useForm<AboutUsFormData>({
+    resolver: zodResolver(aboutUsFormSchema),
+    defaultValues: {
+      description: "",
+      imageUrls: [],
+      imageHints: [],
+    },
+  });
+
+  const { fields: imageUrlFields, append: appendImageUrl, remove: removeImageUrl } = useFieldArray({
+    control: form.control,
+    name: "imageUrls",
+  });
+  // We need a separate field array for hints if we want to manage them independently,
+  // but for simplicity, let's assume hints correspond 1:1 with imageUrls for now.
+  // Zod schema ensures lengths match. For UI, we add hints next to their URLs.
+   const { fields: imageHintFields, append: appendImageHint, remove: removeImageHint } = useFieldArray({
+    control: form.control,
+    name: "imageHints",
+  });
+
+
+  useEffect(() => {
+    const currentContent = getAboutUsContent();
+    form.reset({
+      description: currentContent.description,
+      imageUrls: currentContent.imageUrls,
+      imageHints: currentContent.imageHints || currentContent.imageUrls.map(() => ""), // Initialize hints if not present
+    });
+    setIsLoading(false);
+  }, [form]);
+
+  const onSubmit = async (values: AboutUsFormData) => {
+    setIsSubmitting(true);
+    try {
+      const contentToSave: AboutUsContent = {
+        description: values.description,
+        imageUrls: values.imageUrls,
+        imageHints: values.imageHints,
+      };
+      saveAboutUsContent(contentToSave);
+      toast({
+        title: t('admin.about.toast.success.title'),
+        description: t('admin.about.toast.success.description'),
+      });
+    } catch (error) {
+      toast({
+        title: t('admin.about.toast.error.title'),
+        description: error instanceof Error ? error.message : String(error),
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+  
+  const handleAddField = () => {
+    appendImageUrl("");
+    appendImageHint("");
+  };
+
+  const handleRemoveField = (index: number) => {
+    removeImageUrl(index);
+    removeImageHint(index);
+  };
+
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-3xl mx-auto py-8">
+      <Button asChild variant="outline" className="mb-6">
+        <Link href="/admin">
+          <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" />
+          {t('admin.about.backToAdmin')}
+        </Link>
+      </Button>
+
+      <Card className="shadow-2xl">
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <Info className="h-8 w-8 text-primary" />
+            <div>
+              <CardTitle className="text-3xl font-bold text-primary">{t('admin.about.title')}</CardTitle>
+              <CardDescription className="text-foreground/80">
+                {t('admin.about.description')}
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('admin.about.label.description')}</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder={t('admin.about.placeholder.description')} rows={8} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div>
+                <FormLabel>{t('admin.about.label.images')}</FormLabel>
+                <FormDescription>{t('admin.about.description.images')}</FormDescription>
+                <div className="space-y-3 mt-2">
+                  {imageUrlFields.map((item, index) => (
+                    <div key={item.id} className="space-y-2 p-3 border rounded-md">
+                      <div className="flex items-center gap-2">
+                         <FormField
+                          control={form.control}
+                          name={`imageUrls.${index}`}
+                          render={({ field }) => (
+                            <FormItem className="flex-grow">
+                              <FormLabel className="text-xs">{t('admin.about.label.imageUrl', { number: index + 1})}</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
+                                  <Input placeholder={t('admin.about.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3"/>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveField(index)} className="self-end">
+                          <Trash2 className="h-4 w-4" />
+                          <span className="sr-only">{t('admin.about.button.removeImage')}</span>
+                        </Button>
+                      </div>
+                      <FormField
+                        control={form.control}
+                        name={`imageHints.${index}`}
+                        render={({ field }) => (
+                            <FormItem className="flex-grow">
+                               <FormLabel className="text-xs">{t('admin.about.label.imageHint', { number: index + 1})}</FormLabel>
+                               <FormControl>
+                                   <Input placeholder={t('admin.about.placeholder.imageHint')} {...field} />
+                               </FormControl>
+                               <FormMessage />
+                            </FormItem>
+                        )}
+                      />
+                      {form.getValues(`imageUrls.${index}`) && (
+                        <div className="mt-2">
+                           <Image 
+                            src={form.getValues(`imageUrls.${index}`) || "https://picsum.photos/200/150"}
+                            alt={t('admin.about.imagePreviewAlt', {number: index + 1})}
+                            width={200}
+                            height={150}
+                            className="rounded-md object-cover aspect-video border"
+                            data-ai-hint={form.getValues(`imageHints.${index}`) || "office image"}
+                            onError={(e) => { e.currentTarget.src = "https://picsum.photos/seed/error/200/150"; }}
+                           />
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                  {imageUrlFields.length < 5 && (
+                    <Button type="button" variant="outline" onClick={handleAddField}>
+                      <PlusCircle className="mr-2 h-4 w-4" /> {t('admin.about.button.addImage')}
+                    </Button>
+                  )}
+                </div>
+                <FormMessage>{form.formState.errors.imageUrls?.message || form.formState.errors.imageHints?.message}</FormMessage>
+                 <FormMessage>{form.formState.errors.imageUrls?.root?.message}</FormMessage>
+
+
+              </div>
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t('admin.about.button.saving')}
+                  </>
+                ) : (
+                  t('admin.about.button.save')
+                )}
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+    </div>
+  );
+}

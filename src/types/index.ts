@@ -42,3 +42,8 @@ export interface AttendanceRecord {
   status: AttendanceStatus;
 }
 
+export interface AboutUsContent {
+  description: string;
+  imageUrls: string[];
+  imageHints: string[];
+}

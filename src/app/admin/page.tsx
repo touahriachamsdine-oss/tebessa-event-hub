@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent } from "lucide-react";
+import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const adminSectionsData = [
@@ -37,6 +37,12 @@ const adminSectionsData = [
     descriptionKey: "admin.sections.analyticsHub.description",
     href: "/admin/analytics",
     icon: BarChart3,
+  },
+  {
+    titleKey: "admin.sections.aboutUsManagement.title",
+    descriptionKey: "admin.sections.aboutUsManagement.description",
+    href: "/admin/about",
+    icon: Info,
   },
   {
     titleKey: "admin.sections.systemSettings.title",

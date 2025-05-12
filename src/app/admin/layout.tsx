@@ -43,7 +43,7 @@ export default function AdminLayout({
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <div className="flex flex-col items-center justify-center min-h-screen animate-fade-in">
         <Loader2 className="h-12 w-12 animate-spin text-primary" />
         <p className="mt-4 text-lg text-foreground/80">{t('loadingAdminArea') || 'Loading Admin Area...'}</p>
       </div>
@@ -54,11 +54,11 @@ export default function AdminLayout({
     // This case should ideally be handled by the redirect,
     // but as a fallback, or if redirect hasn't completed.
     return (
-       <div className="flex flex-col items-center justify-center min-h-screen">
+       <div className="flex flex-col items-center justify-center min-h-screen animate-fade-in">
         <p className="mt-4 text-lg text-destructive">{t('unauthorizedAccess') || 'Unauthorized. Redirecting...'}</p>
       </div>
     );
   }
 
-  return <>{children}</>;
+  return <div className="animate-fade-in">{children}</div>;
 }

@@ -87,8 +87,8 @@ export default function CreateEventPage() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8">
-      <Card className="shadow-2xl">
+    <div className="max-w-3xl mx-auto py-8 animate-fade-in">
+      <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <CardTitle className="text-3xl font-bold text-primary">{t('eventForm.create.title')}</CardTitle>
           <CardDescription className="text-foreground/80">
@@ -238,7 +238,7 @@ export default function CreateEventPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isSubmitting}>
+              <Button type="submit" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting}>
                  {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin rtl:ml-2 rtl:mr-0" />

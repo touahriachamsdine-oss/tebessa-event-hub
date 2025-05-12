@@ -92,8 +92,8 @@ export default {
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         'scaleIn': {
-          from: { transform: 'scale(0.95)', opacity: '0' },
-          to: { transform: 'scale(1)', opacity: '1' },
+          from: { opacity: '0', transform: 'scale(0.95)' },
+          to: { opacity: '1', transform: 'scale(1)' },
         },
         'subtle-slide-in-up': {
           from: { opacity: '0', transform: 'translateY(10px)' },

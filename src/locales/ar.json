@@ -273,6 +273,8 @@
   "registerForm.toast.registrationFailed.description": "حدث خطأ غير متوقع.",
   "registerForm.userRoles.student": "طالب",
   "registerForm.userRoles.teacher": "أستاذ",
+  "registerForm.userRoles.lab_staff": "مخبريين",
+  "registerForm.userRoles.alumni": "طلبة قدام",
   "auth.alreadyHaveAccount": "هل لديك حساب بالفعل؟",
   "auth.signInLink": "تسجيل الدخول",
   "loginForm.title": "أهلاً بعودتك!",

@@ -136,6 +136,8 @@ export default function ProfileSettingsPage() {
     if (!role) return 'N/A';
     if (role === UserRole.STUDENT) return t('registerForm.userRoles.student');
     if (role === UserRole.TEACHER) return t('registerForm.userRoles.teacher');
+    if (role === UserRole.LAB_STAFF) return t('registerForm.userRoles.lab_staff');
+    if (role === UserRole.ALUMNI) return t('registerForm.userRoles.alumni');
     if (role === UserRole.ADMIN) return t('admin.users.role.admin');
     return role;
   };

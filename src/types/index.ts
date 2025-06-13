@@ -2,6 +2,8 @@
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
+  LAB_STAFF = "LabStaff",
+  ALUMNI = "Alumni",
   ADMIN = "Admin", // Kept for internal admin checks, but not for user selection during registration
 }
 

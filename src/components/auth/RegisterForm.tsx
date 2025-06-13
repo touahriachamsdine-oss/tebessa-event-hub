@@ -258,7 +258,10 @@ export default function RegisterForm() {
                         .filter(role => role !== UserRole.ADMIN) 
                         .map((role) => (
                         <SelectItem key={role} value={role}>
-                          {role === UserRole.STUDENT ? t('registerForm.userRoles.student') : t('registerForm.userRoles.teacher')}
+                          {role === UserRole.STUDENT && t('registerForm.userRoles.student')}
+                          {role === UserRole.TEACHER && t('registerForm.userRoles.teacher')}
+                          {role === UserRole.LAB_STAFF && t('registerForm.userRoles.lab_staff')}
+                          {role === UserRole.ALUMNI && t('registerForm.userRoles.alumni')}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -20,7 +20,7 @@ interface IconInstance {
 
 const iconComponents = [Rocket, FlaskConical, Brain, Code2, Cpu, Atom, Zap, Lightbulb, Sigma, GitFork];
 const NUM_ICON_TYPES = iconComponents.length;
-const ICON_INSTANCES_PER_TYPE = 2;
+const ICON_INSTANCES_PER_TYPE = 3; // Increased from 2
 const TOTAL_ICONS = NUM_ICON_TYPES * ICON_INSTANCES_PER_TYPE;
 
 const FloatingIconsBackground: React.FC = () => {
@@ -39,10 +39,10 @@ const FloatingIconsBackground: React.FC = () => {
         Component,
         x: Math.random() * innerWidth,
         y: Math.random() * innerHeight,
-        vx: (Math.random() - 0.5) * 0.3, // Slower speed
-        vy: (Math.random() - 0.5) * 0.3, // Slower speed
-        size: Math.random() * 20 + 20, // size between 20 and 40
-        opacity: Math.random() * 0.05 + 0.05, // opacity between 0.05 and 0.1
+        vx: (Math.random() - 0.5) * 0.3, 
+        vy: (Math.random() - 0.5) * 0.3, 
+        size: Math.random() * 20 + 20, 
+        opacity: Math.random() * 0.08 + 0.07, // Increased from 0.05 + 0.05 (0.05-0.1) to 0.07-0.15
         rotation: Math.random() * 360,
         rotationSpeed: (Math.random() - 0.5) * 0.1,
       });
@@ -115,7 +115,7 @@ const FloatingIconsBackground: React.FC = () => {
             height: size,
             opacity: opacity,
             transform: `rotate(${rotation}deg)`,
-            transition: 'opacity 0.5s ease-in-out', // For potential future opacity changes
+            transition: 'opacity 0.5s ease-in-out', 
           }}
         />
       ))}

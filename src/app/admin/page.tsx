@@ -4,8 +4,13 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info } from "lucide-react";
+import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info, Loader2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import React, { useState, useEffect } from 'react';
+import { getUsers } from '@/data/users';
+import { getEvents } from '@/data/events';
+import { getStartups } from '@/data/startups';
+import { getAttendanceRecords } from '@/data/attendance';
 
 const adminSectionsData = [
   {
@@ -52,15 +57,75 @@ const adminSectionsData = [
   },
 ];
 
-const quickStatsData = [
-  { titleKey: "admin.quickStats.totalUsers.title", value: "120", icon: Users, changeKey: "admin.quickStats.totalUsers.change" },
-  { titleKey: "admin.quickStats.activeEvents.title", value: "45", icon: Calendar, changeKey: "admin.quickStats.activeEvents.change" },
-  { titleKey: "admin.quickStats.pendingApprovals.title", value: "12", icon: Bell, changeKey: "admin.quickStats.pendingApprovals.change" },
-  { titleKey: "admin.quickStats.avgAttendance.title", value: "78%", icon: Percent, changeKey: "admin.quickStats.avgAttendance.change" },
-];
 
 export default function AdminPage() {
   const { t } = useTranslation();
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    activeEvents: 0,
+    pendingApprovals: 0,
+    totalCheckIns: 0,
+  });
+  const [isLoadingStats, setIsLoadingStats] = useState(true);
+
+  useEffect(() => {
+    const users = getUsers();
+    const events = getEvents();
+    const startups = getStartups();
+    const attendanceRecords = getAttendanceRecords();
+
+    const pendingUserApprovals = users.filter(u => u.status === 'pending_approval').length;
+    const pendingStartupApprovals = startups.filter(s => s.status === 'pending_approval').length;
+    
+    const totalCheckInsCount = attendanceRecords.filter(r => r.status === 'checked_in').length;
+
+    setStats({
+      totalUsers: users.length,
+      activeEvents: events.length,
+      pendingApprovals: pendingUserApprovals + pendingStartupApprovals,
+      totalCheckIns: totalCheckInsCount,
+    });
+    setIsLoadingStats(false);
+
+    // Listen for data updates to re-fetch stats
+    const handleDataUpdate = () => {
+        const updatedUsers = getUsers();
+        const updatedEvents = getEvents();
+        const updatedStartups = getStartups();
+        const updatedAttendanceRecords = getAttendanceRecords();
+        const updatedPendingUserApprovals = updatedUsers.filter(u => u.status === 'pending_approval').length;
+        const updatedPendingStartupApprovals = updatedStartups.filter(s => s.status === 'pending_approval').length;
+        const updatedTotalCheckInsCount = updatedAttendanceRecords.filter(r => r.status === 'checked_in').length;
+
+        setStats({
+            totalUsers: updatedUsers.length,
+            activeEvents: updatedEvents.length,
+            pendingApprovals: updatedPendingUserApprovals + updatedPendingStartupApprovals,
+            totalCheckIns: updatedTotalCheckInsCount,
+        });
+    };
+
+    window.addEventListener('usersUpdated', handleDataUpdate);
+    window.addEventListener('eventsUpdated', handleDataUpdate);
+    window.addEventListener('startupsUpdated', handleDataUpdate);
+    window.addEventListener('attendanceUpdated', handleDataUpdate);
+
+    return () => {
+        window.removeEventListener('usersUpdated', handleDataUpdate);
+        window.removeEventListener('eventsUpdated', handleDataUpdate);
+        window.removeEventListener('startupsUpdated', handleDataUpdate);
+        window.removeEventListener('attendanceUpdated', handleDataUpdate);
+    };
+
+  }, []);
+
+  const quickStatsData = React.useMemo(() => [
+    { titleKey: "admin.quickStats.totalUsers.title", value: String(stats.totalUsers), icon: Users, changeKey: "admin.quickStats.totalUsers.change" },
+    { titleKey: "admin.quickStats.activeEvents.title", value: String(stats.activeEvents), icon: Calendar, changeKey: "admin.quickStats.activeEvents.change" },
+    { titleKey: "admin.quickStats.pendingApprovals.title", value: String(stats.pendingApprovals), icon: Bell, changeKey: "admin.quickStats.pendingApprovals.change" },
+    { titleKey: "admin.quickStats.totalCheckIns.title", value: String(stats.totalCheckIns), icon: Percent, changeKey: "admin.quickStats.totalCheckIns.change" },
+  ], [stats, t]);
+
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -110,7 +175,11 @@ export default function AdminPage() {
                 <stat.icon className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-primary">{stat.value}</div>
+                {isLoadingStats ? (
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                ) : (
+                  <div className="text-2xl font-bold text-primary">{stat.value}</div>
+                )}
                 <p className="text-xs text-muted-foreground">{t(stat.changeKey)}</p>
               </CardContent>
             </Card>

@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { I18nProvider } from '@/contexts/I18nContext';
 import HtmlUpdaterClient from '@/components/layout/HtmlUpdaterClient';
+import FloatingIconsBackground from '@/components/layout/FloatingIconsBackground'; // Added import
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -34,7 +35,8 @@ export default function RootLayout({
       <html lang="en" dir="ltr">
         <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
           <HtmlUpdaterClient />
-          <div className="flex flex-col min-h-screen">
+          <FloatingIconsBackground /> {/* Added component here */}
+          <div className="flex flex-col min-h-screen relative z-0"> {/* Ensure content is above background */}
             <Header />
             <main className="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
               {children}

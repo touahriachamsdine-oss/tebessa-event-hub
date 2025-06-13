@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical } from "lucide-react"; // Added FlaskConical
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -95,6 +95,9 @@ export default function Header() {
     { href: "/scan", labelKey: "scanQr", icon: QrCode },
     { href: "/about", labelKey: "aboutUs.navLink", icon: Info },
   ];
+  
+  const labInventoryNavItem = { href: "/lab/inventory", labelKey: "lab.inventory.navLink", icon: FlaskConical, roles: [UserRole.ADMIN, UserRole.LAB_STAFF] };
+
 
   const AuthButtonsDesktop = () => (
     <>
@@ -210,6 +213,17 @@ export default function Header() {
                     </Link>
                   </SheetClose>
                 ))}
+                {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
+                   <SheetClose asChild key={labInventoryNavItem.labelKey}>
+                     <Link
+                       href={labInventoryNavItem.href}
+                       className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
+                     >
+                       {labInventoryNavItem.icon && <labInventoryNavItem.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />}
+                       {t(labInventoryNavItem.labelKey)}
+                     </Link>
+                   </SheetClose>
+                )}
                  <div className="pt-4 mt-2 border-t border-border flex flex-col space-y-3">
                     {loggedInUser ? (
                       <>
@@ -293,6 +307,16 @@ export default function Header() {
                 {t(item.labelKey)}
               </Link>
             ))}
+            {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
+                <Link
+                    key={labInventoryNavItem.labelKey}
+                    href={labInventoryNavItem.href}
+                    className="text-sm font-medium text-foreground hover:text-primary hover:opacity-80 hover:-translate-y-px transition-all duration-150 ease-in-out flex items-center"
+                >
+                    {labInventoryNavItem.icon && <labInventoryNavItem.icon className="mr-1 h-4 w-4 rtl:ml-1 rtl:mr-0" />}
+                    {t(labInventoryNavItem.labelKey)}
+                </Link>
+            )}
             <div className="flex items-center gap-1 md:gap-2">
               <ThemeToggle />
               <LanguageSwitcher />

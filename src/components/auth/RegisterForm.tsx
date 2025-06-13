@@ -262,6 +262,7 @@ export default function RegisterForm() {
                           {role === UserRole.TEACHER && t('registerForm.userRoles.teacher')}
                           {role === UserRole.LAB_STAFF && t('registerForm.userRoles.lab_staff')}
                           {role === UserRole.ALUMNI && t('registerForm.userRoles.alumni')}
+                          {role === UserRole.ORGANIZER && t('registerForm.userRoles.organizer')}
                         </SelectItem>
                       ))}
                     </SelectContent>

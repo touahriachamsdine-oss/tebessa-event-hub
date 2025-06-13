@@ -45,6 +45,7 @@ export default function UserManagementPage() {
     if (role === UserRole.TEACHER) return t('registerForm.userRoles.teacher');
     if (role === UserRole.LAB_STAFF) return t('registerForm.userRoles.lab_staff');
     if (role === UserRole.ALUMNI) return t('registerForm.userRoles.alumni');
+    if (role === UserRole.ORGANIZER) return t('registerForm.userRoles.organizer');
     if (role === UserRole.ADMIN) return t('admin.users.role.admin');
     return role;
   };
@@ -112,7 +113,7 @@ export default function UserManagementPage() {
       const statusMatch = filterStatus === 'all' || user.status === filterStatus;
       return searchMatch && roleMatch && statusMatch;
     });
-  }, [users, searchTerm, filterRole, filterStatus]);
+  }, [users, searchTerm, filterRole, filterStatus, t]); // Added t to dependency array
 
   if (isLoading) {
     return (

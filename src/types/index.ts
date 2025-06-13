@@ -4,7 +4,8 @@ export enum UserRole {
   TEACHER = "Teacher",
   LAB_STAFF = "LabStaff",
   ALUMNI = "Alumni",
-  ADMIN = "Admin", // Kept for internal admin checks, but not for user selection during registration
+  ORGANIZER = "Organizer", // Added ORGANIZER role
+  ADMIN = "Admin",
 }
 
 // Add other shared types here as needed
@@ -13,11 +14,11 @@ export interface AppUser {
   name: string;
   familyName: string;
   email: string;
-  password?: string; // Added password field (should be hashed in a real app)
+  password?: string; 
   role: UserRole;
   faculty: string;
-  startupAffiliation?: string; // Name of the startup
-  startupId?: string; // Optional: Link to Startup.id for more robust relationship
+  startupAffiliation?: string; 
+  startupId?: string; 
   status: 'active' | 'pending_approval' | 'disabled';
   createdAt: string; // ISO date string
 }
@@ -25,11 +26,11 @@ export interface AppUser {
 export interface Startup {
   id: string;
   name: string;
-  founderName: string; // Name of the person who registered the startup
-  founderEmail: string; // Email of the person who registered
+  founderName: string; 
+  founderEmail: string; 
   description: string;
   website?: string;
-  photoUrls?: string[]; // Array of URLs for startup photos
+  photoUrls?: string[]; 
   status: 'pending_approval' | 'approved' | 'rejected';
   submittedAt: string; // ISO date string
 }
@@ -45,8 +46,8 @@ export interface AttendanceRecord {
 }
 
 export interface AboutUsContent {
-  description: string; // Main page description
+  description: string; 
   imageUrls: string[];
-  imageHints: string[]; // For data-ai-hint attribute
-  imageDescriptions: string[]; // For public display next to/below the image
+  imageHints: string[]; 
+  imageDescriptions: string[]; 
 }

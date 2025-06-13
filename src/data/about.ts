@@ -6,9 +6,9 @@ const ABOUT_US_STORAGE_KEY = 'demoAboutUsContent';
 const defaultAboutUsContent: AboutUsContent = {
   description: "Welcome to the Tebessa University Incubator! We are dedicated to fostering innovation and supporting aspiring entrepreneurs within our university community. Our mission is to provide resources, mentorship, and a collaborative environment to help students and faculty turn their groundbreaking ideas into successful ventures. Explore our facilities and join us in building the future.",
   imageUrls: [
-    "https://picsum.photos/seed/about1/800/600",
-    "https://picsum.photos/seed/about2/800/600",
-    "https://picsum.photos/seed/about3/800/600",
+    "https://placehold.co/800x600.png",
+    "https://placehold.co/800x600.png",
+    "https://placehold.co/800x600.png",
   ],
   imageHints: [
     "modern workspace",
@@ -28,13 +28,24 @@ export const getAboutUsContent = (): AboutUsContent => {
     if (storedContent) {
       try {
         const parsed = JSON.parse(storedContent) as AboutUsContent;
-        // Ensure structure matches, especially if new fields are added later
-        const imageUrls = Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 ? parsed.imageUrls : defaultAboutUsContent.imageUrls;
+        
+        const imageUrls = Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 
+                          ? parsed.imageUrls.map(url => url || "https://placehold.co/800x600.png") // Replace empty/null URLs
+                          : defaultAboutUsContent.imageUrls;
+
+        const imageHints = Array.isArray(parsed.imageHints) && parsed.imageHints.length === imageUrls.length 
+                          ? parsed.imageHints 
+                          : defaultAboutUsContent.imageHints.slice(0, imageUrls.length);
+        
+        const imageDescriptions = Array.isArray(parsed.imageDescriptions) && parsed.imageDescriptions.length === imageUrls.length
+                          ? parsed.imageDescriptions
+                          : defaultAboutUsContent.imageDescriptions.slice(0, imageUrls.length);
+
         return {
           description: parsed.description || defaultAboutUsContent.description,
           imageUrls: imageUrls,
-          imageHints: Array.isArray(parsed.imageHints) && parsed.imageHints.length === imageUrls.length ? parsed.imageHints : defaultAboutUsContent.imageHints.slice(0, imageUrls.length),
-          imageDescriptions: Array.isArray(parsed.imageDescriptions) && parsed.imageDescriptions.length === imageUrls.length ? parsed.imageDescriptions : defaultAboutUsContent.imageDescriptions.slice(0, imageUrls.length),
+          imageHints: imageHints.map((hint, i) => hint || defaultAboutUsContent.imageHints[i] || "technology business"),
+          imageDescriptions: imageDescriptions.map((desc, i) => desc || defaultAboutUsContent.imageDescriptions[i] || "Incubator activity."),
         };
       } catch (e) {
         console.error("Failed to parse About Us content from localStorage", e);
@@ -51,7 +62,14 @@ export const getAboutUsContent = (): AboutUsContent => {
 
 export const saveAboutUsContent = (content: AboutUsContent): void => {
   if (typeof window !== 'undefined') {
-    localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(content));
+    // Ensure URLs are not empty when saving
+    const contentToSave: AboutUsContent = {
+        ...content,
+        imageUrls: content.imageUrls.map(url => url || "https://placehold.co/800x600.png"),
+        imageHints: content.imageHints.map((hint, i) => hint || content.imageUrls[i]?.includes("placehold.co") ? "placeholder image" : "technology business"),
+        imageDescriptions: content.imageDescriptions.map((desc, i) => desc || "Incubator activity.")
+    };
+    localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(contentToSave));
     window.dispatchEvent(new CustomEvent('aboutUsUpdated'));
   }
   console.log("About Us content saved (simulated):", content);

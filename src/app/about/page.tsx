@@ -72,7 +72,7 @@ export default function AboutUsPage() {
                         data-ai-hint={content.imageHints?.[index] || "office space"}
                         onError={(e) => {
                           const target = e.currentTarget as HTMLImageElement;
-                          target.src = "https://picsum.photos/seed/error/800/600"; 
+                          target.src = "https://placehold.co/800x600.png"; 
                           target.alt = "Error loading image";
                         }}
                       />

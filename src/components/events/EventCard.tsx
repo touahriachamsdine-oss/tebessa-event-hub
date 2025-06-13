@@ -17,13 +17,13 @@ interface EventCardProps {
   t: ReturnType<typeof useTranslation>['t'];
 }
 
-const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/600x400.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
 
 const EventCard = memo(function EventCard({ event, formattedDate, formattedTime, t }: EventCardProps) {
   const imageUrlToDisplay = event.imageUrl || DEFAULT_EVENT_IMAGE_URL;
   const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
-  const fallbackImageUrl = `https://picsum.photos/seed/fallback-${event.id || 'generic'}/400/250`;
+  const fallbackImageUrl = `https://placehold.co/600x400.png`;
 
 
   return (

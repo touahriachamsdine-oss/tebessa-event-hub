@@ -234,12 +234,12 @@ export default function StartupApprovalsPage() {
                       {selectedStartup.photoUrls.map((url, index) => (
                         <div key={index} className="relative aspect-video rounded-md overflow-hidden border hover:scale-105 transition-transform duration-200">
                           <Image 
-                            src={url || "https://picsum.photos/200/300"} // Fallback
+                            src={url || "https://placehold.co/200x150.png"} // Fallback
                             alt={`${t('admin.startups.modal.photoAlt', { startupName: selectedStartup.name, number: index + 1})}`} 
                             layout="fill"
                             objectFit="cover"
                             data-ai-hint="startup photo"
-                            onError={(e) => { e.currentTarget.src = "https://picsum.photos/seed/error/200/300"; }} // Generic fallback
+                            onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }} // Generic fallback
                           />
                         </div>
                       ))}

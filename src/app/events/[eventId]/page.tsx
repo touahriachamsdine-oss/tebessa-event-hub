@@ -14,7 +14,7 @@ import { format } from "date-fns";
 import React, { useEffect, useState } from 'react'; 
 import { useTranslation } from "@/hooks/useTranslation"; 
 
-const DEFAULT_EVENT_IMAGE_URL = "https://img.freepik.com/free-vector/startup-words-illustration_3107719.jpg";
+const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
 
 export default function EventDetailPage() {

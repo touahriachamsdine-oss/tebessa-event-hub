@@ -227,13 +227,13 @@ export default function ManageAboutUsPage() {
                       {form.watch(`imageUrls.${index}`) && ( // Use watch to reactively update preview
                         <div className="mt-2">
                            <Image 
-                            src={form.getValues(`imageUrls.${index}`) || "https://picsum.photos/200/150"}
+                            src={form.getValues(`imageUrls.${index}`) || "https://placehold.co/200x150.png"}
                             alt={t('admin.about.imagePreviewAlt', {number: index + 1})}
                             width={200}
                             height={150}
                             className="rounded-md object-cover aspect-video border"
                             data-ai-hint={form.getValues(`imageHints.${index}`) || "office image"}
-                            onError={(e) => { e.currentTarget.src = "https://picsum.photos/seed/error/200/150"; }}
+                            onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }}
                            />
                         </div>
                       )}

@@ -267,12 +267,12 @@ export default function ManageStartupPage() {
                         {fields.map((item, index) => form.getValues(`photoUrls.${index}`) && (
                             <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in hover:scale-105 transition-transform duration-200 ease-in-out" style={{animationDelay: `${index * 0.1}s`}}>
                                 <Image 
-                                    src={form.getValues(`photoUrls.${index}`) || "https://picsum.photos/200/300"} 
+                                    src={form.getValues(`photoUrls.${index}`) || "https://placehold.co/200x150.png"} 
                                     alt={`${t('profile.startup.photoPreviewAltText', { startupName: startup.name, number: index + 1})}`}
                                     layout="fill"
                                     objectFit="cover"
                                     data-ai-hint="startup image"
-                                    onError={(e) => { e.currentTarget.src = "https://picsum.photos/seed/error/200/300"; }}
+                                    onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }}
                                 />
                             </div>
                         ))}

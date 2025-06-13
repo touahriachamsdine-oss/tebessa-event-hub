@@ -4,10 +4,10 @@ import type { InventoryItem, InventoryCategory } from '@/types/inventory';
 const INVENTORY_STORAGE_KEY = 'demoLabInventory';
 
 const initialSampleInventory: InventoryItem[] = [
-  { id: 'item-1', name: 'Resistors (1K Ohm)', category: 'electrical', quantity: 100, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com' },
-  { id: 'item-2', name: 'LEDs (Red)', category: 'electrical', quantity: 50, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com' },
-  { id: 'item-3', name: 'Hydrochloric Acid (1M)', category: 'chemical', quantity: 500, unit: 'ml', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com' },
-  { id: 'item-4', name: 'Beakers (250ml)', category: 'other', quantity: 10, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com' },
+  { id: 'item-1', name: 'Resistors (1K Ohm)', category: 'electrical', quantity: 100, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com', lastModifiedBy: 'admin@example.com' },
+  { id: 'item-2', name: 'LEDs (Red)', category: 'electrical', quantity: 50, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com', lastModifiedBy: 'admin@example.com' },
+  { id: 'item-3', name: 'Hydrochloric Acid (1M)', category: 'chemical', quantity: 500, unit: 'ml', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com', lastModifiedBy: 'admin@example.com' },
+  { id: 'item-4', name: 'Beakers (250ml)', category: 'other', quantity: 10, unit: 'pcs', lastUpdatedAt: new Date().toISOString(), addedBy: 'admin@example.com', lastModifiedBy: 'admin@example.com' },
 ];
 
 export const getInventoryItems = (): InventoryItem[] => {
@@ -15,7 +15,13 @@ export const getInventoryItems = (): InventoryItem[] => {
     const storedItems = localStorage.getItem(INVENTORY_STORAGE_KEY);
     if (storedItems) {
       try {
-        return JSON.parse(storedItems) as InventoryItem[];
+        // Ensure all items have addedBy and lastModifiedBy
+        const parsedItems = JSON.parse(storedItems) as InventoryItem[];
+        return parsedItems.map(item => ({
+          ...item,
+          addedBy: item.addedBy || 'unknown@example.com', // Fallback for old data
+          lastModifiedBy: item.lastModifiedBy || item.addedBy || 'unknown@example.com' // Fallback
+        }));
       } catch (e) {
         console.error("Failed to parse inventory items from localStorage", e);
         localStorage.setItem(INVENTORY_STORAGE_KEY, JSON.stringify(initialSampleInventory));
@@ -46,6 +52,7 @@ export const addInventoryItem = (
     ...itemData,
     lastUpdatedAt: new Date().toISOString(),
     addedBy: addedByEmail,
+    lastModifiedBy: addedByEmail, // Initially, creator is also the last modifier
   };
   const updatedItems = [...currentItems, newItem];
   saveInventoryItems(updatedItems);
@@ -59,14 +66,13 @@ export const updateInventoryItemQuantity = (itemId: string, change: number, upda
 
   const newQuantity = currentItems[itemIndex].quantity + change;
   if (newQuantity < 0) {
-    // Optionally throw an error or handle as needed, e.g., prevent negative quantity
     console.warn("Attempted to set negative quantity for item:", itemId);
-    return undefined; // Or return currentItems[itemIndex] without change
+    return undefined; 
   }
 
   currentItems[itemIndex].quantity = newQuantity;
   currentItems[itemIndex].lastUpdatedAt = new Date().toISOString();
-  currentItems[itemIndex].addedBy = updatedByEmail; // Track who made the last update to quantity
+  currentItems[itemIndex].lastModifiedBy = updatedByEmail; // Only update lastModifiedBy
   saveInventoryItems(currentItems);
   return currentItems[itemIndex];
 };

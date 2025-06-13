@@ -256,8 +256,9 @@ export default function LabInventoryPage() {
                     <TableHead>{t('lab.inventory.table.category')}</TableHead>
                     <TableHead className="text-center">{t('lab.inventory.table.quantity')}</TableHead>
                     <TableHead>{t('lab.inventory.table.unit')}</TableHead>
+                    <TableHead>{t('lab.inventory.table.createdBy')}</TableHead>
+                    <TableHead>{t('lab.inventory.table.lastModifiedBy')}</TableHead>
                     <TableHead>{t('lab.inventory.table.lastUpdated')}</TableHead>
-                    <TableHead>{t('lab.inventory.table.updatedBy')}</TableHead>
                     <TableHead className="text-right">{t('lab.inventory.table.actions')}</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -278,8 +279,9 @@ export default function LabInventoryPage() {
                         </div>
                       </TableCell>
                       <TableCell>{item.unit}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground truncate max-w-[100px]">{item.addedBy}</TableCell>
+                      <TableCell className="text-xs text-muted-foreground truncate max-w-[100px]">{item.lastModifiedBy}</TableCell>
                       <TableCell>{format(parseISO(item.lastUpdatedAt), "MMM d, yyyy HH:mm")}</TableCell>
-                       <TableCell className="text-xs text-muted-foreground truncate max-w-[100px]">{item.addedBy}</TableCell>
                       <TableCell className="text-right">
                         <AlertDialog>
                           <AlertDialogTrigger asChild>

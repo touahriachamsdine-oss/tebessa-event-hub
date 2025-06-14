@@ -6,124 +6,127 @@
 
 @layer base {
   :root {
-    /* Neumorphic Dark Theme (Default) */
+    /* Neumorphic Light Theme (Default) */
+    --background: 220 25% 96%; /* Off-white, standard for neumorphism */
+    --foreground: 220 15% 30%; /* Darker grey text */
+
+    --card: 220 25% 96%; /* Same as background for seamless extrusion */
+    --card-foreground: 220 15% 30%;
+
+    --popover: 220 25% 96%;
+    --popover-foreground: 220 15% 30%;
+
+    /* PRD Colors as Primary/Secondary */
+    --primary: 275 47% 47%; /* #8e44ad Purple */
+    --primary-foreground: 0 0% 100%; /* White text on purple */
+    
+    --secondary: 48 89% 50%; /* #f1c40f Yellow - used carefully for accents */
+    --secondary-foreground: 220 15% 20%; /* Dark text on yellow */
+
+    --muted: 220 25% 90%; /* Slightly darker off-white for muted elements */
+    --muted-foreground: 220 15% 50%; /* Muted gray text */
+
+    --accent: 275 50% 55%; /* Brighter purple for some accents */
+    --accent-foreground: 0 0% 100%; /* White text on accent */
+
+    --destructive: 0 70% 55%; /* Softer red for destructive actions */
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 25% 88%; /* Subtle border, often unused in pure neumorphism */
+    --input: 220 25% 96%; /* Inputs have inset shadow, background matches card */
+    --ring: hsl(var(--primary)); /* Purple for focus rings */
+
+    --radius: 0.75rem; /* Increased for softer neumorphic feel */
+
+    /* Neumorphic Shadows (Light Theme) */
+    --shadow-light: hsl(220, 25%, 100%); /* Whiter highlight */
+    --shadow-dark: hsl(220, 15%, 86%);  /* Softer dark shadow */
+    
+    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+
+
+    /* Chart colors for Neumorphic Light */
+    --chart-1: hsl(var(--primary));  /* Purple */
+    --chart-2: hsl(var(--secondary)); /* Yellow */
+    --chart-3: 180 40% 60%;     /* Muted Teal */
+    --chart-4: 90 40% 60%;      /* Muted Green */
+    --chart-5: 250 50% 65%;     /* Muted Lavender */
+    
+    /* Sidebar variables - Neumorphic Light */
+    --sidebar-background: 220 25% 94%; /* Slightly different from page for depth */
+    --sidebar-foreground: hsl(var(--foreground));
+    --sidebar-primary: hsl(var(--primary));
+    --sidebar-primary-foreground: hsl(var(--primary-foreground));
+    --sidebar-accent: 220 25% 88%; /* Hover state for sidebar items */
+    --sidebar-accent-foreground: hsl(var(--primary)); /* Primary color text on hover */
+    --sidebar-border: 220 25% 86%;
+    --sidebar-ring: hsl(var(--ring));
+  }
+
+  .dark {
+    /* Neumorphic Dark Theme */
     --background: 220 15% 10%; /* Even darker main background */
     --foreground: 220 10% 85%; /* Lighter grey-blue for text */
 
-    --card: 220 15% 12%; /* Darker card background */
+    --card: 220 15% 12%; /* Darker card background, slightly lighter than page */
     --card-foreground: 220 10% 85%;
 
     --popover: 220 15% 9%; 
     --popover-foreground: 220 10% 85%;
 
-    --primary: 215 70% 65%; /* Brighter blue for accents/text in dark mode */
-    --primary-foreground: 220 15% 10%; /* Dark text on primary */
+    /* PRD Colors as Primary/Secondary - Dark Mode */
+    --primary: 275 55% 70%; /* Brighter Purple for dark mode */
+    --primary-foreground: 275 15% 10%; /* Dark text on bright purple */
     
-    --secondary: 220 15% 18%; 
-    --secondary-foreground: 220 10% 80%;
+    --secondary: 48 80% 55%; /* Slightly desaturated/darker Yellow for dark mode */
+    --secondary-foreground: 48 90% 10%; /* Very dark text on yellow */
 
-    --muted: 220 15% 18%;
-    --muted-foreground: 220 10% 65%;
+    --muted: 220 15% 18%; /* Dark muted background */
+    --muted-foreground: 220 10% 65%; /* Lighter muted text */
 
-    --accent: 30 70% 60%; /* Muted Peach/Orange for dark mode accent hints */
-    --accent-foreground: 30 100% 95%; /* Very light text on dark peach accent */
+    --accent: 275 60% 75%; /* Brighter purple for accents */
+    --accent-foreground: 275 15% 10%; /* Dark text on accent */
 
     --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 98%;
 
     --border: 220 15% 22%; /* Slightly more visible borders */
-    --input: 220 15% 12%; /* Matching card background */
-    --ring: hsl(var(--primary)); /* Brighter blue focus rings */
-
-    --radius: 0.75rem; 
+    --input: 220 15% 12%; /* Matching card background, uses inset shadow */
+    --ring: hsl(var(--primary)); /* Brighter purple focus rings */
 
     /* Neumorphic Shadows (Dark Theme) */
-    --shadow-dm-light: hsl(220, 15%, 16%); /* Softer light part of shadow */
-    --shadow-dm-dark: hsl(220, 20%, 6%);  /* Softer dark part of shadow */
+    --shadow-light: hsl(220, 15%, 16%); /* Softer light part of shadow */
+    --shadow-dark: hsl(220, 20%, 6%);  /* Softer dark part of shadow */
 
-    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-dm-dark), -6px -6px 12px var(--shadow-dm-light);
-    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-dm-dark), inset -6px -6px 12px var(--shadow-dm-light);
-    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-dm-dark), inset -4px -4px 8px var(--shadow-dm-light);
+    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
+    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
 
 
     /* Chart colors for Neumorphic Dark */
-    --chart-1: hsl(var(--primary)); /* Brighter Blue */
-    --chart-2: 30 70% 55%;     /* Muted Peach/Orange */
+    --chart-1: hsl(var(--primary)); /* Brighter Purple */
+    --chart-2: hsl(var(--secondary));     /* Muted Yellow */
     --chart-3: 180 50% 50%;    /* Muted Teal - Darker */
     --chart-4: 90 50% 50%;     /* Muted Green - Darker */
     --chart-5: 250 60% 60%;    /* Muted Lavender - Darker */
     
     /* Sidebar variables - Neumorphic Dark */
     --sidebar-background: 220 15% 9%; /* Slightly darker than page bg */
-    --sidebar-foreground: 220 10% 85%;
+    --sidebar-foreground: hsl(var(--foreground));
     --sidebar-primary: hsl(var(--primary));
     --sidebar-primary-foreground: hsl(var(--primary-foreground));
-    --sidebar-accent: 220 15% 14%; 
-    --sidebar-accent-foreground: hsl(var(--primary)); 
+    --sidebar-accent: 220 15% 14%; /* Hover state */
+    --sidebar-accent-foreground: hsl(var(--primary)); /* Primary color text on hover */
     --sidebar-border: 220 15% 20%;
-    --sidebar-ring: hsl(var(--ring));
-  }
-
-  .light {
-    /* Neumorphic Light Theme */
-    --background: 220 25% 96%; /* Off-white, standard for neumorphism */
-    --foreground: 220 15% 30%; /* Darker grey text */
-
-    --card: 220 25% 96%; 
-    --card-foreground: 220 15% 30%;
-
-    --popover: 220 25% 96%;
-    --popover-foreground: 220 15% 30%;
-
-    --primary: 215 60% 55%; /* Primary blue for light mode */
-    --primary-foreground: 220 20% 98%; /* White text on primary */
-
-    --secondary: 220 25% 90%; 
-    --secondary-foreground: 220 15% 25%;
-
-    --muted: 220 25% 90%;
-    --muted-foreground: 220 15% 50%;
-
-    --accent: 30 80% 70%; /* Soft, light peach for accent hints */
-    --accent-foreground: 30 100% 10%; /* Dark brown/red for text on peach accent */
-
-    --destructive: 0 70% 55%; 
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 220 25% 88%; /* Subtle border */
-    --input: 220 25% 96%; 
-    --ring: hsl(var(--primary)); /* Blue for focus rings */
-
-    /* Neumorphic Shadows (Light Theme) */
-    --shadow-sm-light: hsl(220, 25%, 100%); /* Whiter highlight */
-    --shadow-sm-dark: hsl(220, 15%, 86%);  /* Softer dark shadow */
-    
-    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-sm-dark), -6px -6px 12px var(--shadow-sm-light);
-    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-sm-dark), inset -6px -6px 12px var(--shadow-sm-light);
-    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-sm-dark), inset -4px -4px 8px var(--shadow-sm-light);
-
-    /* Chart colors for Neumorphic Light */
-    --chart-1: hsl(var(--primary));  /* Blue */
-    --chart-2: 30 80% 65%;      /* Lighter Peach/Orange */
-    --chart-3: 180 40% 60%;     /* Muted Teal */
-    --chart-4: 90 40% 60%;      /* Muted Green */
-    --chart-5: 250 50% 65%;     /* Muted Lavender */
-
-    /* Sidebar variables - Neumorphic Light */
-    --sidebar-background: 220 25% 94%;
-    --sidebar-foreground: 220 15% 30%;
-    --sidebar-primary: hsl(var(--primary));
-    --sidebar-primary-foreground: hsl(var(--primary-foreground));
-    --sidebar-accent: 220 25% 88%; 
-    --sidebar-accent-foreground: hsl(var(--primary)); 
-    --sidebar-border: 220 25% 86%;
     --sidebar-ring: hsl(var(--ring));
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border; /* Subtle borders, many elements will override this */
   }
   body {
     @apply bg-background text-foreground;

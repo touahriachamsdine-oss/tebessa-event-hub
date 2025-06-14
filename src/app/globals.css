@@ -6,127 +6,142 @@
 
 @layer base {
   :root {
-    /* Neumorphic Light Theme (Default) */
-    --background: 220 25% 96%; /* Off-white, standard for neumorphism */
-    --foreground: 220 15% 30%; /* Darker grey text */
+    /* Claymorphic Dark Theme (Default) */
+    --background: 220 15% 10%; /* Dark cool gray */
+    --foreground: 220 10% 85%; /* Light gray text */
 
-    --card: 220 25% 96%; /* Same as background for seamless extrusion */
-    --card-foreground: 220 15% 30%;
-
-    --popover: 220 25% 96%;
-    --popover-foreground: 220 15% 30%;
-
-    /* PRD Colors as Primary/Secondary */
-    --primary: 275 47% 47%; /* #8e44ad Purple */
-    --primary-foreground: 0 0% 100%; /* White text on purple */
-    
-    --secondary: 48 89% 50%; /* #f1c40f Yellow - used carefully for accents */
-    --secondary-foreground: 220 15% 20%; /* Dark text on yellow */
-
-    --muted: 220 25% 90%; /* Slightly darker off-white for muted elements */
-    --muted-foreground: 220 15% 50%; /* Muted gray text */
-
-    --accent: 275 50% 55%; /* Brighter purple for some accents */
-    --accent-foreground: 0 0% 100%; /* White text on accent */
-
-    --destructive: 0 70% 55%; /* Softer red for destructive actions */
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 220 25% 88%; /* Subtle border, often unused in pure neumorphism */
-    --input: 220 25% 96%; /* Inputs have inset shadow, background matches card */
-    --ring: hsl(var(--primary)); /* Purple for focus rings */
-
-    --radius: 0.75rem; /* Increased for softer neumorphic feel */
-
-    /* Neumorphic Shadows (Light Theme) */
-    --shadow-light: hsl(220, 25%, 100%); /* Whiter highlight */
-    --shadow-dark: hsl(220, 15%, 86%);  /* Softer dark shadow */
-    
-    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
-    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
-    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
-
-
-    /* Chart colors for Neumorphic Light */
-    --chart-1: hsl(var(--primary));  /* Purple */
-    --chart-2: hsl(var(--secondary)); /* Yellow */
-    --chart-3: 180 40% 60%;     /* Muted Teal */
-    --chart-4: 90 40% 60%;      /* Muted Green */
-    --chart-5: 250 50% 65%;     /* Muted Lavender */
-    
-    /* Sidebar variables - Neumorphic Light */
-    --sidebar-background: 220 25% 94%; /* Slightly different from page for depth */
-    --sidebar-foreground: hsl(var(--foreground));
-    --sidebar-primary: hsl(var(--primary));
-    --sidebar-primary-foreground: hsl(var(--primary-foreground));
-    --sidebar-accent: 220 25% 88%; /* Hover state for sidebar items */
-    --sidebar-accent-foreground: hsl(var(--primary)); /* Primary color text on hover */
-    --sidebar-border: 220 25% 86%;
-    --sidebar-ring: hsl(var(--ring));
-  }
-
-  .dark {
-    /* Neumorphic Dark Theme */
-    --background: 220 15% 10%; /* Even darker main background */
-    --foreground: 220 10% 85%; /* Lighter grey-blue for text */
-
-    --card: 220 15% 12%; /* Darker card background, slightly lighter than page */
+    --card: 220 15% 14%; /* Slightly lighter than background for card surface */
     --card-foreground: 220 10% 85%;
 
-    --popover: 220 15% 9%; 
+    --popover: 220 15% 12%; /* Darker for popovers */
     --popover-foreground: 220 10% 85%;
 
-    /* PRD Colors as Primary/Secondary - Dark Mode */
-    --primary: 275 55% 70%; /* Brighter Purple for dark mode */
-    --primary-foreground: 275 15% 10%; /* Dark text on bright purple */
+    /* Primary: User's Blue */
+    --primary: 221 83% 63%; /* Brighter blue for dark mode */
+    --primary-foreground: 0 0% 100%; /* White text on blue */
     
-    --secondary: 48 80% 55%; /* Slightly desaturated/darker Yellow for dark mode */
-    --secondary-foreground: 48 90% 10%; /* Very dark text on yellow */
+    /* Secondary: User's Purple */
+    --secondary: 275 55% 70%; /* Brighter Purple for dark mode accents */
+    --secondary-foreground: 275 15% 10%; /* Dark text on bright purple */
 
     --muted: 220 15% 18%; /* Dark muted background */
     --muted-foreground: 220 10% 65%; /* Lighter muted text */
 
-    --accent: 275 60% 75%; /* Brighter purple for accents */
-    --accent-foreground: 275 15% 10%; /* Dark text on accent */
+    /* Accent: Can be another techy color or a variation of primary/secondary */
+    --accent: 180 50% 55%; /* Teal/Cyan as an example accent */
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 65% 55%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 22%; /* Slightly more visible borders */
-    --input: 220 15% 12%; /* Matching card background, uses inset shadow */
-    --ring: hsl(var(--primary)); /* Brighter purple focus rings */
+    --border: 220 15% 22%; /* Subtle border, mostly for inputs if needed */
+    --input: 220 15% 12%; /* Input background, slightly darker than card */
+    --ring: hsl(var(--primary)); /* Blue for focus rings */
 
-    /* Neumorphic Shadows (Dark Theme) */
-    --shadow-light: hsl(220, 15%, 16%); /* Softer light part of shadow */
-    --shadow-dark: hsl(220, 20%, 6%);  /* Softer dark part of shadow */
+    --radius: 0.75rem; /* Consistent rounded corners */
 
-    --neumorphic-shadow-extrude: 6px 6px 12px var(--shadow-dark), -6px -6px 12px var(--shadow-light);
-    --neumorphic-shadow-inset: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
-    --neumorphic-shadow-pressed: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    /* Claymorphic/Skeuomorphic Shadows & Highlights - Dark Theme */
+    --shadow-light-strong: hsl(220, 15%, 22%); /* Lighter part of the shadow */
+    --shadow-dark-strong: hsl(220, 20%, 6%);  /* Darker part of the shadow */
+    --highlight-edge: hsla(0, 0%, 100%, 0.05); /* Subtle whiteish top edge highlight */
+    --inner-glow-accent: hsla(var(--primary), 0.3); /* Faint glow from primary color */
+
+    --clay-shadow-extrude: 
+      5px 5px 10px var(--shadow-dark-strong), 
+      -5px -5px 10px var(--shadow-light-strong);
+    --clay-shadow-inset: 
+      inset 3px 3px 6px var(--shadow-dark-strong), 
+      inset -3px -3px 6px var(--shadow-light-strong);
+    --clay-border-interactive: hsl(var(--primary) / 0.5); /* For focus or active states */
 
 
-    /* Chart colors for Neumorphic Dark */
-    --chart-1: hsl(var(--primary)); /* Brighter Purple */
-    --chart-2: hsl(var(--secondary));     /* Muted Yellow */
-    --chart-3: 180 50% 50%;    /* Muted Teal - Darker */
-    --chart-4: 90 50% 50%;     /* Muted Green - Darker */
-    --chart-5: 250 60% 60%;    /* Muted Lavender - Darker */
+    /* Chart colors for Dark Theme */
+    --chart-1: hsl(var(--primary)); 
+    --chart-2: hsl(var(--secondary)); 
+    --chart-3: 180 60% 60%;     /* Teal */
+    --chart-4: 45 90% 60%;      /* Yellow/Gold */
+    --chart-5: 300 60% 70%;     /* Magenta/Pink */
     
-    /* Sidebar variables - Neumorphic Dark */
-    --sidebar-background: 220 15% 9%; /* Slightly darker than page bg */
+    /* Sidebar variables - Dark Theme */
+    --sidebar-background: 220 15% 9%; 
     --sidebar-foreground: hsl(var(--foreground));
     --sidebar-primary: hsl(var(--primary));
     --sidebar-primary-foreground: hsl(var(--primary-foreground));
-    --sidebar-accent: 220 15% 14%; /* Hover state */
-    --sidebar-accent-foreground: hsl(var(--primary)); /* Primary color text on hover */
+    --sidebar-accent: 220 15% 14%; 
+    --sidebar-accent-foreground: hsl(var(--primary)); 
     --sidebar-border: 220 15% 20%;
+    --sidebar-ring: hsl(var(--ring));
+  }
+
+  .light {
+    /* Claymorphic Light Theme */
+    --background: 220 30% 96%; /* Very light cool gray */
+    --foreground: 220 15% 25%; /* Dark text */
+
+    --card: 220 30% 96%; 
+    --card-foreground: 220 15% 25%;
+
+    --popover: 220 30% 98%; /* Slightly brighter popovers */
+    --popover-foreground: 220 15% 25%;
+    
+    /* Primary: User's Blue */
+    --primary: 221 83% 53%; 
+    --primary-foreground: 0 0% 100%;
+    
+    /* Secondary: User's Purple */
+    --secondary: 275 47% 47%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 220 30% 90%; 
+    --muted-foreground: 220 15% 45%;
+
+    /* Accent */
+    --accent: 180 50% 45%; /* Darker Teal/Cyan for light mode */
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 25% 88%;
+    --input: 220 30% 94%; /* Input background slightly different from card */
+    --ring: hsl(var(--primary));
+
+    /* Claymorphic/Skeuomorphic Shadows & Highlights - Light Theme */
+    --shadow-light-strong: hsl(220, 30%, 100%); 
+    --shadow-dark-strong: hsl(220, 15%, 86%);  
+    --highlight-edge: hsla(0, 0%, 0%, 0.03); 
+    --inner-glow-accent: hsla(var(--primary), 0.15);
+
+    --clay-shadow-extrude: 
+      5px 5px 10px var(--shadow-dark-strong), 
+      -5px -5px 10px var(--shadow-light-strong);
+    --clay-shadow-inset: 
+      inset 3px 3px 6px var(--shadow-dark-strong), 
+      inset -3px -3px 6px var(--shadow-light-strong);
+    --clay-border-interactive: hsl(var(--primary) / 0.7);
+
+    /* Chart colors for Light Theme */
+    --chart-1: hsl(var(--primary));
+    --chart-2: hsl(var(--secondary));
+    --chart-3: 180 50% 40%;    
+    --chart-4: 45 80% 50%;     
+    --chart-5: 300 50% 60%;   
+    
+    /* Sidebar variables - Light Theme */
+    --sidebar-background: 220 30% 94%;
+    --sidebar-foreground: hsl(var(--foreground));
+    --sidebar-primary: hsl(var(--primary));
+    --sidebar-primary-foreground: hsl(var(--primary-foreground));
+    --sidebar-accent: 220 30% 88%;
+    --sidebar-accent-foreground: hsl(var(--primary));
+    --sidebar-border: 220 25% 86%;
     --sidebar-ring: hsl(var(--ring));
   }
 }
 
 @layer base {
   * {
-    @apply border-border; /* Subtle borders, many elements will override this */
+    @apply border-border; 
   }
   body {
     @apply bg-background text-foreground;
@@ -164,7 +179,7 @@
     opacity: 0;
     transform: translateX(-15px) scale(0.9);
   }
-  60% { /* Slight overshoot/bounce effect */
+  60% { 
     opacity: 1;
     transform: translateX(2px) scale(1.02);
   }

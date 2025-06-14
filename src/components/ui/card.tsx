@@ -10,7 +10,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-lg bg-card text-card-foreground shadow-[var(--neumorphic-shadow-extrude)] transition-shadow duration-200",
+      "rounded-2xl bg-card text-card-foreground shadow-[var(--clay-shadow-extrude)] transition-shadow duration-300 ease-out", // More pronounced rounding
       className
     )}
     {...props}
@@ -31,13 +31,13 @@ const CardHeader = React.forwardRef<
 CardHeader.displayName = "CardHeader"
 
 const CardTitle = React.forwardRef<
-  HTMLParagraphElement, // Changed to HTMLParagraphElement for semantic correctness if it's a heading title
+  HTMLParagraphElement, 
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-  <h3 // Changed div to h3 for semantic correctness
+  <h3 
     ref={ref}
     className={cn(
-      "text-2xl font-semibold leading-none tracking-tight text-primary", // Ensure title color stands out
+      "text-2xl font-semibold leading-none tracking-tight text-primary", 
       className
     )}
     {...props}
@@ -49,7 +49,7 @@ const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p // Changed div to p
+  <p 
     ref={ref}
     className={cn("text-sm text-muted-foreground", className)}
     {...props}

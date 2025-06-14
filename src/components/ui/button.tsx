@@ -6,25 +6,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-150 ease-in-out hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] active:translate-y-0 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:shadow-[var(--neumorphic-shadow-pressed)] active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-md hover:bg-primary/90 hover:shadow-lg",
+        default:
+          "bg-background text-primary shadow-[var(--neumorphic-shadow-extrude)] hover:brightness-95 active:brightness-90",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:shadow-md",
+          "bg-destructive text-destructive-foreground shadow-[var(--neumorphic-shadow-extrude)] hover:bg-destructive/90",
         outline:
-          "text-foreground border border-input bg-background hover:bg-accent hover:text-accent-foreground shadow-sm hover:shadow-md",
+          "bg-background text-primary border-none shadow-[var(--neumorphic-shadow-extrude)] hover:brightness-95 active:brightness-90",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 hover:shadow-md",
-        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground",
+          "bg-background text-secondary-foreground shadow-[var(--neumorphic-shadow-extrude)] hover:brightness-95 active:brightness-90",
+        ghost: "text-primary hover:bg-accent hover:text-accent-foreground", // Ghost might not fit neumorphism well, keeping simpler
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",
         sm: "h-9 rounded-md px-3",
         lg: "h-11 rounded-md px-8",
-        icon: "h-10 w-10",
+        icon: "h-10 w-10 shadow-[var(--neumorphic-shadow-extrude)] hover:brightness-95 active:brightness-90",
       },
     },
     defaultVariants: {

@@ -5,161 +5,128 @@
 
 @layer base {
   :root {
-    /* Default to a dark, tech-advanced blue theme */
-    --background: 220 15% 10%; /* Dark blue-ish background */
-    --foreground: 220 10% 90%; /* Light blue-ish foreground */
+    /* Neumorphic Light Theme (Default) */
+    --background: 220 20% 96%; /* Very light grey-blue */
+    --foreground: 220 15% 35%; /* Darker grey-blue for text */
 
-    /* Component Level Colors for Dark Theme */
-    --card: 220 15% 15%; /* Darker blue-ish card */
-    --card-foreground: 220 10% 85%;
+    --card: 220 20% 96%; /* Same as background for seamless look */
+    --card-foreground: 220 15% 35%;
 
-    --popover: 220 15% 12%; /* Darker blue-ish popover */
-    --popover-foreground: 220 10% 85%;
+    --popover: 220 20% 96%;
+    --popover-foreground: 220 15% 35%;
 
-    --primary: 220 75% 60%; /* Vibrant Blue */
-    --primary-foreground: 220 20% 98%; /* Very light text on primary blue */
+    --primary: 215 60% 55%; /* A soft, muted blue for accents/text */
+    --primary-foreground: 220 20% 98%; /* Light text on primary */
 
-    --secondary: 220 40% 30%; /* Muted darker blue for secondary actions */
-    --secondary-foreground: 220 15% 85%; /* Light text on secondary blue */
+    --secondary: 220 20% 90%; /* Slightly darker than background for secondary elements if needed */
+    --secondary-foreground: 220 15% 30%;
 
-    --muted: 220 10% 25%; /* Darker gray-blue for muted backgrounds */
-    --muted-foreground: 220 10% 60%; /* Lighter gray-blue text for muted */
+    --muted: 220 20% 90%;
+    --muted-foreground: 220 15% 55%;
 
-    --accent: 190 80% 55%; /* Cyan/Teal for accents (good tech contrast) */
-    --accent-foreground: 190 100% 10%; /* Dark text on cyan accent */
+    --accent: 215 65% 65%; /* A slightly brighter blue for hover/focus if needed */
+    --accent-foreground: 220 20% 98%;
 
-    --destructive: 0 70% 55%; /* Red for destructive actions */
+    --destructive: 0 70% 60%; 
     --destructive-foreground: 0 0% 98%;
 
-    --border: 220 15% 30%; /* Subtle blue-ish border for components */
-    --input: 220 15% 25%; /* Darker blue-ish input background or border */
-    --ring: 210 90% 55%; /* Bright blue for focus rings */
+    --border: 220 20% 90%; /* Subtle border, or transparent if relying on shadows */
+    --input: 220 20% 96%; /* Same as background for inset effect */
+    --ring: 215 65% 60%; /* Blue for focus rings */
 
-    --chart-1: 220 75% 60%; /* Primary Blue */
-    --chart-2: 190 80% 55%; /* Accent Cyan/Teal */
-    --chart-3: 250 65% 65%; /* A contrasting purple-blue */
-    --chart-4: 30 80% 60%;  /* An orange for contrast */
-    --chart-5: 120 50% 55%; /* A green */
+    --radius: 0.75rem; /* Slightly more rounded for neumorphism */
 
-    /* Sidebar variables - Dark Mode */
-    --sidebar-background: 220 15% 12%;
-    --sidebar-foreground: 220 10% 90%;
-    --sidebar-primary: 220 75% 60%;
+    /* Neumorphic Shadows (Light Theme) */
+    --shadow-sm-light: hsl(220, 20%, 100%); /* Lighter part of the shadow */
+    --shadow-sm-dark: hsl(220, 15%, 88%);  /* Darker part of the shadow */
+    
+    --neumorphic-shadow-extrude: 5px 5px 10px var(--shadow-sm-dark), -5px -5px 10px var(--shadow-sm-light);
+    --neumorphic-shadow-inset: inset 5px 5px 10px var(--shadow-sm-dark), inset -5px -5px 10px var(--shadow-sm-light);
+    --neumorphic-shadow-pressed: inset 3px 3px 6px var(--shadow-sm-dark), inset -3px -3px 6px var(--shadow-sm-light); /* Softer inset for pressed state */
+
+    /* Chart colors for Neumorphic Light */
+    --chart-1: 215 60% 65%;
+    --chart-2: 190 50% 60%;
+    --chart-3: 250 55% 70%;
+    --chart-4: 30 70% 70%;
+    --chart-5: 120 40% 65%;
+
+    /* Sidebar variables - Neumorphic Light */
+    --sidebar-background: 220 20% 94%;
+    --sidebar-foreground: 220 15% 35%;
+    --sidebar-primary: 215 60% 55%;
     --sidebar-primary-foreground: 220 20% 98%;
-    --sidebar-accent: 220 15% 22%; /* Darker blue for hover */
-    --sidebar-accent-foreground: 220 10% 95%;
-    --sidebar-border: 220 15% 28%;
-    --sidebar-ring: 210 90% 55%;
-
-    --radius: 0.5rem;
-  }
-
-  .light {
-    /* Light Theme Variables */
-    --background: 0 0% 98%; /* Light page background (off-white) */
-    --foreground: 220 40% 10%; /* Dark blue text for page */
-
-    /* Component Level Colors for Light Theme */
-    --card: 0 0% 100%; /* White cards */
-    --card-foreground: 220 40% 10%; /* Dark blue text on cards */
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 40% 10%;
-
-    --primary: 215 65% 50%; /* Professional, primary blue for light theme */
-    --primary-foreground: 0 0% 100%; /* White text on primary blue */
-
-    --secondary: 215 50% 92%; /* Very light blue for secondary components/buttons */
-    --secondary-foreground: 215 50% 30%; /* Darker blue text for secondary */
-
-    --muted: 220 30% 96%; /* Light blue-gray for muted backgrounds */
-    --muted-foreground: 220 20% 45%; /* Grayer blue text for muted */
-
-    --accent: 215 60% 88%; /* Light blue for hover accents */
-    --accent-foreground: 215 60% 25%; /* Darker blue text on accent */
-
-    --destructive: 0 80% 60%; /* Standard red */
-    --destructive-foreground: 0 0% 98%; /* Light text on destructive */
-
-    --border: 220 30% 85%; /* Light blue-gray border */
-    --input: 220 30% 90%; /* Light blue-gray input background/border */
-    --ring: 215 70% 55%; /* Primary blue for focus rings */
-
-    --chart-1: 215 65% 50%; /* Primary Blue */
-    --chart-2: 45 90% 55%;  /* Yellow/Orange for contrast */
-    --chart-3: 190 60% 45%; /* A teal/cyan */
-    --chart-4: 250 60% 60%; /* A light purple */
-    --chart-5: 10 70% 55%;  /* An orange-red */
-
-    /* Sidebar variables - Light Mode */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 220 40% 20%;
-    --sidebar-primary: 215 65% 50%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 30% 93%;
-    --sidebar-accent-foreground: 220 40% 15%;
-    --sidebar-border: 220 30% 88%;
-    --sidebar-ring: 215 70% 55%;
+    --sidebar-accent: 220 20% 90%; 
+    --sidebar-accent-foreground: 215 60% 50%;
+    --sidebar-border: 220 20% 88%;
+    --sidebar-ring: 215 65% 60%;
   }
 
   .dark {
-    /* Explicitly define dark theme variables here to match :root, for ThemeToggle to work reliably */
-    --background: 220 15% 10%;
-    --foreground: 220 10% 90%;
+    /* Neumorphic Dark Theme */
+    --background: 220 15% 12%; /* Dark grey-blue */
+    --foreground: 220 10% 80%; /* Lighter grey-blue for text */
 
-    --card: 220 15% 15%;
-    --card-foreground: 220 10% 85%;
+    --card: 220 15% 12%;
+    --card-foreground: 220 10% 80%;
 
-    --popover: 220 15% 12%;
-    --popover-foreground: 220 10% 85%;
+    --popover: 220 15% 10%; /* Even darker for popovers */
+    --popover-foreground: 220 10% 80%;
 
-    --primary: 220 75% 60%;
-    --primary-foreground: 220 20% 98%;
+    --primary: 215 70% 70%; /* Brighter blue for accents/text in dark mode */
+    --primary-foreground: 220 15% 10%; /* Dark text on primary */
+    
+    --secondary: 220 15% 20%; /* Slightly lighter than bg for secondary elements */
+    --secondary-foreground: 220 10% 75%;
 
-    --secondary: 220 40% 30%;
-    --secondary-foreground: 220 15% 85%;
-
-    --muted: 220 10% 25%;
+    --muted: 220 15% 20%;
     --muted-foreground: 220 10% 60%;
 
-    --accent: 190 80% 55%;
-    --accent-foreground: 190 100% 10%;
+    --accent: 215 75% 75%;
+    --accent-foreground: 220 15% 10%;
 
-    --destructive: 0 70% 55%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 60% 50%;
+    --destructive-foreground: 0 0% 95%;
 
-    --border: 220 15% 30%;
-    --input: 220 15% 25%;
-    --ring: 210 90% 55%;
+    --border: 220 15% 25%;
+    --input: 220 15% 12%;
+    --ring: 215 70% 70%;
 
-    --chart-1: 220 75% 60%;
-    --chart-2: 190 80% 55%;
-    --chart-3: 250 65% 65%;
-    --chart-4: 30 80% 60%;
-    --chart-5: 120 50% 55%;
+    /* Neumorphic Shadows (Dark Theme) */
+    --shadow-dm-light: hsl(220, 15%, 18%); /* Lighter part of the shadow */
+    --shadow-dm-dark: hsl(220, 20%, 7%);  /* Darker part of the shadow */
 
-    /* Sidebar variables - Dark Mode */
-    --sidebar-background: 220 15% 12%;
-    --sidebar-foreground: 220 10% 90%;
-    --sidebar-primary: 220 75% 60%;
-    --sidebar-primary-foreground: 220 20% 98%;
-    --sidebar-accent: 220 15% 22%;
-    --sidebar-accent-foreground: 220 10% 95%;
-    --sidebar-border: 220 15% 28%;
-    --sidebar-ring: 210 90% 55%;
+    --neumorphic-shadow-extrude: 5px 5px 10px var(--shadow-dm-dark), -5px -5px 10px var(--shadow-dm-light);
+    --neumorphic-shadow-inset: inset 5px 5px 10px var(--shadow-dm-dark), inset -5px -5px 10px var(--shadow-dm-light);
+    --neumorphic-shadow-pressed: inset 3px 3px 6px var(--shadow-dm-dark), inset -3px -3px 6px var(--shadow-dm-light);
+
+    /* Chart colors for Neumorphic Dark */
+    --chart-1: 215 70% 70%;
+    --chart-2: 190 60% 65%;
+    --chart-3: 250 65% 75%;
+    --chart-4: 30 80% 75%;
+    --chart-5: 120 50% 70%;
+    
+    /* Sidebar variables - Neumorphic Dark */
+    --sidebar-background: 220 15% 10%;
+    --sidebar-foreground: 220 10% 80%;
+    --sidebar-primary: 215 70% 70%;
+    --sidebar-primary-foreground: 220 15% 10%;
+    --sidebar-accent: 220 15% 18%; 
+    --sidebar-accent-foreground: 215 70% 65%;
+    --sidebar-border: 220 15% 22%;
+    --sidebar-ring: 215 70% 70%;
   }
 }
 
 @layer base {
   * {
-    @apply border-border; /* Uses theme-specific --border */
+    @apply border-border;
   }
   body {
-    /* Now uses theme-specific --background and --foreground */
     @apply bg-background text-foreground;
+    font-family: var(--font-geist-sans), sans-serif;
   }
-
-  /* Basic RTL/LTR layout classes that can be applied to body by HtmlUpdaterClient */
   .ltr-layout {
     direction: ltr;
   }
@@ -168,28 +135,25 @@
   }
 }
 
-/* Custom Animations Keyframes */
+/* Custom Animations Keyframes (remain the same) */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes scaleIn {
   from { transform: scale(0.95); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
-
 @keyframes subtle-slide-in-up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Custom Animation Utility Classes */
+/* Custom Animation Utility Classes (remain the same) */
 @layer utilities {
   .animate-fade-in {
     animation: fadeIn 0.5s ease-out forwards;

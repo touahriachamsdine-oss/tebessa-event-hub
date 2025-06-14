@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -5,117 +6,117 @@
 
 @layer base {
   :root {
-    /* Neumorphic Light Theme (Default) */
-    --background: 220 20% 96%; /* Very light grey-blue */
-    --foreground: 220 15% 35%; /* Darker grey-blue for text */
-
-    --card: 220 20% 96%; /* Same as background for seamless look */
-    --card-foreground: 220 15% 35%;
-
-    --popover: 220 20% 96%;
-    --popover-foreground: 220 15% 35%;
-
-    --primary: 215 60% 55%; /* A soft, muted blue for accents/text */
-    --primary-foreground: 220 20% 98%; /* Light text on primary */
-
-    --secondary: 220 20% 90%; /* Slightly darker than background for secondary elements if needed */
-    --secondary-foreground: 220 15% 30%;
-
-    --muted: 220 20% 90%;
-    --muted-foreground: 220 15% 55%;
-
-    --accent: 215 65% 65%; /* A slightly brighter blue for hover/focus if needed */
-    --accent-foreground: 220 20% 98%;
-
-    --destructive: 0 70% 60%; 
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 220 20% 90%; /* Subtle border, or transparent if relying on shadows */
-    --input: 220 20% 96%; /* Same as background for inset effect */
-    --ring: 215 65% 60%; /* Blue for focus rings */
-
-    --radius: 0.75rem; /* Slightly more rounded for neumorphism */
-
-    /* Neumorphic Shadows (Light Theme) */
-    --shadow-sm-light: hsl(220, 20%, 100%); /* Lighter part of the shadow */
-    --shadow-sm-dark: hsl(220, 15%, 88%);  /* Darker part of the shadow */
-    
-    --neumorphic-shadow-extrude: 5px 5px 10px var(--shadow-sm-dark), -5px -5px 10px var(--shadow-sm-light);
-    --neumorphic-shadow-inset: inset 5px 5px 10px var(--shadow-sm-dark), inset -5px -5px 10px var(--shadow-sm-light);
-    --neumorphic-shadow-pressed: inset 3px 3px 6px var(--shadow-sm-dark), inset -3px -3px 6px var(--shadow-sm-light); /* Softer inset for pressed state */
-
-    /* Chart colors for Neumorphic Light */
-    --chart-1: 215 60% 65%;
-    --chart-2: 190 50% 60%;
-    --chart-3: 250 55% 70%;
-    --chart-4: 30 70% 70%;
-    --chart-5: 120 40% 65%;
-
-    /* Sidebar variables - Neumorphic Light */
-    --sidebar-background: 220 20% 94%;
-    --sidebar-foreground: 220 15% 35%;
-    --sidebar-primary: 215 60% 55%;
-    --sidebar-primary-foreground: 220 20% 98%;
-    --sidebar-accent: 220 20% 90%; 
-    --sidebar-accent-foreground: 215 60% 50%;
-    --sidebar-border: 220 20% 88%;
-    --sidebar-ring: 215 65% 60%;
-  }
-
-  .dark {
-    /* Neumorphic Dark Theme */
+    /* Neumorphic Dark Theme (Default) */
     --background: 220 15% 12%; /* Dark grey-blue */
     --foreground: 220 10% 80%; /* Lighter grey-blue for text */
 
     --card: 220 15% 12%;
     --card-foreground: 220 10% 80%;
 
-    --popover: 220 15% 10%; /* Even darker for popovers */
+    --popover: 220 15% 10%; 
     --popover-foreground: 220 10% 80%;
 
     --primary: 215 70% 70%; /* Brighter blue for accents/text in dark mode */
     --primary-foreground: 220 15% 10%; /* Dark text on primary */
     
-    --secondary: 220 15% 20%; /* Slightly lighter than bg for secondary elements */
+    --secondary: 220 15% 20%; 
     --secondary-foreground: 220 10% 75%;
 
     --muted: 220 15% 20%;
     --muted-foreground: 220 10% 60%;
 
-    --accent: 215 75% 75%;
-    --accent-foreground: 220 15% 10%;
+    --accent: 30 70% 65%; /* Muted peach for dark mode accent hints */
+    --accent-foreground: 30 100% 95%; /* Very light text on dark peach accent */
 
     --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 95%;
 
     --border: 220 15% 25%;
     --input: 220 15% 12%;
-    --ring: 215 70% 70%;
+    --ring: hsl(var(--primary)); /* Brighter blue focus rings */
+
+    --radius: 0.75rem; 
 
     /* Neumorphic Shadows (Dark Theme) */
-    --shadow-dm-light: hsl(220, 15%, 18%); /* Lighter part of the shadow */
-    --shadow-dm-dark: hsl(220, 20%, 7%);  /* Darker part of the shadow */
+    --shadow-dm-light: hsl(220, 15%, 18%); 
+    --shadow-dm-dark: hsl(220, 20%, 7%);  
 
     --neumorphic-shadow-extrude: 5px 5px 10px var(--shadow-dm-dark), -5px -5px 10px var(--shadow-dm-light);
     --neumorphic-shadow-inset: inset 5px 5px 10px var(--shadow-dm-dark), inset -5px -5px 10px var(--shadow-dm-light);
     --neumorphic-shadow-pressed: inset 3px 3px 6px var(--shadow-dm-dark), inset -3px -3px 6px var(--shadow-dm-light);
 
     /* Chart colors for Neumorphic Dark */
-    --chart-1: 215 70% 70%;
-    --chart-2: 190 60% 65%;
-    --chart-3: 250 65% 75%;
-    --chart-4: 30 80% 75%;
-    --chart-5: 120 50% 70%;
+    --chart-1: hsl(var(--primary)); /* Brighter Blue */
+    --chart-2: 30 70% 60%;     /* Muted Peach/Orange */
+    --chart-3: 180 50% 55%;    /* Muted Teal - Darker */
+    --chart-4: 90 50% 55%;     /* Muted Green - Darker */
+    --chart-5: 250 60% 65%;    /* Muted Lavender - Darker */
     
     /* Sidebar variables - Neumorphic Dark */
     --sidebar-background: 220 15% 10%;
     --sidebar-foreground: 220 10% 80%;
-    --sidebar-primary: 215 70% 70%;
-    --sidebar-primary-foreground: 220 15% 10%;
+    --sidebar-primary: hsl(var(--primary));
+    --sidebar-primary-foreground: hsl(var(--primary-foreground));
     --sidebar-accent: 220 15% 18%; 
-    --sidebar-accent-foreground: 215 70% 65%;
+    --sidebar-accent-foreground: hsl(var(--primary)); /* Use primary for hovered text on accent bg */
     --sidebar-border: 220 15% 22%;
-    --sidebar-ring: 215 70% 70%;
+    --sidebar-ring: hsl(var(--ring));
+  }
+
+  .light {
+    /* Neumorphic Light Theme */
+    --background: 220 20% 96%; 
+    --foreground: 220 15% 35%; 
+
+    --card: 220 20% 96%; 
+    --card-foreground: 220 15% 35%;
+
+    --popover: 220 20% 96%;
+    --popover-foreground: 220 15% 35%;
+
+    --primary: 215 60% 55%; 
+    --primary-foreground: 220 20% 98%; 
+
+    --secondary: 220 20% 90%; 
+    --secondary-foreground: 220 15% 30%;
+
+    --muted: 220 20% 90%;
+    --muted-foreground: 220 15% 55%;
+
+    --accent: 30 80% 75%; /* Soft, light peach for accent hints */
+    --accent-foreground: 30 100% 15%; /* Dark brown/red for text on peach accent */
+
+    --destructive: 0 70% 60%; 
+    --destructive-foreground: 0 0% 98%;
+
+    --border: 220 20% 90%; 
+    --input: 220 20% 96%; 
+    --ring: hsl(var(--primary)); /* Blue for focus rings */
+
+    /* Neumorphic Shadows (Light Theme) */
+    --shadow-sm-light: hsl(220, 20%, 100%); 
+    --shadow-sm-dark: hsl(220, 15%, 88%);  
+    
+    --neumorphic-shadow-extrude: 5px 5px 10px var(--shadow-sm-dark), -5px -5px 10px var(--shadow-sm-light);
+    --neumorphic-shadow-inset: inset 5px 5px 10px var(--shadow-sm-dark), inset -5px -5px 10px var(--shadow-sm-light);
+    --neumorphic-shadow-pressed: inset 3px 3px 6px var(--shadow-sm-dark), inset -3px -3px 6px var(--shadow-sm-light);
+
+    /* Chart colors for Neumorphic Light */
+    --chart-1: hsl(var(--primary));  /* Blue */
+    --chart-2: 30 80% 70%;      /* Lighter Peach/Orange */
+    --chart-3: 180 40% 65%;     /* Muted Teal */
+    --chart-4: 90 40% 65%;      /* Muted Green */
+    --chart-5: 250 50% 70%;     /* Muted Lavender */
+
+    /* Sidebar variables - Neumorphic Light */
+    --sidebar-background: 220 20% 94%;
+    --sidebar-foreground: 220 15% 35%;
+    --sidebar-primary: hsl(var(--primary));
+    --sidebar-primary-foreground: hsl(var(--primary-foreground));
+    --sidebar-accent: 220 20% 90%; 
+    --sidebar-accent-foreground: hsl(var(--primary)); /* Use primary for hovered text on accent bg */
+    --sidebar-border: 220 20% 88%;
+    --sidebar-ring: hsl(var(--ring));
   }
 }
 
@@ -125,13 +126,15 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-geist-sans), sans-serif;
+    font-family: var(--font-geist-sans), 'Noto Sans Arabic', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   }
   .ltr-layout {
     direction: ltr;
   }
   .rtl-layout {
     direction: rtl;
+    /* Ensure Noto Sans Arabic is prioritized for RTL, though the main font-family stack should handle it */
+    font-family: 'Noto Sans Arabic', var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   }
 }
 

@@ -100,6 +100,16 @@ export default {
           from: { opacity: '0', transform: 'translateY(10px)' },
           to: { opacity: '1', transform: 'translateY(0)' },
         },
+        charRevealLtr: {
+          '0%': { opacity: '0', transform: 'translateX(-15px) scale(0.9)' },
+          '60%': { opacity: '1', transform: 'translateX(2px) scale(1.02)' },
+          '100%': { opacity: '1', transform: 'translateX(0px) scale(1)' },
+        },
+        charRevealRtl: {
+          '0%': { opacity: '0', transform: 'translateX(15px) scale(0.9)' },
+          '60%': { opacity: '1', transform: 'translateX(-2px) scale(1.02)' },
+          '100%': { opacity: '1', transform: 'translateX(0px) scale(1)' },
+        },
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
@@ -108,6 +118,8 @@ export default {
         'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
         'scale-in': 'scaleIn 0.3s ease-out forwards',
         'subtle-slide-in-up': 'subtle-slide-in-up 0.5s ease-out forwards',
+        'char-reveal-ltr': 'charRevealLtr 0.4s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards',
+        'char-reveal-rtl': 'charRevealRtl 0.4s cubic-bezier(0.215, 0.610, 0.355, 1.000) forwards',
   		}
   	}
   },

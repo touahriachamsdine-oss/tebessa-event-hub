@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Users } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
+import AnimatedText from "@/components/layout/AnimatedText"; // Added import
 
 export default function Home() {
   const { t } = useTranslation();
@@ -17,14 +18,14 @@ export default function Home() {
         <Card className="max-w-3xl mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
           <CardHeader>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-primary">
-              {t('welcomeTitle')}
+              <AnimatedText textKey="welcomeTitle" baseDelay={200} stagger={30} />
             </h1>
           </CardHeader>
           <CardContent>
-            <p className="mt-4 text-lg md:text-xl text-foreground/80">
+            <p className="mt-4 text-lg md:text-xl text-foreground/80 animate-subtle-slide-in-up" style={{ animationDelay: '0.8s' }}>
               {t('welcomeSubtitle')}
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4">
+            <div className="mt-10 flex flex-col sm:flex-row justify-center items-center gap-4 animate-subtle-slide-in-up" style={{ animationDelay: '1s' }}>
               <Button asChild size="lg" className="shadow-md hover:shadow-lg transition-all duration-200 ease-in-out transform hover:scale-105 hover:-translate-y-0.5 active:scale-95">
                 <Link href="/auth/register">
                   {t('getStarted')} <ArrowRight className="ms-2 h-5 w-5 rtl:ms-0 rtl:me-2" />
@@ -54,7 +55,7 @@ export default function Home() {
           </CardContent>
         </Card>
         <div className="space-y-6">
-          <h2 className="text-3xl font-semibold text-primary">{t('whatWeOfferTitle')}</h2>
+          <h2 className="text-3xl font-semibold text-primary"><AnimatedText textKey="whatWeOfferTitle" baseDelay={400} stagger={30} /></h2>
           <p className="text-foreground/90 leading-relaxed">
             {t('whatWeOfferP1')}
           </p>
@@ -78,7 +79,7 @@ export default function Home() {
       <section className="py-12 text-center animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
          <Card className="max-w-2xl mx-auto shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
             <CardHeader>
-              <CardTitle className="text-primary">{t('joinCommunityTitle')}</CardTitle>
+              <CardTitle className="text-primary"><AnimatedText textKey="joinCommunityTitle" baseDelay={600} stagger={30} /></CardTitle>
             </CardHeader>
             <CardContent>
               <p className="text-foreground/80 mb-6">

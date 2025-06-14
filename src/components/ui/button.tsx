@@ -6,26 +6,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium ring-offset-background transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 shadow-[var(--clay-shadow-extrude)] active:shadow-[var(--clay-shadow-inset)] active:translate-y-px [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium ring-offset-background transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-card text-primary hover:brightness-110 active:brightness-95 border-2 border-transparent hover:border-[var(--clay-border-interactive)]",
+          "bg-transparent text-primary border-primary hover:bg-primary/10 active:bg-primary/20",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:brightness-95",
+          "bg-transparent text-destructive border-destructive hover:bg-destructive/10 active:bg-destructive/20",
         outline:
-          "bg-card text-primary border-2 border-transparent hover:border-[var(--clay-border-interactive)] hover:brightness-110 active:brightness-95",
+          "bg-transparent text-primary border-primary hover:bg-primary/10 active:bg-primary/20",
         secondary:
-          "bg-card text-secondary hover:brightness-110 active:brightness-95 border-2 border-transparent hover:border-[hsl(var(--secondary)/0.5)]",
-        ghost: "text-primary shadow-none hover:bg-accent hover:text-accent-foreground active:shadow-none",
-        link: "text-primary underline-offset-4 shadow-none hover:underline active:shadow-none",
+          "bg-transparent text-secondary border-secondary hover:bg-secondary/10 active:bg-secondary/20",
+        ghost: "text-primary border-transparent hover:bg-accent hover:text-accent-foreground active:bg-accent/90 shadow-none",
+        link: "text-primary underline-offset-4 hover:underline border-transparent shadow-none",
       },
       size: {
-        default: "h-12 px-6 py-3 text-base", // Larger default buttons
+        default: "h-12 px-6 py-3 text-base", 
         sm: "h-10 rounded-full px-4 text-sm",
         lg: "h-14 rounded-full px-10 text-lg",
-        icon: "h-12 w-12 rounded-full", // Larger icon buttons
+        icon: "h-12 w-12 rounded-full", 
       },
     },
     defaultVariants: {

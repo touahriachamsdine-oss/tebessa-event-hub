@@ -21,21 +21,29 @@ export const registerSchema = z.object({
   role: z.nativeEnum(UserRole, { errorMap: () => ({ message: "Please select a role."}) }),
   faculty: z.string().optional(),
   startupAffiliation: z.string().optional(),
-  // profilePicture: z.any().optional(), // Placeholder for file upload
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match.",
-  path: ["confirmPassword"], // Point error to confirmPassword field
+  path: ["confirmPassword"],
 }).refine((data) => {
-    // If the role is NOT Enterprise, the faculty field must be a non-empty string.
+    if (data.role === UserRole.ENTERPRISE) {
+      // For enterprise, startupAffiliation (as Enterprise Name) is required.
+      return !!data.startupAffiliation && data.startupAffiliation.length >= 2;
+    }
+    return true;
+}, {
+    message: "Enterprise Name must be at least 2 characters.",
+    path: ["startupAffiliation"],
+}).refine((data) => {
     if (data.role !== UserRole.ENTERPRISE) {
+        // For non-enterprise roles, faculty is required.
         return !!data.faculty && data.faculty.length > 0 && FACULTY_OPTIONS.some(option => option.value === data.faculty);
     }
-    // Otherwise, for Enterprise role, the faculty field is not required.
     return true;
 }, {
     message: "Please select a faculty.",
     path: ["faculty"],
 });
+
 
 export type RegisterFormData = z.infer<typeof registerSchema>;
 

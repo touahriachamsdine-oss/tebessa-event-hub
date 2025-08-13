@@ -29,7 +29,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-import { addUser, getUsers, saveUsers } from "@/data/users";
+import { addUser } from "@/data/users";
 import type { AppUser } from "@/types";
 import { getStartupByName, addStartup as createNewStartupEntry } from "@/data/startups";
 
@@ -66,22 +66,21 @@ export default function RegisterForm() {
       let startupIdToAffiliate: string | undefined = undefined;
       let finalStartupAffiliationName = values.startupAffiliation;
 
-      if (values.startupAffiliation) {
+      // For non-enterprise users, we still handle startup creation/affiliation
+      if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
         let existingStartup = getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
-          // Create a new startup entry
           const newStartup = createNewStartupEntry({
             name: values.startupAffiliation,
             founderName: `${values.name} ${values.familyName}`,
             founderEmail: values.email,
-            description: t('profile.startup.defaultDescription', {startupName: values.startupAffiliation}), // Default description
-            // website: '', // Default empty website
+            description: t('profile.startup.defaultDescription', {startupName: values.startupAffiliation}),
           });
           startupIdToAffiliate = newStartup.id;
-          finalStartupAffiliationName = newStartup.name; // Use the name from the created startup
+          finalStartupAffiliationName = newStartup.name;
         } else {
           startupIdToAffiliate = existingStartup.id;
-          finalStartupAffiliationName = existingStartup.name; // Ensure consistency
+          finalStartupAffiliationName = existingStartup.name;
         }
       }
 
@@ -92,8 +91,9 @@ export default function RegisterForm() {
         password: values.password,
         role: values.role,
         faculty: values.role === UserRole.ENTERPRISE ? undefined : values.faculty,
-        startupAffiliation: finalStartupAffiliationName || undefined,
-        startupId: startupIdToAffiliate,
+        // For Enterprises, startupAffiliation is their company name. For others, it's their startup.
+        startupAffiliation: finalStartupAffiliationName || undefined, 
+        startupId: values.role !== UserRole.ENTERPRISE ? startupIdToAffiliate : undefined, // startupId is not relevant for enterprises themselves
       };
 
       addUser(newUserPayload); 
@@ -114,6 +114,11 @@ export default function RegisterForm() {
       setIsSubmitting(false);
     }
   }
+  
+  const affiliationLabelKey = selectedRole === UserRole.ENTERPRISE ? 'registerForm.label.enterpriseName' : 'registerForm.label.startupAffiliation';
+  const affiliationPlaceholderKey = selectedRole === UserRole.ENTERPRISE ? 'registerForm.placeholder.enterpriseName' : 'registerForm.placeholder.startupAffiliation';
+  const affiliationDescriptionKey = selectedRole === UserRole.ENTERPRISE ? 'registerForm.description.enterpriseName' : 'registerForm.description.startupAffiliation';
+
 
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
@@ -249,7 +254,7 @@ export default function RegisterForm() {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('registerForm.label.role')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={t('registerForm.placeholder.role')} />
@@ -260,12 +265,7 @@ export default function RegisterForm() {
                         .filter(role => role !== UserRole.ADMIN) 
                         .map((role) => (
                         <SelectItem key={role} value={role}>
-                          {role === UserRole.STUDENT && t('registerForm.userRoles.student')}
-                          {role === UserRole.TEACHER && t('registerForm.userRoles.teacher')}
-                          {role === UserRole.LAB_STAFF && t('registerForm.userRoles.lab_staff')}
-                          {role === UserRole.ALUMNI && t('registerForm.userRoles.alumni')}
-                          {role === UserRole.ORGANIZER && t('registerForm.userRoles.organizer')}
-                          {role === UserRole.ENTERPRISE && t('registerForm.userRoles.enterprise')}
+                          {t(`registerForm.userRoles.${role.toLowerCase()}`)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -274,7 +274,7 @@ export default function RegisterForm() {
                 </FormItem>
               )}
             />
-            {selectedRole !== UserRole.ENTERPRISE && (
+            {selectedRole && selectedRole !== UserRole.ENTERPRISE && (
               <FormField
                 control={form.control}
                 name="faculty"
@@ -300,17 +300,17 @@ export default function RegisterForm() {
                 )}
               />
             )}
-            <FormField
+             <FormField
               control={form.control}
               name="startupAffiliation"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('registerForm.label.startupAffiliation')}</FormLabel>
+                  <FormLabel>{t(affiliationLabelKey)}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t('registerForm.placeholder.startupAffiliation')} {...field} />
+                    <Input placeholder={t(affiliationPlaceholderKey)} {...field} />
                   </FormControl>
                   <FormDescription>
-                    {t('registerForm.description.startupAffiliation')}
+                    {t(affiliationDescriptionKey)}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

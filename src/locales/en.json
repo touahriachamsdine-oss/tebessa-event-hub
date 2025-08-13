@@ -474,6 +474,8 @@
   "scanQr.success.checkedOutTitle": "Check-Out Successful!",
   "scanQr.success.checkedInDetail": "You are now checked in for: {{eventName}}.",
   "scanQr.success.checkedOutDetail": "You are now checked out from: {{eventName}}.",
+  "scanQr.status.scanning": "Scanning for QR Code...",
+  "scanQr.status.processing": "Processing...",
   "eventDetail.backToEvents": "Back to Events",
   "eventDetail.dateTimeLabel": "Date & Time",
   "eventDetail.locationLabel": "Location",
@@ -642,6 +644,17 @@
   "profile.contracts.status_desc.payment_pending": "The work is complete. Waiting for both parties to confirm payment.",
   "profile.contracts.status_desc.completed": "This contract is complete and paid.",
   "profile.contracts.status_desc.rejected": "This contract was rejected.",
-  "profile.contracts.status_desc.cancelled": "This contract has been cancelled."
+  "profile.contracts.status_desc.cancelled": "This contract has been cancelled.",
+  "chat.navLink": "Chat",
+  "chat.pageTitle": "Community Chat",
+  "chat.pageDescription": "Connect and collaborate with your peers.",
+  "chat.loginRequired.title": "Login Required",
+  "chat.loginRequired.description": "Please log in to access the community chat.",
+  "chat.adminRoomName": "Admin Chat",
+  "chat.generalRoomName": "General Chat",
+  "chat.roomDescription": "You are in the {{roomName}} chat room.",
+  "chat.inputPlaceholder": "Type your message...",
+  "chat.sendButton": "Send",
+  "chat.noRoom.title": "Chat Room Not Found",
+  "chat.noRoom.description": "Could not determine your chat room. This may happen if you are not assigned to a faculty."
 }
-

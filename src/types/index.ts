@@ -1,4 +1,5 @@
 
+
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
@@ -98,3 +99,6 @@ export interface Offer {
     photoUrls?: string[];
     createdAt: string; // ISO Date String
 }
+
+// Export Chat types from the main index
+export type { ChatMessage, ChatRoom } from './chat';

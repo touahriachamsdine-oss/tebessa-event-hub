@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText } from "lucide-react"; // Added FileText
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare } from "lucide-react"; // Added FileText & MessageSquare
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -94,6 +94,7 @@ export default function Header() {
     { href: "/", labelKey: "home" },
     { href: "/events", labelKey: "events" },
     { href: "/connect", labelKey: "connect.navLink", icon: Handshake },
+    { href: "/chat", labelKey: "chat.navLink", icon: MessageSquare, requiresAuth: true },
     { href: "/scan", labelKey: "scanQr", icon: QrCode },
     { href: "/about", labelKey: "aboutUs.navLink", icon: Info },
   ];
@@ -211,17 +212,20 @@ export default function Header() {
                         </Link>
                     </SheetClose>
                 )}
-                {navItems.map((item) => (
-                  <SheetClose asChild key={item.labelKey}>
-                    <Link
-                      href={item.href}
-                      className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
-                    >
-                      {item.icon && <item.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />}
-                      {t(item.labelKey)}
-                    </Link>
-                  </SheetClose>
-                ))}
+                {navItems.map((item) => {
+                  if (item.requiresAuth && !loggedInUser) return null;
+                  return (
+                    <SheetClose asChild key={item.labelKey}>
+                      <Link
+                        href={item.href}
+                        className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
+                      >
+                        {item.icon && <item.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />}
+                        {t(item.labelKey)}
+                      </Link>
+                    </SheetClose>
+                  )
+                })}
                 {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
                    <SheetClose asChild key={labInventoryNavItem.labelKey}>
                      <Link
@@ -317,16 +321,19 @@ export default function Header() {
           </Sheet>
         ) : ( 
           <nav className="flex items-center gap-2 md:gap-4">
-            {navItems.map((item) => (
-              <Link
-                key={item.labelKey}
-                href={item.href}
-                className="text-sm font-medium text-foreground hover:text-primary hover:opacity-80 hover:-translate-y-px transition-all duration-150 ease-in-out flex items-center"
-              >
-                 {item.icon && <item.icon className="mr-1 h-4 w-4 rtl:ml-1 rtl:mr-0" />}
-                {t(item.labelKey)}
-              </Link>
-            ))}
+            {navItems.map((item) => {
+              if (item.requiresAuth && !loggedInUser) return null;
+              return (
+                <Link
+                  key={item.labelKey}
+                  href={item.href}
+                  className="text-sm font-medium text-foreground hover:text-primary hover:opacity-80 hover:-translate-y-px transition-all duration-150 ease-in-out flex items-center"
+                >
+                  {item.icon && <item.icon className="mr-1 h-4 w-4 rtl:ml-1 rtl:mr-0" />}
+                  {t(item.labelKey)}
+                </Link>
+              )
+            })}
             {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
                 <Link
                     key={labInventoryNavItem.labelKey}

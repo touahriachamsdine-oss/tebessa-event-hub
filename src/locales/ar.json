@@ -474,6 +474,8 @@
   "scanQr.success.checkedOutTitle": "تم تسجيل الخروج بنجاح!",
   "scanQr.success.checkedInDetail": "أنت الآن مسجل الدخول لـ: {{eventName}}.",
   "scanQr.success.checkedOutDetail": "أنت الآن مسجل الخروج من: {{eventName}}.",
+  "scanQr.status.scanning": "جاري البحث عن رمز QR...",
+  "scanQr.status.processing": "جاري المعالجة...",
   "eventDetail.backToEvents": "العودة إلى الفعاليات",
   "eventDetail.dateTimeLabel": "التاريخ والوقت",
   "eventDetail.locationLabel": "الموقع",
@@ -642,6 +644,17 @@
   "profile.contracts.status_desc.payment_pending": "اكتمل العمل. في انتظار تأكيد الدفع من كلا الطرفين.",
   "profile.contracts.status_desc.completed": "هذا العقد مكتمل ومدفوع.",
   "profile.contracts.status_desc.rejected": "تم رفض هذا العقد.",
-  "profile.contracts.status_desc.cancelled": "تم إلغاء هذا العقد."
+  "profile.contracts.status_desc.cancelled": "تم إلغاء هذا العقد.",
+  "chat.navLink": "محادثة",
+  "chat.pageTitle": "محادثة المجتمع",
+  "chat.pageDescription": "تواصل وتعاون مع زملائك.",
+  "chat.loginRequired.title": "تسجيل الدخول مطلوب",
+  "chat.loginRequired.description": "يرجى تسجيل الدخول للوصول إلى محادثة المجتمع.",
+  "chat.adminRoomName": "محادثة المسؤولين",
+  "chat.generalRoomName": "محادثة عامة",
+  "chat.roomDescription": "أنت في غرفة محادثة {{roomName}}.",
+  "chat.inputPlaceholder": "اكتب رسالتك...",
+  "chat.sendButton": "إرسال",
+  "chat.noRoom.title": "غرفة المحادثة غير موجودة",
+  "chat.noRoom.description": "تعذر تحديد غرفة المحادثة الخاصة بك. قد يحدث هذا إذا لم تكن معينًا في كلية."
 }
-

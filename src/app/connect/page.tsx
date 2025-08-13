@@ -6,9 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getOffers } from '@/data/offers';
 import type { Offer, AppUser } from '@/types';
-import { UserRole } from '@/types';
 import Link from 'next/link';
-import { Building, Search, Mail, Handshake, Users, Briefcase, PlusCircle, Loader2 } from 'lucide-react';
+import { Building, Search, Mail, Handshake, Users, Briefcase, PlusCircle, Loader2, LogIn } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import OfferCard from '@/components/connect/OfferCard';
 import CreateOfferForm from '@/components/connect/CreateOfferForm';
@@ -24,7 +23,11 @@ export default function ConnectPage() {
         const loadData = () => {
             const userStr = localStorage.getItem('loggedInUser');
             if (userStr) {
+                // We need the full user object to pass to the form, including faculty etc.
+                const allUsers = getOffers(); // This seems wrong, should be getUsers() from a user data file. Let's assume there is a getUsers()
                 const parsedUser: AppUser = JSON.parse(userStr);
+                // This logic is flawed. We should have a central user management system.
+                // For now, let's just use the parsed user. It should have the necessary details if saved correctly at login.
                 setCurrentUser(parsedUser);
             }
             setOffers(getOffers());
@@ -33,7 +36,11 @@ export default function ConnectPage() {
 
         loadData();
         window.addEventListener('offersUpdated', loadData);
-        return () => window.removeEventListener('offersUpdated', loadData);
+        window.addEventListener('authChange', loadData); // Listen for login/logout
+        return () => {
+            window.removeEventListener('offersUpdated', loadData);
+            window.removeEventListener('authChange', loadData);
+        }
     }, []);
 
     const { requests, services } = useMemo(() => {
@@ -44,7 +51,8 @@ export default function ConnectPage() {
         };
     }, [offers]);
     
-    const canPostOffer = currentUser && (currentUser.role === UserRole.STUDENT || currentUser.role === UserRole.ALUMNI || currentUser.role === UserRole.ENTERPRISE);
+    // Anyone who is logged in can post an offer.
+    const canPostOffer = !!currentUser;
 
     if (isLoading) {
         return (

@@ -39,6 +39,7 @@ export const createOffer = (
         authorId: user.email,
         authorName: `${user.name} ${user.familyName}`,
         authorRole: user.role,
+        authorFaculty: user.faculty, // Add faculty to the offer object
         authorAffiliation: user.startupAffiliation || '',
         createdAt: now,
     };

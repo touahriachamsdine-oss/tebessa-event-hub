@@ -93,6 +93,7 @@ export interface Offer {
     authorId: string; // User's email
     authorName: string;
     authorRole: UserRole;
+    authorFaculty?: string;
     authorAffiliation?: string; // Startup or Enterprise name
     photoUrls?: string[];
     createdAt: string; // ISO Date String

@@ -1,4 +1,5 @@
 
+
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
@@ -51,4 +52,33 @@ export interface AboutUsContent {
   imageUrls: string[];
   imageHints: string[]; 
   imageDescriptions: string[]; 
+}
+
+export type ContractStatus = 
+  | 'pending_student_request'
+  | 'pending_enterprise_fill'
+  | 'pending_student_acceptance'
+  | 'active'
+  | 'payment_pending'
+  | 'completed'
+  | 'rejected';
+
+export interface Contract {
+    id: string;
+    studentId: string; // email
+    enterpriseId: string; // email
+    studentName: string;
+    enterpriseName: string;
+    title: string; // Initial request title
+    requestDetails: string; // Initial request details from student
+    contractDetails?: string; // Filled in by enterprise
+    price?: number; // Filled in by enterprise
+    status: ContractStatus;
+    createdAt: string; // ISO string
+    updatedAt: string; // ISO string
+    studentSignature?: string; // ISO string timestamp of acceptance
+    enterpriseSignature?: string; // ISO string timestamp of acceptance
+    studentPaymentConfirmation: boolean;
+    enterprisePaymentConfirmation: boolean;
+    rejectionReason?: string; // Optional reason for rejection
 }

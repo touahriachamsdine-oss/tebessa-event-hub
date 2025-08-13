@@ -1,10 +1,11 @@
 
+
 "use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical } from "lucide-react"; // Added FlaskConical
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake } from "lucide-react"; // Added FlaskConical
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -92,6 +93,7 @@ export default function Header() {
   const navItems = [
     { href: "/", labelKey: "home" },
     { href: "/events", labelKey: "events" },
+    { href: "/connect", labelKey: "connect.navLink", icon: Handshake },
     { href: "/scan", labelKey: "scanQr", icon: QrCode },
     { href: "/about", labelKey: "aboutUs.navLink", icon: Info },
   ];

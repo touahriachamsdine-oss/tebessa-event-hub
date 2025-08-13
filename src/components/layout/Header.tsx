@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake } from "lucide-react"; // Added FlaskConical
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText } from "lucide-react"; // Added FileText
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
@@ -99,7 +99,7 @@ export default function Header() {
   ];
   
   const labInventoryNavItem = { href: "/lab/inventory", labelKey: "lab.inventory.navLink", icon: FlaskConical, roles: [UserRole.ADMIN, UserRole.LAB_STAFF] };
-
+  const contractsNavItem = { href: "/profile/contracts", labelKey: "profile.contracts.navLink", icon: FileText, roles: [UserRole.STUDENT, UserRole.ENTERPRISE, UserRole.ALUMNI, UserRole.TEACHER, UserRole.ORGANIZER, UserRole.LAB_STAFF] };
 
   const AuthButtonsDesktop = () => (
     <>
@@ -136,6 +136,13 @@ export default function Header() {
            </Link>
          </Button>
        )}
+        {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
+             <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
+                <Link href={contractsNavItem.href}>
+                <contractsNavItem.icon className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t(contractsNavItem.labelKey)}
+                </Link>
+            </Button>
+        )}
        {loggedInUser && loggedInUser.startupAffiliation && (
           <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
             <Link href="/profile/startup">
@@ -239,6 +246,17 @@ export default function Header() {
                              {t('adminPanel')}
                           </Link>
                         </SheetClose>
+                        )}
+                        {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
+                            <SheetClose asChild>
+                                <Link
+                                href={contractsNavItem.href}
+                                className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
+                                >
+                                <contractsNavItem.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
+                                {t(contractsNavItem.labelKey)}
+                                </Link>
+                            </SheetClose>
                         )}
                         {loggedInUser.startupAffiliation && (
                            <SheetClose asChild>

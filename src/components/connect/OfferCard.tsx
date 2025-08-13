@@ -9,8 +9,9 @@ import { format, parseISO } from 'date-fns';
 import type { Offer, AppUser } from '@/types';
 import { UserRole } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Building, User, Calendar, Trash2, Mail, Award } from 'lucide-react';
+import { Building, User, Calendar, Trash2, Mail, Award, FileSignature } from 'lucide-react';
 import { deleteOffer } from '@/data/offers';
+import { createContractFromOffer } from '@/data/contracts';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 interface OfferCardProps {
     offer: Offer;
@@ -32,7 +34,15 @@ interface OfferCardProps {
 export default function OfferCard({ offer, currentUser }: OfferCardProps) {
     const { t } = useTranslation();
     const { toast } = useToast();
+    const router = useRouter();
+
     const isAuthor = currentUser?.email === offer.authorId;
+    const isAdmin = currentUser?.role === UserRole.ADMIN;
+    const isEnterprise = currentUser?.role === UserRole.ENTERPRISE;
+    const isStudentRequest = offer.type === 'request';
+
+    const canDelete = isAuthor || isAdmin;
+    const canStartAgreement = isEnterprise && isStudentRequest && !isAuthor;
 
     const handleDelete = () => {
         deleteOffer(offer.id);
@@ -40,6 +50,16 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
             title: t('connect.offerDeleted.title'),
             description: t('connect.offerDeleted.description'),
         });
+    };
+
+    const handleStartAgreement = () => {
+        if (!currentUser) return;
+        const newContract = createContractFromOffer(offer, currentUser);
+        toast({
+            title: "Agreement Started",
+            description: `A draft agreement for "${offer.title}" has been created. Please fill in the details.`,
+        });
+        router.push(`/profile/contracts/${newContract.id}`);
     };
     
     const getRoleText = (role: UserRole) => {
@@ -52,6 +72,29 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
     const authorDisplayName = offer.type === 'service' 
         ? (offer.authorAffiliation || offer.authorName) // For services (enterprise), show affiliation first
         : offer.authorName; // For requests, show the person's name
+
+    const renderAction = () => {
+        if (canStartAgreement) {
+            return (
+                <Button onClick={handleStartAgreement} size="sm">
+                    <FileSignature className="mr-2 h-4 w-4" />
+                    Start Agreement
+                </Button>
+            );
+        }
+        if (!isAuthor) {
+             return (
+                <Button asChild size="sm">
+                    <Link href={`mailto:${offer.authorId}?subject=${encodeURIComponent(`Re: Your offer "${offer.title}"`)}`}>
+                        <Mail className="mr-2 h-4 w-4" />
+                        {t('contact')}
+                    </Link>
+                </Button>
+            );
+        }
+        return null;
+    }
+
 
     return (
         <Card className="flex flex-col shadow-lg hover:shadow-2xl hover:scale-[1.03] hover:-translate-y-1 transition-all duration-300 ease-in-out animate-scale-in">
@@ -96,34 +139,30 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
                     <Calendar className="h-3 w-3" />
                     <span>{format(parseISO(offer.createdAt), "MMM d, yyyy")}</span>
                 </div>
-                {isAuthor ? (
-                     <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm">
-                                <Trash2 className="mr-1 h-3 w-3" /> {t('delete')}
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>{t('connect.deleteConfirm.title')}</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                {t('connect.deleteConfirm.description')}
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleDelete}>{t('confirm')}</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                ) : (
-                    <Button asChild size="sm">
-                        <Link href={`mailto:${offer.authorId}?subject=${encodeURIComponent(`Re: Your offer "${offer.title}"`)}`}>
-                            <Mail className="mr-2 h-4 w-4" />
-                            {t('contact')}
-                        </Link>
-                    </Button>
-                )}
+                <div className="flex items-center gap-2">
+                    {renderAction()}
+                    {canDelete && (
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm">
+                                    <Trash2 className="mr-1 h-3 w-3" /> {t('delete')}
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>{t('connect.deleteConfirm.title')}</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                    {t('connect.deleteConfirm.description')}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleDelete}>{t('confirm')}</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )}
+                </div>
             </CardFooter>
         </Card>
     );

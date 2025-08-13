@@ -1,4 +1,5 @@
 
+
 {
   "appName": "Tebessa University Incubator",
   "appNameShort": "Tebessa Uni. Incubator",
@@ -468,10 +469,6 @@
   "scanQr.success.checkedOut": "Successfully checked out from",
   "scanQr.error.attendanceFailed.title": "Attendance Error",
   "scanQr.error.attendanceFailed.description": "Could not log attendance. Please try again.",
-  "scanQr.status.scanning": "Scanning...",
-  "scanQr.status.processing": "Processing...",
-  "scanQr.error.scanProcessError.title": "Scan Error",
-  "scanQr.error.scanProcessError.description": "Could not process image for scanning. Please try again.",
   "scanQr.footerNote": "Ensure the QR code is well-lit and centered in the viewfinder.",
   "scanQr.success.checkedInTitle": "Check-In Successful!",
   "scanQr.success.checkedOutTitle": "Check-Out Successful!",
@@ -620,5 +617,31 @@
   "connect.offerDeleted.title": "Offer Removed",
   "connect.offerDeleted.description": "Your offer has been successfully removed.",
   "connect.deleteConfirm.title": "Delete Offer?",
-  "connect.deleteConfirm.description": "This will permanently remove your offer from the marketplace. This action cannot be undone."
+  "connect.deleteConfirm.description": "This will permanently remove your offer from the marketplace. This action cannot be undone.",
+  "profile.contracts.navLink": "My Contracts",
+  "profile.contracts.title": "My Contracts",
+  "profile.contracts.description": "Manage your agreements with students and enterprises.",
+  "profile.contracts.noContracts": "You do not have any active or past contracts.",
+  "profile.contracts.table.title": "Contract Title",
+  "profile.contracts.table.otherParty": "Other Party",
+  "profile.contracts.table.status": "Status",
+  "profile.contracts.table.lastUpdated": "Last Updated",
+  "profile.contracts.table.actions": "Actions",
+  "profile.contracts.backToList": "Back to Contracts List",
+  "profile.contracts.detail.between": "Agreement between",
+  "profile.contracts.status.pending_enterprise_fill": "Pending Enterprise Details",
+  "profile.contracts.status.pending_student_acceptance": "Pending Student Acceptance",
+  "profile.contracts.status.active": "Active",
+  "profile.contracts.status.payment_pending": "Payment Pending",
+  "profile.contracts.status.completed": "Completed",
+  "profile.contracts.status.rejected": "Rejected",
+  "profile.contracts.status.cancelled": "Cancelled",
+  "profile.contracts.status_desc.pending_enterprise_fill": "The enterprise needs to fill in the final contract details and price.",
+  "profile.contracts.status_desc.pending_student_acceptance": "The student needs to review and accept the enterprise's offer.",
+  "profile.contracts.status_desc.active": "The agreement is active. Once work is complete, both parties should confirm payment.",
+  "profile.contracts.status_desc.payment_pending": "The work is complete. Waiting for both parties to confirm payment.",
+  "profile.contracts.status_desc.completed": "This contract is complete and paid.",
+  "profile.contracts.status_desc.rejected": "This contract was rejected.",
+  "profile.contracts.status_desc.cancelled": "This contract has been cancelled."
 }
+

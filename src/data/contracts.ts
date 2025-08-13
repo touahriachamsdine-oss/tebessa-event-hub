@@ -1,5 +1,5 @@
 
-import type { Contract } from '@/types';
+import type { Contract, Offer, AppUser } from '@/types';
 
 const CONTRACTS_STORAGE_KEY = 'demoContracts';
 
@@ -29,23 +29,27 @@ export const getContractById = (id: string): Contract | undefined => {
     return getContracts().find(c => c.id === id);
 };
 
-export const createContract = (data: Omit<Contract, 'id' | 'createdAt' | 'updatedAt' | 'status' | 'studentPaymentConfirmation' | 'enterprisePaymentConfirmation'>): Contract => {
+export const createContractFromOffer = (offer: Offer, enterprise: AppUser): Contract => {
     const contracts = getContracts();
     const now = new Date().toISOString();
     const newContract: Contract = {
-        ...data,
         id: String(Date.now()),
+        studentId: offer.authorId,
+        enterpriseId: enterprise.email,
+        studentName: offer.authorName,
+        enterpriseName: enterprise.startupAffiliation || enterprise.name,
+        title: offer.title,
+        requestDetails: offer.description,
+        price: offer.price,
+        status: 'pending_enterprise_fill',
         createdAt: now,
         updatedAt: now,
-        status: 'pending_enterprise_fill',
-        studentPaymentConfirmation: false,
-        enterprisePaymentConfirmation: false,
     };
     saveContracts([...contracts, newContract]);
     return newContract;
 };
 
-export const updateContract = (id: string, updates: Partial<Contract>): Contract | undefined => {
+export const updateContract = (id: string, updates: Partial<Omit<Contract, 'id' | 'createdAt'>>): Contract | undefined => {
     const contracts = getContracts();
     const index = contracts.findIndex(c => c.id === id);
     if (index === -1) return undefined;

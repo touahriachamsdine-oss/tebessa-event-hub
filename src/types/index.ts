@@ -54,13 +54,13 @@ export interface AboutUsContent {
 }
 
 export type ContractStatus = 
-  | 'pending_student_request'
   | 'pending_enterprise_fill'
   | 'pending_student_acceptance'
   | 'active'
   | 'payment_pending'
   | 'completed'
-  | 'rejected';
+  | 'rejected'
+  | 'cancelled';
 
 export interface Contract {
     id: string;
@@ -75,10 +75,10 @@ export interface Contract {
     status: ContractStatus;
     createdAt: string; // ISO string
     updatedAt: string; // ISO string
-    studentSignature?: string; // ISO string timestamp of acceptance
-    enterpriseSignature?: string; // ISO string timestamp of acceptance
-    studentPaymentConfirmation: boolean;
-    enterprisePaymentConfirmation: boolean;
+    studentAgreedAt?: string; // ISO string timestamp of acceptance
+    enterpriseAgreedAt?: string; // ISO string timestamp of acceptance
+    studentPaymentConfirmedAt?: string;
+    enterprisePaymentConfirmedAt?: string;
     rejectionReason?: string; // Optional reason for rejection
 }
 

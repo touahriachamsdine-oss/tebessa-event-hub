@@ -1,4 +1,5 @@
 
+
 {
   "appName": "حاضنة اعمال جامعة تبسة",
   "appNameShort": "حاضنة جامعة تبسة",
@@ -468,10 +469,6 @@
   "scanQr.success.checkedOut": "تم تسجيل الخروج بنجاح من",
   "scanQr.error.attendanceFailed.title": "خطأ في الحضور",
   "scanQr.error.attendanceFailed.description": "تعذر تسجيل الحضور. يرجى المحاولة مرة أخرى.",
-  "scanQr.status.scanning": "جاري المسح...",
-  "scanQr.status.processing": "جاري المعالجة...",
-  "scanQr.error.scanProcessError.title": "خطأ في المسح",
-  "scanQr.error.scanProcessError.description": "تعذر معالجة الصورة للمسح. يرجى المحاولة مرة أخرى.",
   "scanQr.footerNote": "تأكد من أن رمز الاستجابة السريعة مضاء جيدًا وفي منتصف نافذة العرض.",
   "scanQr.success.checkedInTitle": "تم تسجيل الدخول بنجاح!",
   "scanQr.success.checkedOutTitle": "تم تسجيل الخروج بنجاح!",
@@ -620,5 +617,31 @@
   "connect.offerDeleted.title": "تمت إزالة العرض",
   "connect.offerDeleted.description": "تمت إزالة عرضك بنجاح.",
   "connect.deleteConfirm.title": "حذف العرض؟",
-  "connect.deleteConfirm.description": "سيؤدي هذا إلى إزالة عرضك بشكل دائم من السوق. لا يمكن التراجع عن هذا الإجراء."
+  "connect.deleteConfirm.description": "سيؤدي هذا إلى إزالة عرضك بشكل دائم من السوق. لا يمكن التراجع عن هذا الإجراء.",
+  "profile.contracts.navLink": "عقودي",
+  "profile.contracts.title": "عقودي",
+  "profile.contracts.description": "إدارة اتفاقياتك مع الطلاب والمؤسسات.",
+  "profile.contracts.noContracts": "ليس لديك أي عقود حالية أو سابقة.",
+  "profile.contracts.table.title": "عنوان العقد",
+  "profile.contracts.table.otherParty": "الطرف الآخر",
+  "profile.contracts.table.status": "الحالة",
+  "profile.contracts.table.lastUpdated": "آخر تحديث",
+  "profile.contracts.table.actions": "الإجراءات",
+  "profile.contracts.backToList": "العودة إلى قائمة العقود",
+  "profile.contracts.detail.between": "اتفاق بين",
+  "profile.contracts.status.pending_enterprise_fill": "بانتظار تفاصيل المؤسسة",
+  "profile.contracts.status.pending_student_acceptance": "بانتظار موافقة الطالب",
+  "profile.contracts.status.active": "نشط",
+  "profile.contracts.status.payment_pending": "بانتظار الدفع",
+  "profile.contracts.status.completed": "مكتمل",
+  "profile.contracts.status.rejected": "مرفوض",
+  "profile.contracts.status.cancelled": "ملغى",
+  "profile.contracts.status_desc.pending_enterprise_fill": "تحتاج المؤسسة إلى ملء تفاصيل العقد النهائية والسعر.",
+  "profile.contracts.status_desc.pending_student_acceptance": "يحتاج الطالب إلى مراجعة عرض المؤسسة والموافقة عليه.",
+  "profile.contracts.status_desc.active": "الاتفاقية نشطة. بمجرد اكتمال العمل، يجب على كلا الطرفين تأكيد الدفع.",
+  "profile.contracts.status_desc.payment_pending": "اكتمل العمل. في انتظار تأكيد الدفع من كلا الطرفين.",
+  "profile.contracts.status_desc.completed": "هذا العقد مكتمل ومدفوع.",
+  "profile.contracts.status_desc.rejected": "تم رفض هذا العقد.",
+  "profile.contracts.status_desc.cancelled": "تم إلغاء هذا العقد."
 }
+

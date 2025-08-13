@@ -1,5 +1,4 @@
 
-
 {
   "appName": "حاضنة اعمال جامعة تبسة",
   "appNameShort": "حاضنة جامعة تبسة",
@@ -656,5 +655,11 @@
   "chat.inputPlaceholder": "اكتب رسالتك...",
   "chat.sendButton": "إرسال",
   "chat.noRoom.title": "غرفة المحادثة غير موجودة",
-  "chat.noRoom.description": "تعذر تحديد غرفة المحادثة الخاصة بك. قد يحدث هذا إذا لم تكن معينًا في كلية."
+  "chat.noRoom.description": "تعذر تحديد غرفة المحادثة الخاصة بك. قد يحدث هذا إذا لم تكن معينًا في كلية.",
+  "connect.hub.description": "اختر طريقة للتواصل مع مجتمعنا.",
+  "connect.hub.marketplace.title": "السوق",
+  "connect.hub.marketplace.description": "اعرض خدماتك أو ابحث عن المساعدة من الطلاب والمحترفين الموهوبين في مجتمعنا.",
+  "connect.hub.chat.title": "دردشة المجتمع",
+  "connect.hub.chat.description": "انضم إلى المحادثات في الوقت الفعلي مع أعضاء من كليتك أو مجموعات أخرى.",
+  "connect.hub.action": "ادخل"
 }

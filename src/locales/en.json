@@ -1,5 +1,4 @@
 
-
 {
   "appName": "Tebessa University Incubator",
   "appNameShort": "Tebessa Uni. Incubator",
@@ -269,7 +268,7 @@
   "كلية العلوم الدقيقة و علوم الطبيعة و الحياة": "Faculty of Exact Sciences and Natural and Life Sciences",
   "registerForm.label.startupAffiliation": "Startup Affiliation (Optional)",
   "registerForm.placeholder.startupAffiliation": "Your startup name",
-  "registerForm.description.startupAffiliation": "If affiliated with a startup, enter its name. If it doesn't exist, it will be created.",
+  "registerForm.description.startupAffiliation": "If you are affiliated with a startup, enter its name. If it doesn't exist, it will be created.",
   "registerForm.label.enterpriseName": "Enterprise Name",
   "registerForm.placeholder.enterpriseName": "Enter your enterprise name",
   "registerForm.description.enterpriseName": "Please enter the name of the enterprise you represent.",
@@ -656,5 +655,11 @@
   "chat.inputPlaceholder": "Type your message...",
   "chat.sendButton": "Send",
   "chat.noRoom.title": "Chat Room Not Found",
-  "chat.noRoom.description": "Could not determine your chat room. This may happen if you are not assigned to a faculty."
+  "chat.noRoom.description": "Could not determine your chat room. This may happen if you are not assigned to a faculty.",
+  "connect.hub.description": "Choose a way to connect with our community.",
+  "connect.hub.marketplace.title": "Marketplace",
+  "connect.hub.marketplace.description": "Offer your services or find help from talented students and professionals in our community.",
+  "connect.hub.chat.title": "Community Chat",
+  "connect.hub.chat.description": "Join real-time conversations with members from your faculty or other groups.",
+  "connect.hub.action": "Enter"
 }

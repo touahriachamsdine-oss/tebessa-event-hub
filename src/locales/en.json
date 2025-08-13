@@ -276,6 +276,7 @@
   "registerForm.userRoles.lab_staff": "Lab Staff",
   "registerForm.userRoles.alumni": "Alumni",
   "registerForm.userRoles.organizer": "Event Organizer",
+  "registerForm.userRoles.enterprise": "Enterprise",
   "auth.alreadyHaveAccount": "Already have an account?",
   "auth.signInLink": "Sign in",
   "loginForm.title": "Welcome Back!",

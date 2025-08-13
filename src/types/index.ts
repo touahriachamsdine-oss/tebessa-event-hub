@@ -4,7 +4,8 @@ export enum UserRole {
   TEACHER = "Teacher",
   LAB_STAFF = "LabStaff",
   ALUMNI = "Alumni",
-  ORGANIZER = "Organizer", // Added ORGANIZER role
+  ORGANIZER = "Organizer",
+  ENTERPRISE = "Enterprise",
   ADMIN = "Admin",
 }
 
@@ -16,7 +17,7 @@ export interface AppUser {
   email: string;
   password?: string; 
   role: UserRole;
-  faculty: string;
+  faculty?: string; // Made optional
   startupAffiliation?: string; 
   startupId?: string; 
   status: 'active' | 'pending_approval' | 'disabled';

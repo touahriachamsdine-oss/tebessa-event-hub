@@ -56,6 +56,8 @@ export default function RegisterForm() {
     },
   });
 
+  const selectedRole = form.watch("role");
+
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
     try {
@@ -89,7 +91,7 @@ export default function RegisterForm() {
         email: values.email,
         password: values.password,
         role: values.role,
-        faculty: values.faculty,
+        faculty: values.role === UserRole.ENTERPRISE ? undefined : values.faculty,
         startupAffiliation: finalStartupAffiliationName || undefined,
         startupId: startupIdToAffiliate,
       };
@@ -263,6 +265,7 @@ export default function RegisterForm() {
                           {role === UserRole.LAB_STAFF && t('registerForm.userRoles.lab_staff')}
                           {role === UserRole.ALUMNI && t('registerForm.userRoles.alumni')}
                           {role === UserRole.ORGANIZER && t('registerForm.userRoles.organizer')}
+                          {role === UserRole.ENTERPRISE && t('registerForm.userRoles.enterprise')}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -271,30 +274,32 @@ export default function RegisterForm() {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="faculty"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('registerForm.label.faculty')}</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder={t('registerForm.placeholder.faculty')} />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {FACULTY_OPTIONS.map((faculty) => (
-                        <SelectItem key={faculty.value} value={faculty.value}>
-                          {t(faculty.value) || faculty.label} 
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            {selectedRole !== UserRole.ENTERPRISE && (
+              <FormField
+                control={form.control}
+                name="faculty"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('registerForm.label.faculty')}</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder={t('registerForm.placeholder.faculty')} />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {FACULTY_OPTIONS.map((faculty) => (
+                          <SelectItem key={faculty.value} value={faculty.value}>
+                            {t(faculty.value) || faculty.label} 
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="startupAffiliation"

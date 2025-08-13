@@ -276,6 +276,7 @@
   "registerForm.userRoles.lab_staff": "مخبري",
   "registerForm.userRoles.alumni": "طالب قديم",
   "registerForm.userRoles.organizer": "منظم فعاليات",
+  "registerForm.userRoles.enterprise": "مؤسسة",
   "auth.alreadyHaveAccount": "هل لديك حساب بالفعل؟",
   "auth.signInLink": "تسجيل الدخول",
   "loginForm.title": "أهلاً بعودتك!",

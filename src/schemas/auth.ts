@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 import { UserRole } from "@/types";
 import { FACULTY_OPTIONS } from "@/constants";
@@ -18,15 +19,22 @@ export const registerSchema = z.object({
   confirmPassword: passwordValidation,
   phoneNumber: z.string().min(10, { message: "Phone number must be at least 10 digits." }).regex(/^\+?[0-9\s-()]*$/, "Invalid phone number format."),
   role: z.nativeEnum(UserRole, { errorMap: () => ({ message: "Please select a role."}) }),
-  faculty: z.string().min(1, { message: "Please select a faculty." }).refine(
-    (value) => FACULTY_OPTIONS.some(option => option.value === value),
-    { message: "Invalid faculty selected." }
-  ),
+  faculty: z.string().optional(),
   startupAffiliation: z.string().optional(),
   // profilePicture: z.any().optional(), // Placeholder for file upload
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match.",
   path: ["confirmPassword"], // Point error to confirmPassword field
+}).refine((data) => {
+    // If the role is NOT Enterprise, the faculty field must be a non-empty string.
+    if (data.role !== UserRole.ENTERPRISE) {
+        return !!data.faculty && data.faculty.length > 0 && FACULTY_OPTIONS.some(option => option.value === data.faculty);
+    }
+    // Otherwise, for Enterprise role, the faculty field is not required.
+    return true;
+}, {
+    message: "Please select a faculty.",
+    path: ["faculty"],
 });
 
 export type RegisterFormData = z.infer<typeof registerSchema>;

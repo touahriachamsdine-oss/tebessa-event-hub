@@ -1,5 +1,4 @@
 
-
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
@@ -81,4 +80,20 @@ export interface Contract {
     studentPaymentConfirmation: boolean;
     enterprisePaymentConfirmation: boolean;
     rejectionReason?: string; // Optional reason for rejection
+}
+
+export type OfferType = 'request' | 'service';
+
+export interface Offer {
+    id: string;
+    type: OfferType;
+    title: string;
+    description: string;
+    price: number;
+    authorId: string; // User's email
+    authorName: string;
+    authorRole: UserRole;
+    authorAffiliation?: string; // Startup or Enterprise name
+    photoUrls?: string[];
+    createdAt: string; // ISO Date String
 }

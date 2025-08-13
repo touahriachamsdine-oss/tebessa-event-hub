@@ -1,0 +1,119 @@
+
+"use client";
+
+import React from 'react';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import Image from 'next/image';
+import { format, parseISO } from 'date-fns';
+import type { Offer, AppUser } from '@/types';
+import { UserRole } from '@/types';
+import { useTranslation } from '@/hooks/useTranslation';
+import { Building, User, Calendar, Trash2 } from 'lucide-react';
+import { deleteOffer } from '@/data/offers';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { useToast } from '@/hooks/use-toast';
+
+interface OfferCardProps {
+    offer: Offer;
+    currentUser: AppUser | null;
+}
+
+export default function OfferCard({ offer, currentUser }: OfferCardProps) {
+    const { t } = useTranslation();
+    const { toast } = useToast();
+    const isAuthor = currentUser?.email === offer.authorId;
+
+    const handleDelete = () => {
+        deleteOffer(offer.id);
+        toast({
+            title: t('connect.offerDeleted.title'),
+            description: t('connect.offerDeleted.description'),
+        });
+    };
+    
+    const getRoleText = (role: UserRole) => {
+        const roleKey = `registerForm.userRoles.${role.toLowerCase()}`;
+        return t(roleKey);
+    }
+    
+    const authorDisplayName = offer.type === 'service' ? offer.authorAffiliation : offer.authorName;
+
+    return (
+        <Card className="flex flex-col shadow-lg hover:shadow-2xl hover:scale-[1.03] hover:-translate-y-1 transition-all duration-300 ease-in-out animate-scale-in">
+            {offer.photoUrls && offer.photoUrls.length > 0 && (
+                <div className="relative w-full h-48">
+                    <Image 
+                        src={offer.photoUrls[0]} 
+                        alt={offer.title} 
+                        layout="fill"
+                        objectFit="cover"
+                        className="rounded-t-2xl"
+                        data-ai-hint="service example"
+                        onError={(e) => { e.currentTarget.src = "https://placehold.co/600x400.png/destructive/white?text=Error"; }}
+                    />
+                </div>
+            )}
+            <CardHeader>
+                <CardTitle className="text-xl text-primary">{offer.title}</CardTitle>
+                <div className="flex items-center text-xs text-muted-foreground pt-1">
+                    {offer.type === 'service' ? <Building className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/> : <User className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>}
+                    <span>{authorDisplayName} ({getRoleText(offer.authorRole)})</span>
+                </div>
+                <CardDescription className="text-foreground/80 line-clamp-4 pt-2 min-h-[90px]">
+                    {offer.description}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow space-y-3">
+                 <div className="text-2xl font-bold text-secondary text-center">
+                    {offer.price} DZD
+                </div>
+            </CardContent>
+            <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
+                <div className="flex items-center gap-1">
+                    <Calendar className="h-3 w-3" />
+                    <span>{format(parseISO(offer.createdAt), "MMM d, yyyy")}</span>
+                </div>
+                {isAuthor ? (
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="sm">
+                                <Trash2 className="mr-1 h-3 w-3" /> {t('delete')}
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>{t('connect.deleteConfirm.title')}</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                {t('connect.deleteConfirm.description')}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete}>{t('confirm')}</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                ) : (
+                    <Button asChild size="sm">
+                        <Link href={`mailto:${offer.authorId}?subject=${encodeURIComponent(`Re: Your offer "${offer.title}"`)}`}>
+                            <Mail className="mr-2 h-4 w-4" />
+                            {t('contact')}
+                        </Link>
+                    </Button>
+                )}
+            </CardFooter>
+        </Card>
+    );
+}
+

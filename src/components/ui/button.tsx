@@ -6,26 +6,25 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-medium ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default:
-          "bg-card text-primary shadow-[var(--clay-shadow-extrude)] hover:shadow-[var(--clay-shadow-extrude-hover)] active:shadow-[var(--clay-shadow-inset)] active:bg-card/90 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         destructive:
-          "bg-card text-destructive shadow-[var(--clay-shadow-extrude)] hover:shadow-[var(--clay-shadow-extrude-hover)] active:shadow-[var(--clay-shadow-inset)] active:bg-card/90 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out",
-        outline: 
-          "bg-card text-primary shadow-[var(--clay-shadow-extrude)] hover:shadow-[var(--clay-shadow-extrude-hover)] active:shadow-[var(--clay-shadow-inset)] active:bg-card/90 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline:
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-card text-secondary shadow-[var(--clay-shadow-extrude)] hover:shadow-[var(--clay-shadow-extrude-hover)] active:shadow-[var(--clay-shadow-inset)] active:bg-card/90 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out",
-        ghost: "text-primary border-transparent hover:bg-accent hover:text-accent-foreground active:bg-accent/90 shadow-none transition-colors duration-150",
-        link: "text-primary underline-offset-4 hover:underline border-transparent shadow-none transition-colors duration-150",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        ghost: "hover:bg-accent hover:text-accent-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-12 px-6 py-3 text-base",
-        sm: "h-10 rounded-full px-4 text-sm",
-        lg: "h-14 rounded-full px-10 text-lg",
-        icon: "h-12 w-12 rounded-full",
+        default: "h-10 px-4 py-2",
+        sm: "h-9 rounded-md px-3",
+        lg: "h-11 rounded-md px-8",
+        icon: "h-10 w-10",
       },
     },
     defaultVariants: {

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info, Loader2 } from "lucide-react";
@@ -130,23 +130,23 @@ export default function AdminPage() {
             style={{ animationDelay: `${index * 0.1}s` }}
           >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-xl font-medium text-primary">{t(section.titleKey)}</CardTitle>
+              <CardTitle>{t(section.titleKey)}</CardTitle>
               <section.icon className="h-6 w-6 text-muted-foreground" />
             </CardHeader>
             <CardContent className="flex-grow">
-              <p className="text-sm text-foreground/70 mb-4">{t(section.descriptionKey)}</p>
+              <CardDescription>{t(section.descriptionKey)}</CardDescription>
             </CardContent>
-            <CardContent> 
+            <CardFooter> 
               <Button asChild variant="secondary" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
                 <Link href={section.href}>{t('admin.goTo', { sectionName: t(section.titleKey) })}</Link>
               </Button>
-            </CardContent>
+            </CardFooter>
           </Card>
         ))}
       </div>
        <Card className="mt-12 shadow-xl animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{ animationDelay: `${adminSectionsData.length * 0.1}s` }}>
         <CardHeader>
-          <CardTitle className="text-2xl font-bold text-primary">{t('admin.quickOverview.title')}</CardTitle>
+          <CardTitle>{t('admin.quickOverview.title')}</CardTitle>
           <CardDescription>{t('admin.quickOverview.description')}</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
@@ -157,7 +157,7 @@ export default function AdminPage() {
               style={{ animationDelay: `${index * 0.05}s` }}
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
+                <CardTitle>{stat.title}</CardTitle>
                 <stat.icon className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>

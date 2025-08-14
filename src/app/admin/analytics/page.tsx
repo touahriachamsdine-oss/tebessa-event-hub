@@ -47,8 +47,8 @@ export default function AnalyticsHubPage() {
           <div className="flex items-center gap-4">
             <BarChart3 className="h-8 w-8 text-primary" />
             <div>
-              <CardTitle className="text-3xl font-bold text-primary">{t('admin.analytics.title')}</CardTitle>
-              <CardDescription className="text-foreground/80">
+              <CardTitle>{t('admin.analytics.title')}</CardTitle>
+              <CardDescription>
                 {t('admin.analytics.description')}
               </CardDescription>
             </div>
@@ -63,7 +63,7 @@ export default function AnalyticsHubPage() {
             ].map((stat, index) => (
               <Card key={stat.titleKey} className="animate-scale-in hover:shadow-lg hover:scale-[1.03] hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: `${index*0.1}s`}}>
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">{t(stat.titleKey)}</CardTitle>
+                  <CardTitle>{t(stat.titleKey)}</CardTitle>
                   <stat.icon className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
@@ -172,8 +172,8 @@ export default function AnalyticsHubPage() {
           <Card className="mt-8 shadow-lg animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.7s'}}>
             <CardHeader className="items-center">
                 <FileText className="h-12 w-12 text-primary" />
-                <CardTitle className="text-xl font-semibold text-primary">{t('admin.analytics.customReportsTitle')}</CardTitle>
-                <CardDescription className="text-center">{t('admin.analytics.customReportsDesc')}</CardDescription>
+                <CardTitle>{t('admin.analytics.customReportsTitle')}</CardTitle>
+                <CardDescription>{t('admin.analytics.customReportsDesc')}</CardDescription>
             </CardHeader>
             <CardContent className="text-center">
                 <p className="text-muted-foreground max-w-md mx-auto">

@@ -45,7 +45,7 @@ export default function Header() {
         setNotifications([]);
         setHasUnread(false);
     }
-  }, [loggedInUser]);
+  }, [loggedInUser?.email]);
 
   React.useEffect(() => {
     const updateAuthState = () => {

@@ -106,10 +106,10 @@ export default function AdminPage() {
   }, []);
 
   const quickStatsData = React.useMemo(() => [
-    { titleKey: "admin.quickStats.totalUsers.title", value: String(stats.totalUsers), icon: Users, changeKey: "admin.quickStats.totalUsers.change" },
-    { titleKey: "admin.quickStats.activeEvents.title", value: String(stats.activeEvents), icon: Calendar, changeKey: "admin.quickStats.activeEvents.change" },
-    { titleKey: "admin.quickStats.pendingApprovals.title", value: String(stats.pendingApprovals), icon: Bell, changeKey: "admin.quickStats.pendingApprovals.change" },
-    { titleKey: "admin.quickStats.totalCheckIns.title", value: String(stats.totalCheckIns), icon: Percent, changeKey: "admin.quickStats.totalCheckIns.change" },
+    { title: t("admin.quickStats.totalUsers.title"), value: String(stats.totalUsers), icon: Users, description: t("admin.quickStats.totalUsers.change") },
+    { title: t("admin.quickStats.activeEvents.title"), value: String(stats.activeEvents), icon: Calendar, description: t("admin.quickStats.activeEvents.change") },
+    { title: t("admin.quickStats.pendingApprovals.title"), value: String(stats.pendingApprovals), icon: Bell, description: t("admin.quickStats.pendingApprovals.change") },
+    { title: t("admin.quickStats.totalCheckIns.title"), value: String(stats.totalCheckIns), icon: Percent, description: t("admin.quickStats.totalCheckIns.change") },
   ], [stats, t]);
 
 
@@ -152,12 +152,12 @@ export default function AdminPage() {
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {quickStatsData.map((stat, index) => (
             <Card 
-              key={stat.titleKey} 
+              key={stat.title} 
               className="shadow-md hover:shadow-lg hover:border-primary/30 transition-all duration-300 ease-in-out animate-scale-in hover:scale-[1.02] hover:-translate-y-1"
               style={{ animationDelay: `${index * 0.05}s` }}
             >
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">{t(stat.titleKey)}</CardTitle>
+                <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
                 <stat.icon className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
@@ -166,7 +166,7 @@ export default function AdminPage() {
                 ) : (
                   <div className="text-2xl font-bold text-primary">{stat.value}</div>
                 )}
-                <p className="text-xs text-muted-foreground">{t(stat.changeKey)}</p>
+                <p className="text-xs text-muted-foreground">{stat.description}</p>
               </CardContent>
             </Card>
           ))}

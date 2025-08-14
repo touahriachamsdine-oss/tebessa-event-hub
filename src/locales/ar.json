@@ -651,9 +651,9 @@
   "chat.pageDescription": "تواصل وتعاون مع زملائك.",
   "chat.loginRequired.title": "تسجيل الدخول مطلوب",
   "chat.loginRequired.description": "يرجى تسجيل الدخول للوصول إلى محادثة المجتمع.",
-  "chat.adminRoomName": "محادثة المسؤولين",
+  "chat.adminRoomName": "مجموعة المسؤولين",
   "chat.generalRoomName": "محادثة عامة",
-  "chat.roomDescription": "أنت في غرفة محادثة {{roomName}}.",
+  "chat.roomDescription": "أنت في مجموعة {{roomName}}.",
   "chat.inputPlaceholder": "اكتب رسالتك...",
   "chat.sendButton": "إرسال",
   "chat.noRoom.title": "غرفة المحادثة غير موجودة",
@@ -667,5 +667,10 @@
   "chat.selectRoom.title": "اختر غرفة محادثة",
   "chat.selectRoom.description": "كمسؤول، يمكنك الانضمام إلى أي من غرف المحادثة المتاحة.",
   "chat.backToRooms": "العودة إلى الغرف",
-  "chat.noMessages": "لا توجد رسائل في هذه الغرفة بعد. كن أول من يقول شيئًا!"
+  "chat.noMessages": "لا توجد رسائل في هذه الغرفة بعد. كن أول من يقول شيئًا!",
+  "chat.groupsTitle": "المجموعات",
+  "chat.selectGroupPrompt": "اختر مجموعة لبدء المحادثة.",
+  "chat.channel.chat": "محادثة",
+  "chat.channel.announcements": "إعلانات",
+  "chat.announcementsReadOnly": "يمكن للمسؤولين فقط النشر في هذه القناة."
 }

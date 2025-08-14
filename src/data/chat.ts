@@ -5,16 +5,16 @@ const CHAT_MESSAGES_STORAGE_KEY = 'demoChatMessages';
 const initialSampleMessages: ChatMessage[] = [
     {
         id: 'msg-admin-1',
-        roomId: 'admin_chat',
+        roomId: 'admin_chat-announcements',
         authorId: 'ironchamse@gmail.com',
         authorName: 'Chamseddine Iron',
         authorRole: 'Admin',
-        content: 'Welcome to the admin chat room! This is a private channel for administrators.',
+        content: 'Welcome to the admin announcements channel! This is a private channel for administrators to post important updates.',
         timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
     },
     {
         id: 'msg-faculty-1',
-        roomId: 'معهد العلوم و تكنلوجيا',
+        roomId: 'معهد العلوم و تكنلوجيا-chat',
         authorId: 'youssef.b@example.com',
         authorName: 'Youssef Brahimi',
         authorRole: 'Teacher',

@@ -651,9 +651,9 @@
   "chat.pageDescription": "Connect and collaborate with your peers.",
   "chat.loginRequired.title": "Login Required",
   "chat.loginRequired.description": "Please log in to access the community chat.",
-  "chat.adminRoomName": "Admin Chat",
+  "chat.adminRoomName": "Admin Group",
   "chat.generalRoomName": "General Chat",
-  "chat.roomDescription": "You are in the {{roomName}} chat room.",
+  "chat.roomDescription": "You are in the {{roomName}} group.",
   "chat.inputPlaceholder": "Type your message...",
   "chat.sendButton": "Send",
   "chat.noRoom.title": "Chat Room Not Found",
@@ -667,5 +667,10 @@
   "chat.selectRoom.title": "Select a Chat Room",
   "chat.selectRoom.description": "As an administrator, you can join any of the available chat rooms.",
   "chat.backToRooms": "Back to Rooms",
-  "chat.noMessages": "No messages in this room yet. Be the first to say something!"
+  "chat.noMessages": "No messages in this room yet. Be the first to say something!",
+  "chat.groupsTitle": "Groups",
+  "chat.selectGroupPrompt": "Select a group to start chatting.",
+  "chat.channel.chat": "Chat",
+  "chat.channel.announcements": "Announcements",
+  "chat.announcementsReadOnly": "Only administrators can post in this channel."
 }

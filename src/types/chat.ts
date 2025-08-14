@@ -2,7 +2,7 @@ import type { UserRole } from ".";
 
 export interface ChatMessage {
   id: string;
-  roomId: string; // e.g., faculty name or 'admin_chat'
+  roomId: string; // e.g., 'faculty_id-chat' or 'faculty_id-announcements'
   authorId: string; // user's email
   authorName: string;
   authorRole: UserRole;
@@ -11,7 +11,7 @@ export interface ChatMessage {
 }
 
 export interface ChatRoom {
-  id: string;
+  id: string; // The base ID, e.g., faculty name or 'admin_chat'
   name: string;
   description?: string;
 }

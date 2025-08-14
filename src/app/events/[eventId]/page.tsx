@@ -5,14 +5,16 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff } from "lucide-react";
+import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { notFound, useParams } from "next/navigation"; 
-import type { Event } from "@/types/event"; 
+import type { Event, AppUser } from "@/types"; 
 import { getEventById as fetchEventById } from "@/data/events"; 
 import { format } from "date-fns";
 import React, { useEffect, useState } from 'react'; 
-import { useTranslation } from "@/hooks/useTranslation"; 
+import { useTranslation } from "@/hooks/useTranslation";
+import { isUserRegistered, addRegistration, removeRegistration } from "@/data/registrations";
+import { useToast } from "@/hooks/use-toast";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -21,10 +23,49 @@ export default function EventDetailPage() {
   const params = useParams();
   const eventId = params.eventId as string;
   const { t } = useTranslation();
+  const { toast } = useToast();
+  
   const [event, setEvent] = useState<Event | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const [isRegistered, setIsRegistered] = useState(false);
 
-  // Helper function to format HH:MM time to AM/PM
+  useEffect(() => {
+    const userStr = localStorage.getItem('loggedInUser');
+    if (userStr) {
+      setCurrentUser(JSON.parse(userStr));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (eventId) {
+      const fetchedEvent = fetchEventById(eventId);
+      if (fetchedEvent) {
+        setEvent(fetchedEvent);
+        if (currentUser) {
+          setIsRegistered(isUserRegistered(currentUser.email, eventId));
+        }
+      } else {
+        notFound();
+      }
+      setIsLoading(false);
+    }
+  }, [eventId, currentUser]);
+
+  const handleRegister = () => {
+    if (!currentUser || !event) return;
+    addRegistration(currentUser.email, event);
+    setIsRegistered(true);
+    toast({ title: "Registration Successful", description: `You are now registered for "${event.title}".` });
+  };
+
+  const handleUnregister = () => {
+    if (!currentUser || !event) return;
+    removeRegistration(currentUser.email, event.id);
+    setIsRegistered(false);
+    toast({ title: "Unregistered", description: `You are no longer registered for "${event.title}".` });
+  };
+
   const formatTimeToAMPM = (timeStr: string | undefined): string => {
     if (!timeStr) return t('general.na');
     const [hours, minutes] = timeStr.split(':');
@@ -34,7 +75,6 @@ export default function EventDetailPage() {
     return `${formattedHours}:${minutes} ${ampm}`;
   };
 
-  // Helper function to format YYYY-MM-DD date string
   const formatDateDisplay = (dateStr: string | undefined): string => {
     if (!dateStr) return t('general.na');
     try {
@@ -45,26 +85,11 @@ export default function EventDetailPage() {
     }
   };
 
-  useEffect(() => {
-    if (eventId) {
-      const fetchedEvent = fetchEventById(eventId);
-      if (fetchedEvent) {
-        setEvent(fetchedEvent);
-      } else {
-        notFound();
-      }
-      setIsLoading(false);
-    }
-  }, [eventId]);
-
   if (isLoading) {
-    // You can add a loader here if needed
     return <div>Loading...</div>;
   }
 
   if (!event) {
-    // This should ideally be handled by notFound() before this point,
-    // but as a fallback:
     return notFound();
   }
 
@@ -146,8 +171,21 @@ export default function EventDetailPage() {
             <p className="mt-4 text-xs text-muted-foreground">{t('eventDetail.qrCodeDataLabel')}: {qrCodeData}</p>
           </div>
         </CardContent>
-        <CardFooter className="mt-4">
-          {/* Additional actions can be placed here, e.g., "Add to Calendar" */}
+        <CardFooter className="mt-4 justify-center">
+          {currentUser ? (
+            isRegistered ? (
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-green-600 flex items-center gap-2"><CheckCircle className="h-5 w-5"/> You are registered for this event.</p>
+                <Button variant="outline" onClick={handleUnregister} className="w-full sm:w-auto">Unregister</Button>
+              </div>
+            ) : (
+              <Button onClick={handleRegister} className="w-full sm:w-auto">Register for Event</Button>
+            )
+          ) : (
+            <Button asChild>
+              <Link href="/auth/login">Login to Register</Link>
+            </Button>
+          )}
         </CardFooter>
       </Card>
     </div>

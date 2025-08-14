@@ -1,21 +1,23 @@
 
-
 "use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare } from "lucide-react"; // Added FileText & MessageSquare
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare, Bell } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React from "react";
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Image from "next/image";
+import type { AppUser, Notification } from "@/types";
 import { UserRole } from "@/types";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { ThemeToggle } from "./ThemeToggle"; 
 import { useTranslation } from "@/hooks/useTranslation";
-
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { getNotifications, markAllNotificationsAsRead } from "@/data/notifications";
+import { formatDistanceToNow } from "date-fns";
 
 interface LoggedInUser {
   email: string;
@@ -31,23 +33,30 @@ export default function Header() {
   const [loggedInUser, setLoggedInUser] = React.useState<LoggedInUser | null>(null);
   const [profileImageUrl, setProfileImageUrl] = React.useState<string | null>(null);
   const [authCheckCompleted, setAuthCheckCompleted] = React.useState(false);
+  const [notifications, setNotifications] = React.useState<Notification[]>([]);
+  const [hasUnread, setHasUnread] = React.useState(false);
+
+  const updateNotifications = React.useCallback(() => {
+    if (loggedInUser) {
+        const userNotifications = getNotifications(loggedInUser.email);
+        setNotifications(userNotifications);
+        setHasUnread(userNotifications.some(n => !n.isRead));
+    } else {
+        setNotifications([]);
+        setHasUnread(false);
+    }
+  }, [loggedInUser]);
 
   React.useEffect(() => {
     const updateAuthState = () => {
       try {
         const userStr = localStorage.getItem('loggedInUser');
-        if (userStr) {
-          const parsedUser: LoggedInUser = JSON.parse(userStr);
-          setLoggedInUser(parsedUser);
-        } else {
-          setLoggedInUser(null);
-        }
+        const user = userStr ? JSON.parse(userStr) : null;
+        setLoggedInUser(user);
+
         const savedImage = localStorage.getItem('profilePictureUrl');
-        if (savedImage) {
-          setProfileImageUrl(savedImage);
-        } else {
-          setProfileImageUrl(null);
-        }
+        setProfileImageUrl(savedImage);
+        
       } catch (error) {
         console.error("Failed to parse data from localStorage", error);
         localStorage.removeItem('loggedInUser');
@@ -67,15 +76,20 @@ export default function Header() {
         setProfileImageUrl(savedImage);
     };
     window.addEventListener('profileUpdated', handleProfileUpdate);
+    window.addEventListener('notificationsUpdated', updateNotifications);
 
 
     return () => {
         window.removeEventListener('authChange', updateAuthState);
         window.removeEventListener('storage', updateAuthState);
         window.removeEventListener('profileUpdated', handleProfileUpdate);
+        window.removeEventListener('notificationsUpdated', updateNotifications);
     };
-
-  }, []);
+  }, [updateNotifications]);
+  
+  React.useEffect(() => {
+    updateNotifications();
+  }, [loggedInUser, updateNotifications]);
 
   const handleLogout = () => {
     localStorage.removeItem('loggedInUser');
@@ -89,6 +103,13 @@ export default function Header() {
     router.push('/auth/login');
     window.dispatchEvent(new CustomEvent('authChange'));
   };
+  
+  const handleMarkAllRead = () => {
+    if (loggedInUser) {
+        markAllNotificationsAsRead(loggedInUser.email);
+        updateNotifications();
+    }
+  }
 
   const navItems = [
     { href: "/", labelKey: "home" },
@@ -127,8 +148,36 @@ export default function Header() {
     </Link>
   );
 
+  const NotificationBell = () => (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="icon" className="relative transform hover:scale-110 hover:-translate-y-px transition-transform duration-150 ease-in-out">
+          <Bell className="h-5 w-5" />
+          {hasUnread && <span className="absolute top-1 right-1 flex h-2 w-2 rounded-full bg-destructive" />}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-80">
+        <div className="flex justify-between items-center mb-2">
+            <h4 className="font-medium text-sm">Notifications</h4>
+            <Button variant="link" size="sm" onClick={handleMarkAllRead} disabled={!hasUnread}>Mark all as read</Button>
+        </div>
+        <div className="space-y-2">
+          {notifications.length > 0 ? notifications.map(n => (
+             <Link key={n.id} href={n.href} className="block p-2 rounded-md hover:bg-muted -mx-2">
+                <p className={`text-sm ${!n.isRead ? 'font-bold' : ''}`}>{n.message}</p>
+                <p className="text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.timestamp), { addSuffix: true })}</p>
+             </Link>
+          )) : (
+            <p className="text-sm text-muted-foreground text-center py-4">You have no new notifications.</p>
+          )}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+
   const UserActionsDesktop = () => (
     <>
+       <NotificationBell />
        <UserProfileIcon />
        {loggedInUser?.role === UserRole.ADMIN && (
          <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">

@@ -69,41 +69,27 @@ export default function AdminPage() {
   const [isLoadingStats, setIsLoadingStats] = useState(true);
 
   useEffect(() => {
-    const users = getUsers();
-    const events = getEvents();
-    const startups = getStartups();
-    const attendanceRecords = getAttendanceRecords();
-
-    const pendingUserApprovals = users.filter(u => u.status === 'pending_approval').length;
-    const pendingStartupApprovals = startups.filter(s => s.status === 'pending_approval').length;
-    
-    const totalCheckInsCount = attendanceRecords.filter(r => r.status === 'checked_in').length;
-
-    setStats({
-      totalUsers: users.length,
-      activeEvents: events.length,
-      pendingApprovals: pendingUserApprovals + pendingStartupApprovals,
-      totalCheckIns: totalCheckInsCount,
-    });
-    setIsLoadingStats(false);
-
-    // Listen for data updates to re-fetch stats
     const handleDataUpdate = () => {
-        const updatedUsers = getUsers();
-        const updatedEvents = getEvents();
-        const updatedStartups = getStartups();
-        const updatedAttendanceRecords = getAttendanceRecords();
-        const updatedPendingUserApprovals = updatedUsers.filter(u => u.status === 'pending_approval').length;
-        const updatedPendingStartupApprovals = updatedStartups.filter(s => s.status === 'pending_approval').length;
-        const updatedTotalCheckInsCount = updatedAttendanceRecords.filter(r => r.status === 'checked_in').length;
+        const users = getUsers();
+        const events = getEvents();
+        const startups = getStartups();
+        const attendanceRecords = getAttendanceRecords();
+
+        const pendingUserApprovals = users.filter(u => u.status === 'pending_approval').length;
+        const pendingStartupApprovals = startups.filter(s => s.status === 'pending_approval').length;
+        
+        const totalCheckInsCount = attendanceRecords.filter(r => r.status === 'checked_in').length;
 
         setStats({
-            totalUsers: updatedUsers.length,
-            activeEvents: updatedEvents.length,
-            pendingApprovals: updatedPendingUserApprovals + updatedPendingStartupApprovals,
-            totalCheckIns: updatedTotalCheckInsCount,
+            totalUsers: users.length,
+            activeEvents: events.length,
+            pendingApprovals: pendingUserApprovals + pendingStartupApprovals,
+            totalCheckIns: totalCheckInsCount,
         });
+        setIsLoadingStats(false);
     };
+
+    handleDataUpdate();
 
     window.addEventListener('usersUpdated', handleDataUpdate);
     window.addEventListener('eventsUpdated', handleDataUpdate);

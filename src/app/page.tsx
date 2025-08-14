@@ -7,10 +7,44 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Users } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
-// import AnimatedText from "@/components/layout/AnimatedText"; // Removed import
+import React, { useState, useEffect } from "react";
+import type { Event } from "@/types/event";
+import { getEvents } from "@/data/events";
+import EventCard from "@/components/events/EventCard";
+import { format } from "date-fns";
 
 export default function Home() {
   const { t } = useTranslation();
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    const allEvents = getEvents();
+    const sortedUpcoming = allEvents
+      .filter(event => new Date(event.date) >= new Date())
+      .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(0, 3);
+    setUpcomingEvents(sortedUpcoming);
+  }, []);
+  
+  const formatTimeToAMPM = React.useCallback((timeStr: string | undefined): string => {
+    if (!timeStr) return t('general.na');
+    const [hours, minutes] = timeStr.split(':');
+    const h = parseInt(hours, 10);
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    const formattedHours = h % 12 || 12;
+    return `${formattedHours}:${minutes} ${ampm}`;
+  }, [t]);
+
+  const formatDateDisplay = React.useCallback((dateStr: string | undefined): string => {
+    if (!dateStr) return t('general.na');
+    try {
+      return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+    } catch (error) {
+      console.error("Error formatting date:", dateStr, error);
+      return dateStr;
+    }
+  }, [t]);
+
 
   return (
     <div className="space-y-12">
@@ -41,7 +75,25 @@ export default function Home() {
         </Card>
       </section>
 
-      <section className="grid md:grid-cols-2 gap-8 items-center animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
+      {upcomingEvents.length > 0 && (
+         <section className="py-12 animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
+            <h2 className="text-3xl font-semibold text-primary text-center mb-8">Upcoming Events</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {upcomingEvents.map((event, index) => (
+                    <div key={event.id} style={{ animationDelay: `${index * 0.1}s` }} className="animate-subtle-slide-in-up">
+                        <EventCard 
+                            event={event} 
+                            formattedDate={formatDateDisplay(event.date)}
+                            formattedTime={formatTimeToAMPM(event.time)}
+                            t={t}
+                        />
+                    </div>
+                ))}
+            </div>
+         </section>
+      )}
+
+      <section className="grid md:grid-cols-2 gap-8 items-center animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
         <Card>
           <CardContent className="p-6">
             <Image
@@ -76,7 +128,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-12 text-center animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
+      <section className="py-12 text-center animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
          <Card className="max-w-2xl mx-auto">
             <CardHeader>
               <CardTitle className="text-primary">{t('joinCommunityTitle')}</CardTitle>

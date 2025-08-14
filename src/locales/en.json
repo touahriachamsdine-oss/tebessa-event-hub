@@ -452,6 +452,8 @@
   "scanQr.cameraError.notFound.description": "No camera was found on your device. Please connect a camera and try again.",
   "scanQr.cameraError.generic.title": "Camera Error",
   "scanQr.cameraError.generic.description": "Could not access the camera",
+  "scanQr.cameraError.scanProcessError.title": "Scan Error",
+  "scanQr.cameraError.scanProcessError.description": "Could not process image for QR scanning.",
   "scanQr.video.permissionRequired": "Camera Access Required",
   "scanQr.video.enablePermission": "Please enable camera permissions.",
   "scanQr.video.initializing": "Initializing camera...",
@@ -661,5 +663,9 @@
   "connect.hub.marketplace.description": "Offer your services or find help from talented students and professionals in our community.",
   "connect.hub.chat.title": "Community Chat",
   "connect.hub.chat.description": "Join real-time conversations with members from your faculty or other groups.",
-  "connect.hub.action": "Enter"
+  "connect.hub.action": "Enter",
+  "chat.selectRoom.title": "Select a Chat Room",
+  "chat.selectRoom.description": "As an administrator, you can join any of the available chat rooms.",
+  "chat.backToRooms": "Back to Rooms",
+  "chat.noMessages": "No messages in this room yet. Be the first to say something!"
 }

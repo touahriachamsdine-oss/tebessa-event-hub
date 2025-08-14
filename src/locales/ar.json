@@ -452,6 +452,8 @@
   "scanQr.cameraError.notFound.description": "لم يتم العثور على كاميرا على جهازك. يرجى توصيل كاميرا والمحاولة مرة أخرى.",
   "scanQr.cameraError.generic.title": "خطأ في الكاميرا",
   "scanQr.cameraError.generic.description": "تعذر الوصول إلى الكاميرا",
+  "scanQr.cameraError.scanProcessError.title": "خطأ في المسح",
+  "scanQr.cameraError.scanProcessError.description": "تعذر معالجة الصورة لمسح QR.",
   "scanQr.video.permissionRequired": "الوصول إلى الكاميرا مطلوب",
   "scanQr.video.enablePermission": "يرجى تمكين أذونات الكاميرا.",
   "scanQr.video.initializing": "جاري تهيئة الكاميرا...",
@@ -661,5 +663,9 @@
   "connect.hub.marketplace.description": "اعرض خدماتك أو ابحث عن المساعدة من الطلاب والمحترفين الموهوبين في مجتمعنا.",
   "connect.hub.chat.title": "دردشة المجتمع",
   "connect.hub.chat.description": "انضم إلى المحادثات في الوقت الفعلي مع أعضاء من كليتك أو مجموعات أخرى.",
-  "connect.hub.action": "ادخل"
+  "connect.hub.action": "ادخل",
+  "chat.selectRoom.title": "اختر غرفة محادثة",
+  "chat.selectRoom.description": "كمسؤول، يمكنك الانضمام إلى أي من غرف المحادثة المتاحة.",
+  "chat.backToRooms": "العودة إلى الغرف",
+  "chat.noMessages": "لا توجد رسائل في هذه الغرفة بعد. كن أول من يقول شيئًا!"
 }

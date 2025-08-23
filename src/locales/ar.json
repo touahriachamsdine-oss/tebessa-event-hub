@@ -53,6 +53,8 @@
   "admin.sections.aboutUsManagement.description": "تحديث محتوى وصور صفحة 'من نحن'.",
   "admin.sections.systemSettings.title": "إعدادات النظام",
   "admin.sections.systemSettings.description": "تكوين إعدادات ومعلمات التطبيق العامة.",
+  "admin.sections.certificateGeneration.title": "إنشاء الشهادات",
+  "admin.sections.certificateGeneration.description": "إنشاء وطباعة شهادات الحضانة الرسمية.",
   "admin.quickOverview.title": "نظرة عامة سريعة",
   "admin.quickOverview.description": "إحصائيات عالية المستوى في لمحة",
   "admin.quickStats.totalUsers.title": "إجمالي المستخدمين",

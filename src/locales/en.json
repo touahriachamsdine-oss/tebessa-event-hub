@@ -53,6 +53,8 @@
   "admin.sections.aboutUsManagement.description": "Update the 'About Us' page content and images.",
   "admin.sections.systemSettings.title": "System Settings",
   "admin.sections.systemSettings.description": "Configure application settings and parameters.",
+  "admin.sections.certificateGeneration.title": "Certificate Generation",
+  "admin.sections.certificateGeneration.description": "Generate and print official incubation certificates.",
   "admin.quickOverview.title": "Quick Overview",
   "admin.quickOverview.description": "High-level statistics at a glance",
   "admin.quickStats.totalUsers.title": "Total Users",

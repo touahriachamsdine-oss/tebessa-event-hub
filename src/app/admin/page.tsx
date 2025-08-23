@@ -4,7 +4,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info, Loader2 } from "lucide-react";
+import { Users, BarChart3, Settings, Building, CalendarCog, ListChecks, Calendar, Bell, Percent, Info, Loader2, Award } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import React, { useState, useEffect } from 'react';
 import { getUsers } from '@/data/users';
@@ -36,6 +36,12 @@ const adminSectionsData = [
     descriptionKey: "admin.sections.attendanceRecords.description",
     href: "/admin/attendance",
     icon: ListChecks,
+  },
+   {
+    titleKey: "admin.sections.certificateGeneration.title",
+    descriptionKey: "admin.sections.certificateGeneration.description",
+    href: "/admin/certificates",
+    icon: Award,
   },
   {
     titleKey: "admin.sections.analyticsHub.title",
@@ -146,7 +152,9 @@ export default function AdminPage() {
       </div>
        <Card className="mt-12 shadow-xl animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{ animationDelay: `${adminSectionsData.length * 0.1}s` }}>
         <CardHeader>
-          <CardTitle>{t('admin.quickOverview.title')}</CardTitle>
+          <CardTitle>
+            {t('admin.quickOverview.title')}
+          </CardTitle>
           <CardDescription>{t('admin.quickOverview.description')}</CardDescription>
         </CardHeader>
         <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">

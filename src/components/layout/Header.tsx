@@ -3,10 +3,10 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger, SheetClose } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare, Bell } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import React from "react";
+import React, { useCallback } from "react";
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import Image from "next/image";
@@ -36,7 +36,7 @@ export default function Header() {
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [hasUnread, setHasUnread] = React.useState(false);
 
-  const updateNotifications = React.useCallback(() => {
+  const updateNotifications = useCallback(() => {
     if (loggedInUser) {
         const userNotifications = getNotifications(loggedInUser.email);
         setNotifications(userNotifications);
@@ -248,6 +248,10 @@ export default function Header() {
               </Button>
             </SheetTrigger>
             <SheetContent side="right" className="w-[280px] bg-card">
+              <SheetHeader>
+                <SheetTitle className="text-lg font-semibold text-primary">{t('appNameShort')}</SheetTitle>
+                <SheetDescription className="sr-only">Mobile navigation menu</SheetDescription>
+              </SheetHeader>
               <nav className="flex flex-col space-y-2 mt-8">
                 {loggedInUser && (
                     <SheetClose asChild>

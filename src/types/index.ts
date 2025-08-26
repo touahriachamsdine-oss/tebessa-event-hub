@@ -18,6 +18,12 @@ export interface AppUser {
   password?: string; 
   role: UserRole;
   faculty?: string; // Made optional
+  academicYear?: 'first' | 'second' | 'third';
+  dob?: string; // Date of Birth
+  pob?: string; // Place of Birth
+  registrationNumber?: string;
+  rank?: string;
+  specialization?: string;
   startupAffiliation?: string; 
   startupId?: string; 
   status: 'active' | 'pending_approval' | 'disabled';

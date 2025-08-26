@@ -21,12 +21,17 @@ export const registerSchema = z.object({
   role: z.nativeEnum(UserRole, { errorMap: () => ({ message: "Please select a role."}) }),
   faculty: z.string().optional(),
   startupAffiliation: z.string().optional(),
+  registrationNumber: z.string().optional(),
+  rank: z.string().optional(),
+  specialization: z.string().optional(),
+  academicYear: z.enum(['first', 'second', 'third']).optional(),
+  dob: z.string().optional(),
+  pob: z.string().optional(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match.",
   path: ["confirmPassword"],
 }).refine((data) => {
     if (data.role === UserRole.ENTERPRISE) {
-      // For enterprise, startupAffiliation (as Enterprise Name) is required.
       return !!data.startupAffiliation && data.startupAffiliation.length >= 2;
     }
     return true;
@@ -35,13 +40,60 @@ export const registerSchema = z.object({
     path: ["startupAffiliation"],
 }).refine((data) => {
     if (data.role !== UserRole.ENTERPRISE) {
-        // For non-enterprise roles, faculty is required.
         return !!data.faculty && data.faculty.length > 0 && FACULTY_OPTIONS.some(option => option.value === data.faculty);
     }
     return true;
 }, {
     message: "Please select a faculty.",
     path: ["faculty"],
+}).refine(data => {
+    if (data.role === UserRole.STUDENT) {
+        return !!data.registrationNumber && data.registrationNumber.length > 0;
+    }
+    return true;
+}, {
+    message: "Registration number is required for students.",
+    path: ["registrationNumber"],
+}).refine(data => {
+    if (data.role === UserRole.TEACHER) {
+        return !!data.rank && data.rank.length > 0;
+    }
+    return true;
+}, {
+    message: "Rank is required for teachers.",
+    path: ["rank"],
+}).refine(data => {
+    if (data.role === UserRole.TEACHER) {
+        return !!data.specialization && data.specialization.length > 0;
+    }
+    return true;
+}, {
+    message: "Specialization is required for teachers.",
+    path: ["specialization"],
+}).refine(data => {
+    if (data.role === UserRole.STUDENT) {
+        return !!data.academicYear;
+    }
+    return true;
+}, {
+    message: "Academic year is required for students.",
+    path: ["academicYear"],
+}).refine(data => {
+    if (data.role === UserRole.STUDENT) {
+        return !!data.dob && data.dob.length > 0;
+    }
+    return true;
+}, {
+    message: "Date of birth is required for students.",
+    path: ["dob"],
+}).refine(data => {
+    if (data.role === UserRole.STUDENT) {
+        return !!data.pob && data.pob.length > 0;
+    }
+    return true;
+}, {
+    message: "Place of birth is required for students.",
+    path: ["pob"],
 });
 
 

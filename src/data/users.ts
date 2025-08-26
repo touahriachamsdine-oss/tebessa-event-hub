@@ -18,6 +18,10 @@ const initialSampleUsers: AppUser[] = [
     createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days ago
     startupAffiliation: 'GreenTech Solutions',
     startupId: 'startup1',
+    registrationNumber: '2021001',
+    academicYear: 'third',
+    dob: '2001-05-15',
+    pob: 'Tebessa',
   },
   {
     id: 'user2',
@@ -29,6 +33,8 @@ const initialSampleUsers: AppUser[] = [
     faculty: 'معهد العلوم و تكنلوجيا',
     status: 'active',
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
+    rank: 'Professor',
+    specialization: 'Computer Science',
   },
   {
     id: 'user3',
@@ -40,6 +46,10 @@ const initialSampleUsers: AppUser[] = [
     faculty: 'كلية الاداب و اللغات',
     status: 'pending_approval',
     createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
+    registrationNumber: '2022002',
+    academicYear: 'second',
+    dob: '2002-08-20',
+    pob: 'Annaba',
   },
   {
     id: 'user4',
@@ -53,6 +63,10 @@ const initialSampleUsers: AppUser[] = [
     createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), // 20 days ago
     startupAffiliation: 'EduInnovate',
     startupId: 'startup2',
+    registrationNumber: '2020003',
+    academicYear: 'third', // Assuming third year or alumni
+    dob: '2000-11-10',
+    pob: 'Constantine',
   },
   {
     id: 'adminUser',
@@ -100,43 +114,34 @@ export const getUsers = (): AppUser[] => {
       try {
         const parsedUsers = JSON.parse(storedUsers) as AppUser[];
         
-        // Merge stored users with initial sample users to ensure all fields are present,
-        // especially `startupAffiliation` and `startupId` for existing users in localStorage.
         usersToReturn = initialSampleUsers.map(initialUser => {
           const storedUser = parsedUsers.find(su => su.email === initialUser.email);
           if (storedUser) {
-            // User exists in localStorage, merge: localStorage takes precedence for most fields,
-            // but ensure critical fields like password and potentially startupId from initial data are considered if missing.
             return {
-              ...initialUser, // provides defaults (like password, role if not stored properly)
-              ...storedUser,  // overrides with what's actually stored (e.g. changed status, name)
-              // Ensure startupAffiliation and startupId are correctly sourced
+              ...initialUser,
+              ...storedUser,
               startupAffiliation: storedUser.hasOwnProperty('startupAffiliation') ? storedUser.startupAffiliation : initialUser.startupAffiliation,
               startupId: storedUser.hasOwnProperty('startupId') ? storedUser.startupId : initialUser.startupId,
             };
           }
-          return initialUser; // User not in localStorage, use initial version
+          return initialUser;
         });
 
-        // Add users from localStorage that are not in initialSampleUsers (e.g., newly registered)
         parsedUsers.forEach(storedUser => {
           if (!usersToReturn.find(u => u.email === storedUser.email)) {
             usersToReturn.push(storedUser);
           }
         });
         
-        // Admin re-seeding logic for passwords if necessary
-        const currentAdminsInStorage = usersToReturn.filter(u => u.role === UserRole.ADMIN);
         let adminDataModified = false;
         initialSampleUsers.filter(iu => iu.role === UserRole.ADMIN).forEach(initialAdmin => {
-            const adminInCurrentData = currentAdminsInStorage.find(ca => ca.email === initialAdmin.email);
+            const adminInCurrentData = usersToReturn.find(ca => ca.email === initialAdmin.email);
             if (adminInCurrentData) {
                 if (!adminInCurrentData.password && initialAdmin.password) {
                     adminInCurrentData.password = initialAdmin.password;
                     adminDataModified = true;
                 }
             } else {
-                // This case should be rare if merge above is correct, but as a safeguard
                 usersToReturn.push(initialAdmin);
                 adminDataModified = true;
             }
@@ -144,7 +149,7 @@ export const getUsers = (): AppUser[] => {
 
         if(adminDataModified) {
             console.warn("Admin user data updated/merged from initial samples.");
-            saveUsers(usersToReturn); // Persist merged data
+            saveUsers(usersToReturn);
         }
 
       } catch (e) {
@@ -153,22 +158,19 @@ export const getUsers = (): AppUser[] => {
         localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
       }
     } else {
-      // If no stored users, initialize with sample users
       usersToReturn = [...initialSampleUsers];
       localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
     }
   } else {
-    // Fallback for server-side rendering or if window is not defined
     usersToReturn = [...initialSampleUsers];
   }
-  // Return a deep copy, ensuring startupAffiliation is undefined if falsy (e.g. empty string)
+
   return JSON.parse(JSON.stringify(usersToReturn.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
 };
 
 
 export const saveUsers = (updatedUsers: AppUser[]): void => {
   if (typeof window !== 'undefined') {
-    // Before saving, ensure startupAffiliation is consistently handled (e.g., undefined if empty)
     const usersToSave = updatedUsers.map(user => ({
       ...user,
       startupAffiliation: user.startupAffiliation || undefined,
@@ -177,21 +179,15 @@ export const saveUsers = (updatedUsers: AppUser[]): void => {
     localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToSave));
     window.dispatchEvent(new CustomEvent('usersUpdated'));
   }
-  // console.log("Users saved (simulated):", updatedUsers);
 };
 
 export const addUser = (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): AppUser => {
   const currentUsers = getUsers();
   
-  // Check if user already exists
   const existingUser = currentUsers.find(user => user.email === newUserPayload.email);
   if (existingUser) {
-    // Handle existing user case, e.g., throw error or return existing user
     console.warn(`User with email ${newUserPayload.email} already exists.`);
-    // For now, let's prevent adding a duplicate and return the existing one or throw.
-    // Depending on desired behavior, you might update the existing user or simply disallow.
-    // throw new Error(`User with email ${newUserPayload.email} already exists.`);
-    return existingUser; // Or handle as an update if appropriate
+    return existingUser;
   }
 
   const userToAdd: AppUser = {
@@ -199,7 +195,6 @@ export const addUser = (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'stat
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7), 
     createdAt: new Date().toISOString(),
     status: 'pending_approval', 
-    // startupAffiliation and startupId are directly from newUserPayload
     startupAffiliation: newUserPayload.startupAffiliation || undefined,
     startupId: newUserPayload.startupId || undefined,
   };

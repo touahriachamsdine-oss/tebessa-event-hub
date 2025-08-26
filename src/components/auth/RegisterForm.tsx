@@ -53,6 +53,12 @@ export default function RegisterForm() {
       role: undefined, 
       faculty: "",
       startupAffiliation: "",
+      registrationNumber: "",
+      rank: "",
+      specialization: "",
+      academicYear: undefined,
+      dob: "",
+      pob: "",
     },
   });
 
@@ -66,7 +72,6 @@ export default function RegisterForm() {
       let startupIdToAffiliate: string | undefined = undefined;
       let finalStartupAffiliationName = values.startupAffiliation;
 
-      // For non-enterprise users, we still handle startup creation/affiliation
       if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
         let existingStartup = getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
@@ -91,9 +96,14 @@ export default function RegisterForm() {
         password: values.password,
         role: values.role,
         faculty: values.role === UserRole.ENTERPRISE ? undefined : values.faculty,
-        // For Enterprises, startupAffiliation is their company name. For others, it's their startup.
         startupAffiliation: finalStartupAffiliationName || undefined, 
-        startupId: values.role !== UserRole.ENTERPRISE ? startupIdToAffiliate : undefined, // startupId is not relevant for enterprises themselves
+        startupId: values.role !== UserRole.ENTERPRISE ? startupIdToAffiliate : undefined,
+        registrationNumber: values.registrationNumber,
+        rank: values.rank,
+        specialization: values.specialization,
+        academicYear: values.academicYear,
+        dob: values.dob,
+        pob: values.pob,
       };
 
       addUser(newUserPayload); 
@@ -274,14 +284,14 @@ export default function RegisterForm() {
                 </FormItem>
               )}
             />
-            {selectedRole && selectedRole !== UserRole.ENTERPRISE && (
+             {selectedRole && selectedRole !== UserRole.ENTERPRISE && (
               <FormField
                 control={form.control}
                 name="faculty"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('registerForm.label.faculty')}</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder={t('registerForm.placeholder.faculty')} />
@@ -300,6 +310,106 @@ export default function RegisterForm() {
                 )}
               />
             )}
+
+            {selectedRole === UserRole.STUDENT && (
+                <>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <FormField
+                      control={form.control}
+                      name="dob"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('registerForm.label.dob')}</FormLabel>
+                          <FormControl>
+                            <Input type="date" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="pob"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>{t('registerForm.label.pob')}</FormLabel>
+                          <FormControl>
+                            <Input placeholder={t('registerForm.placeholder.pob')} {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <FormField
+                    control={form.control}
+                    name="registrationNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('registerForm.label.registrationNumber')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('registerForm.placeholder.registrationNumber')} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="academicYear"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>{t('registerForm.label.academicYear')}</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={t('registerForm.placeholder.academicYear')} />
+                                </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                    <SelectItem value="first">{t('registerForm.academicYear.first')}</SelectItem>
+                                    <SelectItem value="second">{t('registerForm.academicYear.second')}</SelectItem>
+                                    <SelectItem value="third">{t('registerForm.academicYear.third')}</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                </>
+            )}
+
+            {selectedRole === UserRole.TEACHER && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="rank"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('registerForm.label.rank')}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t('registerForm.placeholder.rank')} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="specialization"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t('registerForm.label.specialization')}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t('registerForm.placeholder.specialization')} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            )}
+
              <FormField
               control={form.control}
               name="startupAffiliation"

@@ -674,5 +674,19 @@
   "chat.selectGroupPrompt": "اختر مجموعة لبدء المحادثة.",
   "chat.channel.chat": "محادثة",
   "chat.channel.announcements": "إعلانات",
-  "chat.announcementsReadOnly": "يمكن للمسؤولين فقط النشر في هذه القناة."
+  "chat.announcementsReadOnly": "يمكن للمسؤولين فقط النشر في هذه القناة.",
+  "registerForm.label.registrationNumber": "رقم التسجيل",
+  "registerForm.placeholder.registrationNumber": "أدخل رقم تسجيل الطالب الخاص بك",
+  "registerForm.label.rank": "الرتبة",
+  "registerForm.placeholder.rank": "مثال: أستاذ، أستاذ مساعد",
+  "registerForm.label.specialization": "التخصص",
+  "registerForm.placeholder.specialization": "مثال: علوم الحاسب، تاريخ",
+  "registerForm.label.academicYear": "السنة الدراسية",
+  "registerForm.placeholder.academicYear": "اختر سنتك الدراسية",
+  "registerForm.academicYear.first": "سنة أولى",
+  "registerForm.academicYear.second": "سنة ثانية",
+  "registerForm.academicYear.third": "سنة ثالثة",
+  "registerForm.label.dob": "تاريخ الميلاد",
+  "registerForm.label.pob": "مكان الميلاد",
+  "registerForm.placeholder.pob": "أدخل مدينة ميلادك"
 }

@@ -674,5 +674,19 @@
   "chat.selectGroupPrompt": "Select a group to start chatting.",
   "chat.channel.chat": "Chat",
   "chat.channel.announcements": "Announcements",
-  "chat.announcementsReadOnly": "Only administrators can post in this channel."
+  "chat.announcementsReadOnly": "Only administrators can post in this channel.",
+  "registerForm.label.registrationNumber": "Registration Number",
+  "registerForm.placeholder.registrationNumber": "Enter your student registration number",
+  "registerForm.label.rank": "Rank",
+  "registerForm.placeholder.rank": "e.g., Professor, Assistant Professor",
+  "registerForm.label.specialization": "Specialization",
+  "registerForm.placeholder.specialization": "e.g., Computer Science, History",
+  "registerForm.label.academicYear": "Academic Year",
+  "registerForm.placeholder.academicYear": "Select your academic year",
+  "registerForm.academicYear.first": "First Year",
+  "registerForm.academicYear.second": "Second Year",
+  "registerForm.academicYear.third": "Third Year",
+  "registerForm.label.dob": "Date of Birth",
+  "registerForm.label.pob": "Place of Birth",
+  "registerForm.placeholder.pob": "Enter your city of birth"
 }

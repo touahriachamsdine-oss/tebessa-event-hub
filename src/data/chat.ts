@@ -1,3 +1,4 @@
+
 import type { ChatMessage, AppUser } from '@/types';
 
 const CHAT_MESSAGES_STORAGE_KEY = 'demoChatMessages';
@@ -23,39 +24,49 @@ const initialSampleMessages: ChatMessage[] = [
     }
 ];
 
-export const getAllMessages = (): ChatMessage[] => {
-    if (typeof window !== 'undefined') {
-        const storedMessages = localStorage.getItem(CHAT_MESSAGES_STORAGE_KEY);
-        if (storedMessages) {
-            try {
-                return JSON.parse(storedMessages);
-            } catch (e) {
-                console.error("Failed to parse chat messages from localStorage", e);
-                localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(initialSampleMessages));
-                return [...initialSampleMessages];
+export const getAllMessages = (): Promise<ChatMessage[]> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            if (typeof window !== 'undefined') {
+                const storedMessages = localStorage.getItem(CHAT_MESSAGES_STORAGE_KEY);
+                if (storedMessages) {
+                    try {
+                        resolve(JSON.parse(storedMessages));
+                    } catch (e) {
+                        console.error("Failed to parse chat messages from localStorage", e);
+                        localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(initialSampleMessages));
+                        resolve([...initialSampleMessages]);
+                    }
+                } else {
+                    localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(initialSampleMessages));
+                    resolve([...initialSampleMessages]);
+                }
+            } else {
+                resolve([...initialSampleMessages]);
             }
-        } else {
-            localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(initialSampleMessages));
-            return [...initialSampleMessages];
-        }
-    }
-    return [...initialSampleMessages];
+        }, 50); // Simulate async
+    });
 };
 
-export const getMessagesForRoom = (roomId: string): ChatMessage[] => {
-    const allMessages = getAllMessages();
+export const getMessagesForRoom = async (roomId: string): Promise<ChatMessage[]> => {
+    const allMessages = await getAllMessages();
     return allMessages.filter(msg => msg.roomId === roomId).sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 };
 
-export const saveMessages = (messages: ChatMessage[]): void => {
-    if (typeof window !== 'undefined') {
-        localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(messages));
-        window.dispatchEvent(new CustomEvent('chatMessagesUpdated'));
-    }
+export const saveMessages = (messages: ChatMessage[]): Promise<void> => {
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            if (typeof window !== 'undefined') {
+                localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+                window.dispatchEvent(new CustomEvent('chatMessagesUpdated'));
+            }
+            resolve();
+        }, 50);
+    });
 };
 
-export const addMessage = (roomId: string, content: string, user: AppUser): ChatMessage => {
-    const allMessages = getAllMessages();
+export const addMessage = async (roomId: string, content: string, user: AppUser): Promise<ChatMessage> => {
+    const allMessages = await getAllMessages();
     const newMessage: ChatMessage = {
         id: String(Date.now()),
         roomId,
@@ -66,6 +77,6 @@ export const addMessage = (roomId: string, content: string, user: AppUser): Chat
         timestamp: new Date().toISOString(),
     };
     const updatedMessages = [...allMessages, newMessage];
-    saveMessages(updatedMessages);
+    await saveMessages(updatedMessages);
     return newMessage;
 };

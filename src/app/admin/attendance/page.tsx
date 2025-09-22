@@ -28,8 +28,12 @@ export default function AttendanceRecordsPage() {
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
-    setEvents(getEvents());
-    const handleEventsUpdated = () => setEvents(getEvents());
+    const handleEventsUpdated = async () => {
+      const fetchedEvents = await getEvents();
+      setEvents(fetchedEvents);
+    };
+
+    handleEventsUpdated();
     window.addEventListener('eventsUpdated', handleEventsUpdated);
     return () => window.removeEventListener('eventsUpdated', handleEventsUpdated);
   }, []);

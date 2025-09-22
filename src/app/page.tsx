@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, Users, Loader2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import React, { useState, useEffect } from "react";
 import type { Event } from "@/types/event";
@@ -16,14 +16,19 @@ import { format } from "date-fns";
 export default function Home() {
   const { t } = useTranslation();
   const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const allEvents = getEvents();
-    const sortedUpcoming = allEvents
-      .filter(event => new Date(event.date) >= new Date())
-      .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .slice(0, 3);
-    setUpcomingEvents(sortedUpcoming);
+    async function loadEvents() {
+      const allEvents = await getEvents();
+      const sortedUpcoming = allEvents
+        .filter(event => new Date(event.date) >= new Date())
+        .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .slice(0, 3);
+      setUpcomingEvents(sortedUpcoming);
+      setIsLoading(false);
+    }
+    loadEvents();
   }, []);
   
   const formatTimeToAMPM = React.useCallback((timeStr: string | undefined): string => {
@@ -75,7 +80,11 @@ export default function Home() {
         </Card>
       </section>
 
-      {upcomingEvents.length > 0 && (
+      {isLoading ? (
+        <div className="flex justify-center items-center py-12">
+          <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        </div>
+      ) : upcomingEvents.length > 0 ? (
          <section className="py-12 animate-subtle-slide-in-up" style={{animationDelay: '0.2s'}}>
             <h2 className="text-3xl font-semibold text-primary text-center mb-8">Upcoming Events</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -91,7 +100,7 @@ export default function Home() {
                 ))}
             </div>
          </section>
-      )}
+      ) : null}
 
       <section className="grid md:grid-cols-2 gap-8 items-center animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
         <Card>

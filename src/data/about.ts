@@ -22,55 +22,65 @@ const defaultAboutUsContent: AboutUsContent = {
   ]
 };
 
-export const getAboutUsContent = (): AboutUsContent => {
-  if (typeof window !== 'undefined') {
-    const storedContent = localStorage.getItem(ABOUT_US_STORAGE_KEY);
-    if (storedContent) {
-      try {
-        const parsed = JSON.parse(storedContent) as AboutUsContent;
-        
-        const imageUrls = Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 
-                          ? parsed.imageUrls.map(url => url || "https://placehold.co/800x600.png") // Replace empty/null URLs
-                          : defaultAboutUsContent.imageUrls;
+export const getAboutUsContent = (): Promise<AboutUsContent> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        const storedContent = localStorage.getItem(ABOUT_US_STORAGE_KEY);
+        if (storedContent) {
+          try {
+            const parsed = JSON.parse(storedContent) as AboutUsContent;
+            
+            const imageUrls = Array.isArray(parsed.imageUrls) && parsed.imageUrls.length > 0 
+                              ? parsed.imageUrls.map(url => url || "https://placehold.co/800x600.png") // Replace empty/null URLs
+                              : defaultAboutUsContent.imageUrls;
 
-        const imageHints = Array.isArray(parsed.imageHints) && parsed.imageHints.length === imageUrls.length 
-                          ? parsed.imageHints 
-                          : defaultAboutUsContent.imageHints.slice(0, imageUrls.length);
-        
-        const imageDescriptions = Array.isArray(parsed.imageDescriptions) && parsed.imageDescriptions.length === imageUrls.length
-                          ? parsed.imageDescriptions
-                          : defaultAboutUsContent.imageDescriptions.slice(0, imageUrls.length);
+            const imageHints = Array.isArray(parsed.imageHints) && parsed.imageHints.length === imageUrls.length 
+                              ? parsed.imageHints 
+                              : defaultAboutUsContent.imageHints.slice(0, imageUrls.length);
+            
+            const imageDescriptions = Array.isArray(parsed.imageDescriptions) && parsed.imageDescriptions.length === imageUrls.length
+                              ? parsed.imageDescriptions
+                              : defaultAboutUsContent.imageDescriptions.slice(0, imageUrls.length);
 
-        return {
-          description: parsed.description || defaultAboutUsContent.description,
-          imageUrls: imageUrls,
-          imageHints: imageHints.map((hint, i) => hint || defaultAboutUsContent.imageHints[i] || "technology business"),
-          imageDescriptions: imageDescriptions.map((desc, i) => desc || defaultAboutUsContent.imageDescriptions[i] || "Incubator activity."),
-        };
-      } catch (e) {
-        console.error("Failed to parse About Us content from localStorage", e);
-        localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(defaultAboutUsContent));
-        return JSON.parse(JSON.stringify(defaultAboutUsContent));
+            resolve({
+              description: parsed.description || defaultAboutUsContent.description,
+              imageUrls: imageUrls,
+              imageHints: imageHints.map((hint, i) => hint || defaultAboutUsContent.imageHints[i] || "technology business"),
+              imageDescriptions: imageDescriptions.map((desc, i) => desc || defaultAboutUsContent.imageDescriptions[i] || "Incubator activity."),
+            });
+          } catch (e) {
+            console.error("Failed to parse About Us content from localStorage", e);
+            localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(defaultAboutUsContent));
+            resolve(JSON.parse(JSON.stringify(defaultAboutUsContent)));
+          }
+        } else {
+          localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(defaultAboutUsContent));
+          resolve(JSON.parse(JSON.stringify(defaultAboutUsContent)));
+        }
+      } else {
+        resolve(JSON.parse(JSON.stringify(defaultAboutUsContent)));
       }
-    } else {
-      localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(defaultAboutUsContent));
-      return JSON.parse(JSON.stringify(defaultAboutUsContent));
-    }
-  }
-  return JSON.parse(JSON.stringify(defaultAboutUsContent));
+    }, 50); // Simulate async
+  });
 };
 
-export const saveAboutUsContent = (content: AboutUsContent): void => {
-  if (typeof window !== 'undefined') {
-    // Ensure URLs are not empty when saving
-    const contentToSave: AboutUsContent = {
-        ...content,
-        imageUrls: content.imageUrls.map(url => url || "https://placehold.co/800x600.png"),
-        imageHints: content.imageHints.map((hint, i) => hint || content.imageUrls[i]?.includes("placehold.co") ? "placeholder image" : "technology business"),
-        imageDescriptions: content.imageDescriptions.map((desc, i) => desc || "Incubator activity.")
-    };
-    localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(contentToSave));
-    window.dispatchEvent(new CustomEvent('aboutUsUpdated'));
-  }
-  console.log("About Us content saved (simulated):", content);
+export const saveAboutUsContent = (content: AboutUsContent): Promise<void> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        // Ensure URLs are not empty when saving
+        const contentToSave: AboutUsContent = {
+            ...content,
+            imageUrls: content.imageUrls.map(url => url || "https://placehold.co/800x600.png"),
+            imageHints: content.imageHints.map((hint, i) => hint || content.imageUrls[i]?.includes("placehold.co") ? "placeholder image" : "technology business"),
+            imageDescriptions: content.imageDescriptions.map((desc, i) => desc || "Incubator activity.")
+        };
+        localStorage.setItem(ABOUT_US_STORAGE_KEY, JSON.stringify(contentToSave));
+        window.dispatchEvent(new CustomEvent('aboutUsUpdated'));
+      }
+      console.log("About Us content saved (simulated):", content);
+      resolve();
+    }, 50); // Simulate async
+  });
 };

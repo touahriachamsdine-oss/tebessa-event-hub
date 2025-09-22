@@ -57,14 +57,17 @@ export default function ManageAboutUsPage() {
 
 
   useEffect(() => {
-    const currentContent = getAboutUsContent();
-    form.reset({
-      description: currentContent.description,
-      imageUrls: currentContent.imageUrls,
-      imageHints: currentContent.imageHints || currentContent.imageUrls.map(() => ""),
-      imageDescriptions: currentContent.imageDescriptions || currentContent.imageUrls.map(() => ""),
-    });
-    setIsLoading(false);
+    async function loadContent() {
+      const currentContent = await getAboutUsContent();
+      form.reset({
+        description: currentContent.description,
+        imageUrls: currentContent.imageUrls,
+        imageHints: currentContent.imageHints || currentContent.imageUrls.map(() => ""),
+        imageDescriptions: currentContent.imageDescriptions || currentContent.imageUrls.map(() => ""),
+      });
+      setIsLoading(false);
+    }
+    loadContent();
   }, [form]);
 
   const onSubmit = async (values: AboutUsFormData) => {
@@ -76,7 +79,7 @@ export default function ManageAboutUsPage() {
         imageHints: values.imageHints,
         imageDescriptions: values.imageDescriptions,
       };
-      saveAboutUsContent(contentToSave);
+      await saveAboutUsContent(contentToSave);
       toast({
         title: t('admin.about.toast.success.title'),
         description: t('admin.about.toast.success.description'),

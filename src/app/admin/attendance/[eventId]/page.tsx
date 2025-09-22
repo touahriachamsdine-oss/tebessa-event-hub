@@ -57,62 +57,69 @@ export default function EventAttendanceDetailPage() {
   const [processedAttendance, setProcessedAttendance] = useState<ProcessedAttendanceEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const allUsers = useMemo(() => getUsers(), []); 
-
   useEffect(() => {
     if (!eventId) return;
 
-    const eventData = getEventById(eventId);
-    if (!eventData) {
-      setIsLoading(false);
-      return;
-    }
-    setEvent(eventData);
+    async function loadData() {
+      const [eventData, attendanceRecords, allUsers] = await Promise.all([
+        getEventById(eventId),
+        getAttendanceRecords(),
+        getUsers()
+      ]);
 
-    const attendanceRecords = getAttendanceRecords().filter(record => record.eventId === eventId);
-    
-    const userAttendanceMap = new Map<string, AttendanceRecord[]>();
-    attendanceRecords.forEach(record => {
-      if (!userAttendanceMap.has(record.userId)) {
-        userAttendanceMap.set(record.userId, []);
+      if (!eventData) {
+        setIsLoading(false);
+        return;
       }
-      userAttendanceMap.get(record.userId)!.push(record);
-    });
+      setEvent(eventData);
 
-    const processedData: ProcessedAttendanceEntry[] = [];
-    userAttendanceMap.forEach((logs, userId) => {
-      const sortedLogs = logs.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+      const eventAttendanceRecords = attendanceRecords.filter(record => record.eventId === eventId);
       
-      let totalDurationMs = 0;
-      let lastCheckInTime: Date | null = null;
-
-      sortedLogs.forEach(log => {
-        if (log.status === 'checked_in') {
-          lastCheckInTime = parseISO(log.timestamp);
-        } else if (log.status === 'checked_out' && lastCheckInTime) {
-          totalDurationMs += parseISO(log.timestamp).getTime() - lastCheckInTime.getTime();
-          lastCheckInTime = null; 
+      const userAttendanceMap = new Map<string, AttendanceRecord[]>();
+      eventAttendanceRecords.forEach(record => {
+        if (!userAttendanceMap.has(record.userId)) {
+          userAttendanceMap.set(record.userId, []);
         }
+        userAttendanceMap.get(record.userId)!.push(record);
       });
-      
-      const userDetail = allUsers.find(u => u.email === userId) || { id: userId, name: t('general.unknown'), familyName: t('general.user'), email: userId };
-      
-      processedData.push({
-        user: userDetail,
-        logs: sortedLogs,
-        totalDurationMs,
-        firstCheckIn: sortedLogs.find(l => l.status === 'checked_in')?.timestamp,
-        lastActivity: sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1].timestamp : undefined,
-      });
-    });
 
-    setProcessedAttendance(processedData.sort((a,b) => {
-        const aName = `${a.user.name} ${a.user.familyName}`;
-        const bName = `${b.user.name} ${b.user.familyName}`;
-        return aName.localeCompare(bName);
-    }));
-    setIsLoading(false);
-  }, [eventId, allUsers, t]);
+      const processedData: ProcessedAttendanceEntry[] = [];
+      userAttendanceMap.forEach((logs, userId) => {
+        const sortedLogs = logs.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+        
+        let totalDurationMs = 0;
+        let lastCheckInTime: Date | null = null;
+
+        sortedLogs.forEach(log => {
+          if (log.status === 'checked_in') {
+            lastCheckInTime = parseISO(log.timestamp);
+          } else if (log.status === 'checked_out' && lastCheckInTime) {
+            totalDurationMs += parseISO(log.timestamp).getTime() - lastCheckInTime.getTime();
+            lastCheckInTime = null; 
+          }
+        });
+        
+        const userDetail = allUsers.find(u => u.email === userId) || { id: userId, name: t('general.unknown'), familyName: t('general.user'), email: userId };
+        
+        processedData.push({
+          user: userDetail,
+          logs: sortedLogs,
+          totalDurationMs,
+          firstCheckIn: sortedLogs.find(l => l.status === 'checked_in')?.timestamp,
+          lastActivity: sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1].timestamp : undefined,
+        });
+      });
+
+      setProcessedAttendance(processedData.sort((a,b) => {
+          const aName = `${a.user.name} ${a.user.familyName}`;
+          const bName = `${b.user.name} ${b.user.familyName}`;
+          return aName.localeCompare(bName);
+      }));
+      setIsLoading(false);
+    }
+
+    loadData();
+  }, [eventId, t]);
 
   if (isLoading) {
     return <div className="flex justify-center items-center h-64"><Clock className="h-8 w-8 animate-spin text-primary" /></div>;

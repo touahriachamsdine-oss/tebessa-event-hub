@@ -2,7 +2,6 @@
 import type { AppUser } from '@/types';
 import { UserRole } from '@/types';
 
-// Default password for demo purposes. In a real app, this would be handled securely.
 const DEFAULT_PASSWORD = "Password123!";
 
 const initialSampleUsers: AppUser[] = [
@@ -15,7 +14,7 @@ const initialSampleUsers: AppUser[] = [
     role: UserRole.STUDENT,
     faculty: 'كلية العلوم الدقيقة و علوم الطبيعة و الحياة',
     status: 'active',
-    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days ago
+    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
     startupAffiliation: 'GreenTech Solutions',
     startupId: 'startup1',
     registrationNumber: '2021001',
@@ -32,7 +31,7 @@ const initialSampleUsers: AppUser[] = [
     role: UserRole.TEACHER,
     faculty: 'معهد العلوم و تكنلوجيا',
     status: 'active',
-    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(), // 5 days ago
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
     rank: 'Professor',
     specialization: 'Computer Science',
   },
@@ -45,7 +44,7 @@ const initialSampleUsers: AppUser[] = [
     role: UserRole.STUDENT,
     faculty: 'كلية الاداب و اللغات',
     status: 'pending_approval',
-    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     registrationNumber: '2022002',
     academicYear: 'second',
     dob: '2002-08-20',
@@ -60,11 +59,11 @@ const initialSampleUsers: AppUser[] = [
     role: UserRole.STUDENT,
     faculty: 'كلية الحقوق',
     status: 'disabled',
-    createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(), // 20 days ago
+    createdAt: new Date(Date.now() - 20 * 24 * 60 * 60 * 1000).toISOString(),
     startupAffiliation: 'EduInnovate',
     startupId: 'startup2',
     registrationNumber: '2020003',
-    academicYear: 'third', // Assuming third year or alumni
+    academicYear: 'third',
     dob: '2000-11-10',
     pob: 'Constantine',
   },
@@ -73,7 +72,7 @@ const initialSampleUsers: AppUser[] = [
     name: 'Chamseddine',
     familyName: 'Iron',
     email: 'ironchamse@gmail.com',
-    password: 'testtest', // Specific password for this admin
+    password: 'testtest',
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -84,7 +83,7 @@ const initialSampleUsers: AppUser[] = [
     name: 'Mouhamed Salah',
     familyName: 'Soudani',
     email: 'soudani.mouhamedsalah@univ-tebessa.dz',
-    password: 'incubatorADMIN', // Specific password
+    password: 'incubatorADMIN',
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -95,7 +94,7 @@ const initialSampleUsers: AppUser[] = [
     name: 'Test',
     familyName: 'Admin',
     email: 'testadmin@example.com',
-    password: 'testsodani', // Specific password
+    password: 'testsodani',
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -105,89 +104,93 @@ const initialSampleUsers: AppUser[] = [
 
 const USERS_STORAGE_KEY = 'demoUsers';
 
-export const getUsers = (): AppUser[] => {
-  let usersToReturn: AppUser[];
+const getUsersFromStorage = (): AppUser[] => {
+    let usersToReturn: AppUser[];
 
-  if (typeof window !== 'undefined') {
-    const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
-    if (storedUsers) {
-      try {
-        const parsedUsers = JSON.parse(storedUsers) as AppUser[];
-        
-        usersToReturn = initialSampleUsers.map(initialUser => {
-          const storedUser = parsedUsers.find(su => su.email === initialUser.email);
-          if (storedUser) {
-            return {
-              ...initialUser,
-              ...storedUser,
-              startupAffiliation: storedUser.hasOwnProperty('startupAffiliation') ? storedUser.startupAffiliation : initialUser.startupAffiliation,
-              startupId: storedUser.hasOwnProperty('startupId') ? storedUser.startupId : initialUser.startupId,
-            };
-          }
-          return initialUser;
-        });
+    if (typeof window !== 'undefined') {
+        const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
+        if (storedUsers) {
+            try {
+                const parsedUsers = JSON.parse(storedUsers) as AppUser[];
+                
+                usersToReturn = initialSampleUsers.map(initialUser => {
+                    const storedUser = parsedUsers.find(su => su.email === initialUser.email);
+                    return storedUser ? { ...initialUser, ...storedUser } : initialUser;
+                });
 
-        parsedUsers.forEach(storedUser => {
-          if (!usersToReturn.find(u => u.email === storedUser.email)) {
-            usersToReturn.push(storedUser);
-          }
-        });
-        
-        let adminDataModified = false;
-        initialSampleUsers.filter(iu => iu.role === UserRole.ADMIN).forEach(initialAdmin => {
-            const adminInCurrentData = usersToReturn.find(ca => ca.email === initialAdmin.email);
-            if (adminInCurrentData) {
-                if (!adminInCurrentData.password && initialAdmin.password) {
-                    adminInCurrentData.password = initialAdmin.password;
-                    adminDataModified = true;
+                parsedUsers.forEach(storedUser => {
+                    if (!usersToReturn.find(u => u.email === storedUser.email)) {
+                        usersToReturn.push(storedUser);
+                    }
+                });
+                
+                let adminDataModified = false;
+                initialSampleUsers.filter(iu => iu.role === UserRole.ADMIN).forEach(initialAdmin => {
+                    const adminInCurrentData = usersToReturn.find(ca => ca.email === initialAdmin.email);
+                    if (adminInCurrentData) {
+                        if (!adminInCurrentData.password && initialAdmin.password) {
+                            adminInCurrentData.password = initialAdmin.password;
+                            adminDataModified = true;
+                        }
+                    } else {
+                        usersToReturn.push(initialAdmin);
+                        adminDataModified = true;
+                    }
+                });
+
+                if (adminDataModified) {
+                    console.warn("Admin user data updated/merged from initial samples.");
+                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
                 }
-            } else {
-                usersToReturn.push(initialAdmin);
-                adminDataModified = true;
+            } catch (e) {
+                console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
+                usersToReturn = [...initialSampleUsers];
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
             }
-        });
-
-        if(adminDataModified) {
-            console.warn("Admin user data updated/merged from initial samples.");
-            saveUsers(usersToReturn);
+        } else {
+            usersToReturn = [...initialSampleUsers];
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
         }
-
-      } catch (e) {
-        console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
-        usersToReturn = [...initialSampleUsers];
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
-      }
     } else {
-      usersToReturn = [...initialSampleUsers];
-      localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
+        usersToReturn = [...initialSampleUsers];
     }
-  } else {
-    usersToReturn = [...initialSampleUsers];
-  }
+    return JSON.parse(JSON.stringify(usersToReturn.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
+}
 
-  return JSON.parse(JSON.stringify(usersToReturn.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
+
+export const getUsers = (): Promise<AppUser[]> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve(getUsersFromStorage());
+    }, 50); // Simulate async
+  });
 };
 
 
-export const saveUsers = (updatedUsers: AppUser[]): void => {
-  if (typeof window !== 'undefined') {
-    const usersToSave = updatedUsers.map(user => ({
-      ...user,
-      startupAffiliation: user.startupAffiliation || undefined,
-      startupId: user.startupId || undefined,
-    }));
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToSave));
-    window.dispatchEvent(new CustomEvent('usersUpdated'));
-  }
+export const saveUsers = (updatedUsers: AppUser[]): Promise<void> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        const usersToSave = updatedUsers.map(user => ({
+          ...user,
+          startupAffiliation: user.startupAffiliation || undefined,
+          startupId: user.startupId || undefined,
+        }));
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToSave));
+        window.dispatchEvent(new CustomEvent('usersUpdated'));
+      }
+      resolve();
+    }, 50);
+  });
 };
 
-export const addUser = (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): AppUser => {
-  const currentUsers = getUsers();
+export const addUser = async (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): Promise<AppUser> => {
+  const currentUsers = await getUsers();
   
   const existingUser = currentUsers.find(user => user.email === newUserPayload.email);
   if (existingUser) {
     console.warn(`User with email ${newUserPayload.email} already exists.`);
-    return existingUser;
+    throw new Error(`User with email ${newUserPayload.email} already exists.`);
   }
 
   const userToAdd: AppUser = {
@@ -199,6 +202,6 @@ export const addUser = (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'stat
     startupId: newUserPayload.startupId || undefined,
   };
   const updatedUsers = [...currentUsers, userToAdd];
-  saveUsers(updatedUsers);
+  await saveUsers(updatedUsers);
   return userToAdd;
 };

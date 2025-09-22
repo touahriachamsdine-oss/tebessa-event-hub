@@ -1,5 +1,6 @@
+
 import type { Startup } from '@/types';
-import { getUsers, saveUsers } from './users'; // To update user's startupId
+import { getUsers, saveUsers } from './users';
 
 const initialSampleStartups: Startup[] = [
   {
@@ -11,7 +12,7 @@ const initialSampleStartups: Startup[] = [
     website: 'https://greentech.example.com',
     photoUrls: ['https://picsum.photos/seed/greentech1/600/400', 'https://picsum.photos/seed/greentech2/600/400'],
     status: 'approved',
-    submittedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(), // 15 days ago
+    submittedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'startup2',
@@ -22,7 +23,7 @@ const initialSampleStartups: Startup[] = [
     website: 'https://eduinnovate.example.com',
     photoUrls: ['https://picsum.photos/seed/eduinnovate/600/400'],
     status: 'pending_approval',
-    submittedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
+    submittedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
     id: 'startup3',
@@ -32,7 +33,7 @@ const initialSampleStartups: Startup[] = [
     description: 'Connecting local artisans with a wider market through an e-commerce platform.',
     photoUrls: [],
     status: 'pending_approval',
-    submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+    submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
   },
    {
     id: 'startup4',
@@ -43,46 +44,57 @@ const initialSampleStartups: Startup[] = [
     website: 'https://healthai.example.dev',
     photoUrls: ['https://picsum.photos/seed/healthai/600/400'],
     status: 'rejected',
-    submittedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(), // 7 days ago
+    submittedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
   },
 ];
 
 const STARTUPS_STORAGE_KEY = 'demoStartups';
 
-export const getStartups = (): Startup[] => {
-  if (typeof window !== 'undefined') {
-    const storedStartups = localStorage.getItem(STARTUPS_STORAGE_KEY);
-    if (storedStartups) {
-      try {
-        const startups: Startup[] = JSON.parse(storedStartups);
-        // Ensure photoUrls is an array
-        return startups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }));
-      } catch (e) {
-        console.error("Failed to parse startups from localStorage", e);
-        localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }))));
-        return JSON.parse(JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }))));
+export const getStartups = (): Promise<Startup[]> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        const storedStartups = localStorage.getItem(STARTUPS_STORAGE_KEY);
+        if (storedStartups) {
+          try {
+            const startups: Startup[] = JSON.parse(storedStartups);
+            resolve(startups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] })));
+          } catch (e) {
+            console.error("Failed to parse startups from localStorage", e);
+            const initialData = initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }));
+            localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(initialData));
+            resolve(JSON.parse(JSON.stringify(initialData)));
+          }
+        } else {
+          const initialData = initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }));
+          localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(initialData));
+          resolve(JSON.parse(JSON.stringify(initialData)));
+        }
+      } else {
+        resolve(JSON.parse(JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] })))));
       }
-    } else {
-      localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }))));
-      return JSON.parse(JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }))));
-    }
-  }
-  return JSON.parse(JSON.stringify(initialSampleStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : [] }))));
+    }, 50);
+  });
 };
 
-export const saveStartups = (updatedStartups: Startup[]): void => {
-  if (typeof window !== 'undefined') {
-    const startupsToSave = updatedStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : []}));
-    localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(startupsToSave));
-    window.dispatchEvent(new CustomEvent('startupsUpdated'));
-  }
-  console.log("Startups saved (simulated):", updatedStartups);
+export const saveStartups = (updatedStartups: Startup[]): Promise<void> => {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        const startupsToSave = updatedStartups.map(s => ({...s, photoUrls: Array.isArray(s.photoUrls) ? s.photoUrls : []}));
+        localStorage.setItem(STARTUPS_STORAGE_KEY, JSON.stringify(startupsToSave));
+        window.dispatchEvent(new CustomEvent('startupsUpdated'));
+      }
+      console.log("Startups saved (simulated):", updatedStartups);
+      resolve();
+    }, 50);
+  });
 };
 
-export const addStartup = (
+export const addStartup = async (
   startupData: Pick<Startup, 'name' | 'description' | 'founderName' | 'founderEmail' | 'website'>
-): Startup => {
-  const currentStartups = getStartups();
+): Promise<Startup> => {
+  const currentStartups = await getStartups();
   const newStartup: Startup = {
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7),
     name: startupData.name,
@@ -95,22 +107,21 @@ export const addStartup = (
     submittedAt: new Date().toISOString(),
   };
   const updatedStartups = [...currentStartups, newStartup];
-  saveStartups(updatedStartups);
+  await saveStartups(updatedStartups);
 
-  // Update the user who created this startup with the startupId and affiliation name
-  const users = getUsers();
+  const users = await getUsers();
   const userIndex = users.findIndex(u => u.email === newStartup.founderEmail);
   if (userIndex !== -1) {
     users[userIndex].startupId = newStartup.id;
-    users[userIndex].startupAffiliation = newStartup.name; // Ensure affiliation name matches
-    saveUsers(users);
+    users[userIndex].startupAffiliation = newStartup.name;
+    await saveUsers(users);
   }
   
   return newStartup;
 };
 
-export const getStartupById = (id: string): Startup | undefined => {
-  const startups = getStartups();
+export const getStartupById = async (id: string): Promise<Startup | undefined> => {
+  const startups = await getStartups();
   const startup = startups.find(s => s.id === id);
   if (startup) {
     return {...startup, photoUrls: Array.isArray(startup.photoUrls) ? startup.photoUrls : []};
@@ -118,8 +129,8 @@ export const getStartupById = (id: string): Startup | undefined => {
   return undefined;
 };
 
-export const getStartupByName = (name: string): Startup | undefined => {
-  const startups = getStartups();
+export const getStartupByName = async (name: string): Promise<Startup | undefined> => {
+  const startups = await getStartups();
   const startup = startups.find(s => s.name.toLowerCase() === name.toLowerCase());
    if (startup) {
     return {...startup, photoUrls: Array.isArray(startup.photoUrls) ? startup.photoUrls : []};
@@ -127,15 +138,14 @@ export const getStartupByName = (name: string): Startup | undefined => {
   return undefined;
 };
 
-export const updateStartup = (startupId: string, updatedDetails: Partial<Pick<Startup, 'description' | 'website' | 'photoUrls' | 'name'>>): Startup | undefined => {
-  const startups = getStartups();
+export const updateStartup = async (startupId: string, updatedDetails: Partial<Pick<Startup, 'description' | 'website' | 'photoUrls' | 'name'>>): Promise<Startup | undefined> => {
+  const startups = await getStartups();
   const startupIndex = startups.findIndex(s => s.id === startupId);
   if (startupIndex === -1) {
     return undefined;
   }
   
   const originalStartup = startups[startupIndex];
-  // Ensure photoUrls is always an array
   const newPhotoUrls = Array.isArray(updatedDetails.photoUrls) ? updatedDetails.photoUrls : (originalStartup.photoUrls || []);
 
   startups[startupIndex] = {
@@ -144,16 +154,15 @@ export const updateStartup = (startupId: string, updatedDetails: Partial<Pick<St
     photoUrls: newPhotoUrls,
   };
 
-  // If name changed, update user affiliation for the founder
   if (updatedDetails.name && updatedDetails.name !== originalStartup.name) {
-    const users = getUsers();
+    const users = await getUsers();
     const userIndex = users.findIndex(u => u.startupId === startupId && u.email === originalStartup.founderEmail);
     if (userIndex !== -1) {
         users[userIndex].startupAffiliation = updatedDetails.name;
-        saveUsers(users);
+        await saveUsers(users);
     }
   }
 
-  saveStartups(startups);
+  await saveStartups(startups);
   return startups[startupIndex];
 };

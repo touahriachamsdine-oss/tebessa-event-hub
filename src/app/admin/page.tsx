@@ -75,11 +75,11 @@ export default function AdminPage() {
   const [isLoadingStats, setIsLoadingStats] = useState(true);
 
   useEffect(() => {
-    const handleDataUpdate = () => {
-        const users = getUsers();
-        const events = getEvents();
-        const startups = getStartups();
-        const attendanceRecords = getAttendanceRecords();
+    const handleDataUpdate = async () => {
+        const users = await getUsers();
+        const events = await getEvents();
+        const startups = await getStartups();
+        const attendanceRecords = await getAttendanceRecords();
 
         const pendingUserApprovals = users.filter(u => u.status === 'pending_approval').length;
         const pendingStartupApprovals = startups.filter(s => s.status === 'pending_approval').length;

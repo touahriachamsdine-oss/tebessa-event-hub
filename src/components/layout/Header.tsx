@@ -314,6 +314,17 @@ export default function Header() {
                           </Link>
                         </SheetClose>
                         )}
+                        {loggedInUser && loggedInUser.startupAffiliation && (
+                           <SheetClose asChild>
+                             <Link
+                               href="/profile/startup"
+                               className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
+                             >
+                               <Briefcase className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
+                               {t('profile.myStartup')}
+                             </Link>
+                           </SheetClose>
+                        )}
                         {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
                             <SheetClose asChild>
                                 <Link
@@ -324,17 +335,6 @@ export default function Header() {
                                 {t(contractsNavItem.labelKey)}
                                 </Link>
                             </SheetClose>
-                        )}
-                        {loggedInUser.startupAffiliation && (
-                           <SheetClose asChild>
-                           <Link
-                            href="/profile/startup"
-                            className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
-                          >
-                            <Briefcase className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
-                             {t('profile.myStartup')}
-                          </Link>
-                        </SheetClose>
                         )}
                         <SheetClose asChild>
                            <Link

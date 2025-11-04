@@ -28,13 +28,14 @@ export default function StartupApprovalsPage() {
   const { t } = useTranslation();
 
   const handleFetchStartups = async () => {
+    setIsLoading(true);
     const fetchedStartups = await getStartups();
     setStartups(fetchedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
+    setIsLoading(false);
   };
   
   useEffect(() => {
     handleFetchStartups();
-    setIsLoading(false);
 
     window.addEventListener('startupsUpdated', handleFetchStartups);
     return () => {
@@ -61,7 +62,7 @@ export default function StartupApprovalsPage() {
       startup.id === startupId ? { ...startup, status: newStatus } : startup
     );
     await saveStartups(updatedStartups);
-    setStartups(updatedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
+    // No need to call handleFetchStartups, as the event listener will trigger it.
     toast({ 
       title: t('admin.startups.toast.statusUpdated.title'), 
       description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate.name, status: newStatus })
@@ -76,7 +77,7 @@ export default function StartupApprovalsPage() {
       const statusMatch = filterStatus === 'all' || startup.status === filterStatus;
       return searchMatch && statusMatch;
     });
-  }, [startups, searchTerm, filterStatus, t]);
+  }, [startups, searchTerm, filterStatus]);
 
   const toggleRow = (id: string) => {
     setExpandedRow(prev => (prev === id ? null : id));
@@ -190,7 +191,7 @@ export default function StartupApprovalsPage() {
                             <TableRow className="bg-muted/30 hover:bg-muted/30">
                                 <TableCell colSpan={6} className="p-0">
                                     <div className="p-4 space-y-4">
-                                        <p><strong>{t('admin.startups.modal.description')}:</strong> {startup.description}</p>
+                                        <p><strong>{t('admin.startups.modal.description')}:</strong> {startup.description || "No description provided."}</p>
                                         {startup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={startup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{startup.website}</a></p>}
                                         
                                         {startup.photoUrls && startup.photoUrls.length > 0 && (

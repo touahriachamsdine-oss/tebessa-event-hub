@@ -8,7 +8,7 @@ const initialSampleStartups: Startup[] = [
     name: 'GreenTech Solutions',
     founderName: 'Aisha Khadraoui',
     founderEmail: 'aisha.k@example.com',
-    description: 'Developing sustainable agricultural technology for arid climates.',
+    description: 'Developing sustainable agricultural technology for arid climates. Our mission is to combat desertification through innovative irrigation and soil enrichment techniques.',
     website: 'https://greentech.example.com',
     photoUrls: ['https://placehold.co/600x400/2ecc71/ffffff?text=GreenTech', 'https://placehold.co/600x400/27ae60/ffffff?text=Solutions'],
     status: 'approved',
@@ -19,7 +19,7 @@ const initialSampleStartups: Startup[] = [
     name: 'EduInnovate',
     founderName: 'Ahmed Cherif',
     founderEmail: 'ahmed.c@example.com',
-    description: 'AI-powered platform for personalized learning paths.',
+    description: 'AI-powered platform for personalized learning paths. We aim to revolutionize education by adapting to each student\'s unique learning style and pace.',
     website: 'https://eduinnovate.example.com',
     photoUrls: ['https://placehold.co/600x400/3498db/ffffff?text=EduInnovate'],
     status: 'pending_approval',
@@ -30,7 +30,7 @@ const initialSampleStartups: Startup[] = [
     name: 'LocalCraft Marketplace',
     founderName: 'Sara Bennani',
     founderEmail: 'sara.b@example.com',
-    description: 'Connecting local artisans with a wider market through an e-commerce platform.',
+    description: 'Connecting local artisans with a wider market through an e-commerce platform. Empowering local economies and preserving traditional crafts.',
     photoUrls: [],
     status: 'pending_approval',
     submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
@@ -40,7 +40,7 @@ const initialSampleStartups: Startup[] = [
     name: 'HealthAI Diagnostics',
     founderName: 'Omar Fares',
     founderEmail: 'omar.f@example.com',
-    description: 'Using AI for early detection of common diseases from medical imaging.',
+    description: 'Using AI for early detection of common diseases from medical imaging. Our goal is to make healthcare more accessible and proactive.',
     website: 'https://healthai.example.dev',
     photoUrls: ['https://placehold.co/600x400/e74c3c/ffffff?text=HealthAI'],
     status: 'rejected',
@@ -92,7 +92,7 @@ export const saveStartups = (updatedStartups: Startup[]): Promise<void> => {
 };
 
 export const addStartup = async (
-  startupData: Pick<Startup, 'name' | 'description' | 'founderName' | 'founderEmail' | 'website'>
+  startupData: Pick<Startup, 'name' | 'description' | 'founderName' | 'founderEmail' | 'website' | 'photoUrls'>
 ): Promise<Startup> => {
   const currentStartups = await getStartups();
   const newStartup: Startup = {
@@ -102,7 +102,7 @@ export const addStartup = async (
     founderEmail: startupData.founderEmail,
     description: startupData.description || '',
     website: startupData.website || '',
-    photoUrls: [],
+    photoUrls: startupData.photoUrls || [],
     status: 'pending_approval',
     submittedAt: new Date().toISOString(),
   };

@@ -9,6 +9,10 @@ export default {
   ],
   theme: {
   	extend: {
+      fontFamily: {
+        sans: ['var(--font-geist-sans)', 'var(--font-noto-sans-arabic)'],
+        mono: ['var(--font-geist-mono)', 'var(--font-noto-sans-arabic)'],
+      },
   		colors: {
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

@@ -5,6 +5,14 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare, Bell } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-mobile";
 import React, { useCallback } from "react";
 import { useRouter } from 'next/navigation';
@@ -138,16 +146,6 @@ export default function Header() {
     </>
   );
 
-  const UserProfileIcon = () => (
-    <Link href="/profile/settings" className="flex items-center transform hover:scale-110 hover:-translate-y-px transition-transform duration-150 ease-in-out">
-      {profileImageUrl ? (
-        <Image src={profileImageUrl} alt="Profile" width={32} height={32} className="rounded-full h-8 w-8 object-cover" data-ai-hint="user avatar" />
-      ) : (
-        <UserCircle className="h-8 w-8 text-primary" />
-      )}
-    </Link>
-  );
-
   const NotificationBell = () => (
     <Popover>
       <PopoverTrigger asChild>
@@ -176,39 +174,50 @@ export default function Header() {
   );
 
   const UserActionsDesktop = () => (
-    <>
-       <NotificationBell />
-       <UserProfileIcon />
-       {loggedInUser?.role === UserRole.ADMIN && (
-         <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
-           <Link href="/admin">
-             <ShieldCheck className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('adminPanel')}
-           </Link>
-         </Button>
-       )}
+     <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="h-10 w-10 rounded-full p-0">
+          {profileImageUrl ? (
+            <Image src={profileImageUrl} alt="Profile" width={40} height={40} className="rounded-full h-10 w-10 object-cover" data-ai-hint="user avatar" />
+          ) : (
+            <UserCircle className="h-10 w-10 text-primary" />
+          )}
+          <span className="sr-only">Open user menu</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="font-normal">
+          <div className="flex flex-col space-y-1">
+            <p className="text-sm font-medium leading-none">{loggedInUser?.email}</p>
+            <p className="text-xs leading-none text-muted-foreground">{loggedInUser?.role}</p>
+          </div>
+        </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        {loggedInUser?.role === UserRole.ADMIN && (
+          <DropdownMenuItem asChild>
+            <Link href="/admin"><ShieldCheck className="mr-2 h-4 w-4" />{t('adminPanel')}</Link>
+          </DropdownMenuItem>
+        )}
+        {loggedInUser && loggedInUser.startupAffiliation && (
+          <DropdownMenuItem asChild>
+            <Link href="/profile/startup"><Briefcase className="mr-2 h-4 w-4" />{t('profile.myStartup')}</Link>
+          </DropdownMenuItem>
+        )}
         {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
-             <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
-                <Link href={contractsNavItem.href}>
-                <contractsNavItem.icon className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t(contractsNavItem.labelKey)}
-                </Link>
-            </Button>
+          <DropdownMenuItem asChild>
+            <Link href={contractsNavItem.href}><contractsNavItem.icon className="mr-2 h-4 w-4" />{t(contractsNavItem.labelKey)}</Link>
+          </DropdownMenuItem>
         )}
-       {loggedInUser && loggedInUser.startupAffiliation && (
-          <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
-            <Link href="/profile/startup">
-              <Briefcase className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('profile.myStartup')}
-            </Link>
-          </Button>
-        )}
-       <Button variant="ghost" asChild className="transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
-        <Link href="/profile/settings">
-          <Settings className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('settings')}
-        </Link>
-      </Button>
-      <Button variant="outline" onClick={handleLogout} className="text-destructive border-destructive hover:bg-destructive/10 hover:text-destructive transform hover:scale-105 hover:-translate-y-px active:scale-95 transition-all duration-150 ease-in-out">
-        <LogOut className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('logout')}
-      </Button>
-    </>
+        <DropdownMenuItem asChild>
+          <Link href="/profile/settings"><Settings className="mr-2 h-4 w-4" />{t('settings')}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:bg-destructive/10 focus:text-destructive">
+          <LogOut className="mr-2 h-4 w-4" />
+          {t('logout')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 
   if (!authCheckCompleted || (isMobile === undefined && typeof window !== 'undefined')) {
@@ -400,7 +409,14 @@ export default function Header() {
             <div className="flex items-center gap-1 md:gap-2">
               <ThemeToggle />
               <LanguageSwitcher />
-              {loggedInUser ? <UserActionsDesktop /> : <AuthButtonsDesktop />}
+              {loggedInUser ? (
+                <>
+                  <NotificationBell />
+                  <UserActionsDesktop />
+                </>
+              ) : (
+                <AuthButtonsDesktop />
+              )}
             </div>
           </nav>
         )}

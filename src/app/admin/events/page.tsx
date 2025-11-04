@@ -55,10 +55,15 @@ export default function AdminEventsPage() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    setEvents(getEvents());
+    const fetchEvents = async () => {
+      const fetchedEvents = await getEvents();
+      setEvents(fetchedEvents);
+    }
+    fetchEvents();
     
-    const handleEventsUpdated = () => {
-      setEvents(getEvents());
+    const handleEventsUpdated = async () => {
+      const fetchedEvents = await getEvents();
+      setEvents(fetchedEvents);
     };
     window.addEventListener('eventsUpdated', handleEventsUpdated);
     return () => {
@@ -69,7 +74,6 @@ export default function AdminEventsPage() {
   const handleDeleteEvent = (eventId: string) => {
     const eventToDelete = events.find(event => event.id === eventId);
     const updatedEvents = events.filter(event => event.id !== eventId);
-    setEvents(updatedEvents);
     saveEvents(updatedEvents); 
     toast({
       title: t('admin.events.toast.eventDeleted.title'),

@@ -38,6 +38,12 @@ export default function LanguageSwitcher() {
         >
           {t('arabic')}
         </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={() => handleLanguageChange("fr")}
+          disabled={language === "fr"}
+        >
+          {t('french')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

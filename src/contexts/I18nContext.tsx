@@ -30,7 +30,7 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('language');
-    if (storedLanguage && (storedLanguage === 'en' || storedLanguage === 'ar')) {
+    if (storedLanguage && ['en', 'ar', 'fr'].includes(storedLanguage)) {
       setLanguageState(storedLanguage);
     }
   }, []);
@@ -40,7 +40,7 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
   }, [language]);
 
   const setLanguage = useCallback((lang: string) => {
-    if (lang === 'en' || lang === 'ar') {
+    if (['en', 'ar', 'fr'].includes(lang)) {
       setLanguageState(lang);
       localStorage.setItem('language', lang);
     }

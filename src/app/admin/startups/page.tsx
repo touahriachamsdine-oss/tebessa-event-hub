@@ -30,11 +30,17 @@ export default function StartupApprovalsPage() {
   const { t } = useTranslation();
 
   useEffect(() => {
-    setStartups(getStartups());
-    setIsLoading(false);
+    const fetchStartups = async () => {
+      const fetchedStartups = await getStartups();
+      setStartups(fetchedStartups);
+      setIsLoading(false);
+    };
 
-    const handleStartupsUpdated = () => {
-      setStartups(getStartups());
+    fetchStartups();
+
+    const handleStartupsUpdated = async () => {
+      const updatedStartups = await getStartups();
+      setStartups(updatedStartups);
     };
     window.addEventListener('startupsUpdated', handleStartupsUpdated);
     return () => {
@@ -51,15 +57,16 @@ export default function StartupApprovalsPage() {
     }
   };
 
-  const handleStatusChange = (startupId: string, newStatus: Startup['status']) => {
-    const startupToUpdate = startups.find(s => s.id === startupId);
+  const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
+    const currentStartups = await getStartups();
+    const startupToUpdate = currentStartups.find(s => s.id === startupId);
     if (!startupToUpdate) return;
 
-    const updatedStartups = startups.map(startup =>
+    const updatedStartups = currentStartups.map(startup =>
       startup.id === startupId ? { ...startup, status: newStatus } : startup
     );
-    setStartups(updatedStartups);
-    saveStartups(updatedStartups);
+    await saveStartups(updatedStartups);
+    setStartups(updatedStartups); // update local state
     toast({ 
       title: t('admin.startups.toast.statusUpdated.title'), 
       description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate.name, status: getStatusText(newStatus) })
@@ -67,6 +74,7 @@ export default function StartupApprovalsPage() {
   };
 
   const filteredStartups = useMemo(() => {
+    if (!Array.isArray(startups)) return [];
     return startups.filter(startup => {
       const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           startup.founderName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -282,3 +290,5 @@ export default function StartupApprovalsPage() {
     </div>
   );
 }
+
+    

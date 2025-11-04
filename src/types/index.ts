@@ -28,6 +28,7 @@ export interface AppUser {
   startupId?: string; 
   status: 'active' | 'pending_approval' | 'disabled';
   createdAt: string; // ISO date string
+  isMuted?: boolean; // Added for mute functionality
 }
 
 export interface Startup {

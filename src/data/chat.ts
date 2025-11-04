@@ -58,7 +58,10 @@ export const saveMessages = (messages: ChatMessage[]): Promise<void> => {
         setTimeout(() => {
             if (typeof window !== 'undefined') {
                 localStorage.setItem(CHAT_MESSAGES_STORAGE_KEY, JSON.stringify(messages));
-                window.dispatchEvent(new CustomEvent('chatMessagesUpdated'));
+                const latestMessage = messages[messages.length - 1];
+                if (latestMessage) {
+                    window.dispatchEvent(new CustomEvent('chatMessagesUpdated', { detail: { roomId: latestMessage.roomId } }));
+                }
             }
             resolve();
         }, 50);

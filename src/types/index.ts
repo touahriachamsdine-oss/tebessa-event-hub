@@ -125,3 +125,4 @@ export interface Notification {
 // Export Chat types from the main index
 export type { ChatMessage, ChatRoom } from './chat';
 export type { CertificateData, StudentInfo, SupervisorInfo } from './certificate';
+export type { Invitation } from './invitations';

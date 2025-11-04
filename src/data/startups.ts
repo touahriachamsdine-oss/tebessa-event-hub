@@ -31,7 +31,7 @@ const initialSampleStartups: Startup[] = [
     founderName: 'Sara Bennani',
     founderEmail: 'sara.b@example.com',
     description: 'Connecting local artisans with a wider market through an e-commerce platform. Empowering local economies and preserving traditional crafts.',
-    photoUrls: [],
+    photoUrls: ['https://placehold.co/600x400/e67e22/ffffff?text=LocalCraft'],
     status: 'pending_approval',
     submittedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
   },

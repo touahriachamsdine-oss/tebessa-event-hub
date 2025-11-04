@@ -42,17 +42,20 @@ export default function ProfileSettingsPage() {
   });
 
   useEffect(() => {
-    const userStr = localStorage.getItem('loggedInUser');
-    if (userStr) {
-      const parsedUser: AppUser = JSON.parse(userStr);
-      const allUsers = getUsers();
-      const fullUserDetails = allUsers.find(u => u.email === parsedUser.email);
-      setCurrentUser(fullUserDetails || parsedUser); // Fallback to parsedUser if not found in full list (should not happen)
-    }
-    const savedImage = localStorage.getItem('profilePictureUrl');
-    if (savedImage) {
-      setPreviewUrl(savedImage);
-    }
+    const loadData = async () => {
+      const userStr = localStorage.getItem('loggedInUser');
+      if (userStr) {
+        const parsedUser: AppUser = JSON.parse(userStr);
+        const allUsers = await getUsers();
+        const fullUserDetails = allUsers.find(u => u.email === parsedUser.email);
+        setCurrentUser(fullUserDetails || parsedUser); // Fallback to parsedUser if not found in full list (should not happen)
+      }
+      const savedImage = localStorage.getItem('profilePictureUrl');
+      if (savedImage) {
+        setPreviewUrl(savedImage);
+      }
+    };
+    loadData();
   }, []);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +117,7 @@ export default function ProfileSettingsPage() {
     setIsPasswordSubmitting(true);
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    const users = getUsers();
+    const users = await getUsers();
     const userIndex = users.findIndex(u => u.email === currentUser.email);
 
     if (userIndex === -1 || users[userIndex].password !== values.currentPassword) {
@@ -125,7 +128,7 @@ export default function ProfileSettingsPage() {
     }
 
     users[userIndex].password = values.newPassword;
-    saveUsers(users);
+    await saveUsers(users);
 
     toast({ title: t('profileSettings.toast.passwordChanged.title'), description: t('profileSettings.toast.passwordChanged.description') });
     passwordForm.reset();

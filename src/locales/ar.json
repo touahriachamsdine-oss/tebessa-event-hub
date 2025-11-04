@@ -43,6 +43,8 @@
   "admin.sections.userManagement.description": "تعيين الأدوار، الموافقة على المستخدمين الجدد، وإدارة حسابات المستخدمين.",
   "admin.sections.startupApprovals.title": "الموافقة على الشركات الناشئة",
   "admin.sections.startupApprovals.description": "مراجعة والموافقة على انتماءات الشركات الناشئة.",
+  "admin.sections.teamInvitations.title": "دعوات الفريق",
+  "admin.sections.teamInvitations.description": "الموافقة على أو رفض طلبات انضمام المستخدمين إلى فرق الشركات الناشئة.",
   "admin.sections.eventManagement.title": "إدارة الفعاليات",
   "admin.sections.eventManagement.description": "إضافة، تعديل، حذف، وإدارة جميع تفاصيل الفعاليات.",
   "admin.sections.attendanceRecords.title": "سجلات الحضور",

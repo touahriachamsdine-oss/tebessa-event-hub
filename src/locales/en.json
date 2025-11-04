@@ -45,6 +45,8 @@
   "admin.sections.userManagement.description": "Assign roles, approve new users, and manage user accounts.",
   "admin.sections.startupApprovals.title": "Startup Approvals",
   "admin.sections.startupApprovals.description": "Review and approve startup affiliations.",
+  "admin.sections.teamInvitations.title": "Team Invitations",
+  "admin.sections.teamInvitations.description": "Approve or reject requests for users to join startup teams.",
   "admin.sections.eventManagement.title": "Event Management",
   "admin.sections.eventManagement.description": "Add, edit, delete, and manage all event details.",
   "admin.sections.attendanceRecords.title": "Attendance Records",

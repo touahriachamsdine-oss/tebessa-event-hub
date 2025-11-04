@@ -177,8 +177,9 @@ export default function StartupApprovalsPage() {
                               <DialogHeader>
                                 <DialogTitle>{startup.name}</DialogTitle>
                                 <DialogDescription>
-                                  <p><strong>{t('admin.startups.modal.founder')}:</strong> {startup.founderName} ({startup.founderEmail})</p>
-                                  <p><strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
+                                  <strong>{t('admin.startups.modal.founder')}:</strong> {startup.founderName} ({startup.founderEmail})
+                                  <br/>
+                                  <strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}
                                 </DialogDescription>
                               </DialogHeader>
                               <div className="space-y-4 py-4">

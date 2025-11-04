@@ -28,31 +28,40 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
   console.log("Attempting to log in user:", data.email);
   await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
 
-  const allUsers = getUsers(); 
+  // Temporary Demo Admin accounts
+  if (data.email === "incubator-head@admin.com" && data.password === "password") {
+     console.log(`Admin user '${data.email}' logging in via demo mode.`);
+     return { 
+        success: true, 
+        messageKey: "loginForm.toast.loginSuccess.description.admin", 
+        role: UserRole.ADMIN,
+        email: data.email,
+        startupAffiliation: undefined, 
+        startupId: undefined,
+      };
+  }
+   if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
+     console.log(`Admin user '${data.email}' logging in via demo mode.`);
+     return { 
+        success: true, 
+        messageKey: "loginForm.toast.loginSuccess.description.admin", 
+        role: UserRole.ADMIN,
+        email: data.email,
+        startupAffiliation: undefined, 
+        startupId: undefined,
+      };
+  }
+
+  const allUsers = await getUsers(); 
   const foundUser = allUsers.find(user => user.email === data.email && user.password === data.password);
 
   if (!foundUser) {
     console.log("Login failed: User not found or password mismatch for", data.email);
-    const specificAdmin = allUsers.find(u => u.email === data.email && u.role === UserRole.ADMIN);
-    if (specificAdmin) console.log("Attempted admin login with wrong password:", data.email);
     return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
-  }
-  
-  // Check if it's an admin with correct credentials
-  if (foundUser.role === UserRole.ADMIN) {
-     console.log(`Admin user '${data.email}' logging in.`);
-     return { 
-        success: true, 
-        messageKey: "loginForm.toast.loginSuccess.description.admin", 
-        role: foundUser.role, 
-        email: foundUser.email,
-        startupAffiliation: foundUser.startupAffiliation, 
-        startupId: foundUser.startupId,
-      };
   }
 
   // For non-admin users, check status
-  if (foundUser.status !== 'active') {
+  if (foundUser.role !== UserRole.ADMIN && foundUser.status !== 'active') {
     console.log("Login failed: User not active", data.email, foundUser.status);
     if (foundUser.status === 'pending_approval') {
        return { success: false, messageKey: "loginForm.toast.accountPendingApproval.description" };
@@ -60,10 +69,11 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
     return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
   }
 
-  // For active non-admin users
+  // For active users (including admin from real data)
   console.log(`User '${data.email}' logging in with role: ${foundUser.role}, affiliation: ${foundUser.startupAffiliation}, startupId: ${foundUser.startupId}`);
   let messageKey = "loginForm.toast.loginSuccess.description.general";
-  if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
+  if (foundUser.role === UserRole.ADMIN) messageKey = "loginForm.toast.loginSuccess.description.admin";
+  else if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
   else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
   
   return { 
@@ -125,6 +135,7 @@ export default function LoginPage() {
           description: t(result.messageKey),
           variant: "destructive",
         });
+        setIsSubmitting(false);
       }
     } catch (error) {
       toast({
@@ -132,7 +143,6 @@ export default function LoginPage() {
         description: error instanceof Error ? error.message : t('loginForm.toast.loginFailed.description'),
         variant: "destructive",
       });
-    } finally {
       setIsSubmitting(false);
     }
   }

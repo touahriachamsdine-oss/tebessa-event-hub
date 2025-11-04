@@ -73,9 +73,9 @@ export default function RegisterForm() {
       let finalStartupAffiliationName = values.startupAffiliation;
 
       if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
-        let existingStartup = getStartupByName(values.startupAffiliation);
+        let existingStartup = await getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
-          const newStartup = createNewStartupEntry({
+          const newStartup = await createNewStartupEntry({
             name: values.startupAffiliation,
             founderName: `${values.name} ${values.familyName}`,
             founderEmail: values.email,
@@ -89,24 +89,27 @@ export default function RegisterForm() {
         }
       }
 
+      // Create a clean payload, excluding undefined optional fields
       const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string; startupId?: string } = {
         name: values.name,
         familyName: values.familyName,
         email: values.email,
         password: values.password,
         role: values.role,
-        faculty: values.role === UserRole.ENTERPRISE ? undefined : values.faculty,
-        startupAffiliation: finalStartupAffiliationName || undefined, 
-        startupId: values.role !== UserRole.ENTERPRISE ? startupIdToAffiliate : undefined,
-        registrationNumber: values.registrationNumber,
-        rank: values.rank,
-        specialization: values.specialization,
-        academicYear: values.academicYear,
-        dob: values.dob,
-        pob: values.pob,
       };
 
-      addUser(newUserPayload); 
+      if (values.faculty && values.role !== UserRole.ENTERPRISE) newUserPayload.faculty = values.faculty;
+      if (finalStartupAffiliationName) newUserPayload.startupAffiliation = finalStartupAffiliationName;
+      if (startupIdToAffiliate && values.role !== UserRole.ENTERPRISE) newUserPayload.startupId = startupIdToAffiliate;
+      if (values.registrationNumber) newUserPayload.registrationNumber = values.registrationNumber;
+      if (values.rank) newUserPayload.rank = values.rank;
+      if (values.specialization) newUserPayload.specialization = values.specialization;
+      if (values.academicYear) newUserPayload.academicYear = values.academicYear;
+      if (values.dob) newUserPayload.dob = values.dob;
+      if (values.pob) newUserPayload.pob = values.pob;
+
+
+      await addUser(newUserPayload); 
 
       toast({
         title: t('registerForm.toast.registrationSubmitted.title'),

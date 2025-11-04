@@ -194,12 +194,10 @@ export const addUser = async (newUserPayload: Omit<AppUser, 'id' | 'createdAt' |
   }
 
   const userToAdd: AppUser = {
-    ...newUserPayload,
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7), 
     createdAt: new Date().toISOString(),
-    status: 'pending_approval', 
-    startupAffiliation: newUserPayload.startupAffiliation || undefined,
-    startupId: newUserPayload.startupId || undefined,
+    status: 'active', // Set to active for demo purposes
+    ...newUserPayload,
   };
   const updatedUsers = [...currentUsers, userToAdd];
   await saveUsers(updatedUsers);

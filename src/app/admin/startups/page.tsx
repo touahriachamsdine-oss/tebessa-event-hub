@@ -4,28 +4,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Startup } from '@/types';
 import { getStartups, saveStartups } from '@/data/startups';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Building, Search, CheckCircle, XCircle, Eye, Loader2 } from 'lucide-react';
+import { ArrowLeft, Building, Search, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-  DialogFooter,
-  DialogClose
-} from "@/components/ui/dialog";
 
 export default function StartupApprovalsPage() {
   const [startups, setStartups] = useState<Startup[]>([]);
@@ -104,7 +93,7 @@ export default function StartupApprovalsPage() {
         </Link>
       </Button>
 
-      <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
+      <Card className="shadow-xl animate-fade-in-up">
         <CardHeader>
           <div className="flex items-center gap-4">
             <Building className="h-8 w-8 text-primary" />
@@ -139,97 +128,82 @@ export default function StartupApprovalsPage() {
               </SelectContent>
             </Select>
           </div>
-
-          <div className="border rounded-lg overflow-hidden">
-            {filteredStartups.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground animate-scale-in">
-                <p>
-                  {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
-                </p>
-                {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
-                   <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
-                )}
-              </div>
-            ) : (
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>{t('admin.startups.table.name')}</TableHead>
-                        <TableHead>{t('admin.startups.table.founder')}</TableHead>
-                        <TableHead>{t('admin.startups.table.submitted')}</TableHead>
-                        <TableHead>{t('admin.startups.table.status')}</TableHead>
-                        <TableHead className="text-right">{t('admin.startups.table.actions')}</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                {filteredStartups.map((startup) => (
-                    <TableRow key={startup.id}>
-                        <TableCell className="font-medium">{startup.name}</TableCell>
-                        <TableCell>{startup.founderName}</TableCell>
-                        <TableCell>{format(parseISO(startup.submittedAt), "MMM d, yyyy")}</TableCell>
-                        <TableCell>{getStatusComponent(startup.status)}</TableCell>
-                        <TableCell className="text-right">
-                          <Dialog>
-                            <DialogTrigger asChild>
-                              <Button variant="outline" size="sm"><Eye className="mr-2 h-4 w-4" />{t('admin.startups.actions.viewDetails')}</Button>
-                            </DialogTrigger>
-                            <DialogContent className="sm:max-w-[625px]">
-                              <DialogHeader>
-                                <DialogTitle>{startup.name}</DialogTitle>
-                                <DialogDescription>
-                                  <strong>{t('admin.startups.modal.founder')}:</strong> {startup.founderName} ({startup.founderEmail})
-                                  <br/>
-                                  <strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}
-                                </DialogDescription>
-                              </DialogHeader>
-                              <div className="space-y-4 py-4">
-                                <p><strong>{t('admin.startups.modal.description')}:</strong> {startup.description || "No description provided."}</p>
-                                {startup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={startup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{startup.website}</a></p>}
-                                
-                                {startup.photoUrls && startup.photoUrls.length > 0 && (
-                                <div>
-                                    <strong>{t('admin.startups.modal.photos')}:</strong>
-                                    <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
-                                    {startup.photoUrls.map((url, index) => (
-                                        <div key={index} className="relative aspect-video rounded-md overflow-hidden border">
-                                        <Image 
-                                            src={url || "https://placehold.co/200x150.png"}
-                                            alt={`${t('admin.startups.modal.photoAlt', { startupName: startup.name, number: index + 1})}`} 
-                                            layout="fill"
-                                            objectFit="cover"
-                                            data-ai-hint="startup photo"
-                                            onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }}
-                                        />
-                                        </div>
-                                    ))}
-                                    </div>
-                                </div>
-                                )}
-                              </div>
-                              <DialogFooter className="sm:justify-between">
-                                  <div>
-                                    {startup.status === 'pending_approval' && (
-                                        <div className="flex gap-2">
-                                            <Button onClick={() => handleStatusChange(startup.id, 'approved')}><CheckCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.approve')}</Button>
-                                            <Button onClick={() => handleStatusChange(startup.id, 'rejected')} variant="destructive"><XCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.reject')}</Button>
-                                        </div>
-                                    )}
-                                  </div>
-                                  <DialogClose asChild>
-                                    <Button type="button" variant="secondary">{t('admin.startups.modal.close')}</Button>
-                                  </DialogClose>
-                              </DialogFooter>
-                            </DialogContent>
-                          </Dialog>
-                        </TableCell>
-                    </TableRow>
-                ))}
-                </TableBody>
-            </Table>
-            )}
-            </div>
         </CardContent>
       </Card>
+      
+      <div className="space-y-6">
+          {filteredStartups.length === 0 ? (
+              <Card className="text-center py-12 text-muted-foreground animate-scale-in">
+                <CardContent>
+                  <p>
+                    {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
+                  </p>
+                  {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
+                     <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
+                  )}
+                </CardContent>
+              </Card>
+            ) : (
+                filteredStartups.map((startup) => (
+                    <Card key={startup.id} className="shadow-lg animate-subtle-slide-in-up hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 ease-in-out">
+                       <CardHeader className="flex flex-row justify-between items-start">
+                          <div>
+                            <CardTitle>{startup.name}</CardTitle>
+                            <CardDescription>
+                              {t('admin.startups.modal.founder')}: {startup.founderName} ({startup.founderEmail})
+                            </CardDescription>
+                            <CardDescription>
+                               {t('admin.startups.modal.submitted')}: {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}
+                            </CardDescription>
+                          </div>
+                          {getStatusComponent(startup.status)}
+                       </CardHeader>
+                       <CardContent className="space-y-4">
+                          <p className="text-sm text-foreground/90 p-3 bg-muted/50 rounded-md whitespace-pre-wrap">
+                            <strong>{t('admin.startups.modal.description')}:</strong> {startup.description || "No description provided."}
+                          </p>
+                          {startup.website && <p className="text-sm"><strong>{t('admin.startups.modal.website')}:</strong> <a href={startup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{startup.website}</a></p>}
+                          
+                          {startup.photoUrls && startup.photoUrls.length > 0 && (
+                          <div>
+                              <strong className="text-sm font-medium">{t('admin.startups.modal.photos')}:</strong>
+                              <div className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-2">
+                              {startup.photoUrls.map((url, index) => (
+                                  <div key={index} className="relative aspect-video rounded-md overflow-hidden border">
+                                  <Image 
+                                      src={url || "https://placehold.co/200x150.png"}
+                                      alt={`${t('admin.startups.modal.photoAlt', { startupName: startup.name, number: index + 1})}`} 
+                                      layout="fill"
+                                      objectFit="cover"
+                                      data-ai-hint="startup photo"
+                                      onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }}
+                                  />
+                                  </div>
+                              ))}
+                              </div>
+                          </div>
+                          )}
+                       </CardContent>
+                       <CardFooter className="flex justify-end gap-2">
+                          {startup.status === 'pending_approval' && (
+                              <>
+                                  <Button onClick={() => handleStatusChange(startup.id, 'approved')}><CheckCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.approve')}</Button>
+                                  <Button onClick={() => handleStatusChange(startup.id, 'rejected')} variant="destructive"><XCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.reject')}</Button>
+                              </>
+                          )}
+                           {startup.status === 'rejected' && (
+                                <Button onClick={() => handleStatusChange(startup.id, 'approved')}><CheckCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.approve')}</Button>
+                           )}
+                           {startup.status === 'approved' && (
+                                <Button onClick={() => handleStatusChange(startup.id, 'rejected')} variant="destructive"><XCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.markRejected')}</Button>
+                           )}
+                       </CardFooter>
+                    </Card>
+                ))
+            )}
+      </div>
     </div>
   );
 }
+
+    

@@ -37,21 +37,24 @@ export default function ChatPage() {
 
 
     useEffect(() => {
-        const userStr = localStorage.getItem('loggedInUser');
-        if (userStr) {
-            const parsedUser: { email: string; role: AppUser['role'] } = JSON.parse(userStr);
-            const allUsers = getUsers();
-            const fullUser = allUsers.find(u => u.email === parsedUser.email);
-            if (fullUser) setCurrentUser(fullUser);
+        async function loadUserAndGroups() {
+            const userStr = localStorage.getItem('loggedInUser');
+            if (userStr) {
+                const parsedUser: { email: string; role: AppUser['role'] } = JSON.parse(userStr);
+                const allUsers = await getUsers();
+                const fullUser = allUsers.find(u => u.email === parsedUser.email);
+                if (fullUser) setCurrentUser(fullUser);
+            }
+
+            const facultyRooms: ChatRoom[] = FACULTY_OPTIONS.map(faculty => ({ id: faculty.value, name: t(faculty.value) || faculty.label }));
+            const adminRoom: ChatRoom = { id: 'admin_chat', name: t('chat.adminRoomName') };
+            const allGroups = [adminRoom, ...facultyRooms];
+            setAvailableGroups(allGroups);
+            setSelectedGroup(allGroups[0]); // Select the first group by default
+
+            setIsLoading(false);
         }
-
-        const facultyRooms: ChatRoom[] = FACULTY_OPTIONS.map(faculty => ({ id: faculty.value, name: t(faculty.value) || faculty.label }));
-        const adminRoom: ChatRoom = { id: 'admin_chat', name: t('chat.adminRoomName') };
-        const allGroups = [adminRoom, ...facultyRooms];
-        setAvailableGroups(allGroups);
-        setSelectedGroup(allGroups[0]); // Select the first group by default
-
-        setIsLoading(false);
+        loadUserAndGroups();
     }, [t]);
     
     const currentChannelId = useMemo(() => {
@@ -62,11 +65,17 @@ export default function ChatPage() {
     useEffect(() => {
         if (!currentChannelId) return;
 
-        setMessages(getMessagesForRoom(currentChannelId));
+        async function loadMessages() {
+            const roomMessages = await getMessagesForRoom(currentChannelId);
+            setMessages(roomMessages);
+        }
+        
+        loadMessages();
 
-        const handleChatUpdate = () => {
+        const handleChatUpdate = async () => {
              if (currentChannelId) {
-                setMessages(getMessagesForRoom(currentChannelId));
+                const updatedMessages = await getMessagesForRoom(currentChannelId);
+                setMessages(updatedMessages);
             }
         };
         window.addEventListener('chatMessagesUpdated', handleChatUpdate);
@@ -81,10 +90,11 @@ export default function ChatPage() {
         scrollToBottom();
     }, [messages]);
 
-    const handleSendMessage = (content: string) => {
+    const handleSendMessage = async (content: string) => {
         if (!currentUser || !currentChannelId) return;
-        addMessage(currentChannelId, content, currentUser);
-        setMessages(getMessagesForRoom(currentChannelId));
+        await addMessage(currentChannelId, content, currentUser);
+        const updatedMessages = await getMessagesForRoom(currentChannelId);
+        setMessages(updatedMessages);
     };
 
     const handleSelectGroup = (group: ChatRoom) => {

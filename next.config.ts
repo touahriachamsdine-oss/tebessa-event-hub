@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'placehold.co', // Added
+        hostname: 'placehold.co',
         port: '',
         pathname: '/**',
       },

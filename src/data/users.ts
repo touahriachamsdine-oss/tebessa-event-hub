@@ -1,7 +1,8 @@
 
-import type { AppUser } from '@/types';
+import type { AppUser, Startup } from '@/types';
 import { UserRole } from '@/types';
 import { addNotification } from './notifications'; // Import notification helper
+import { getStartups, saveStartups } from './startups';
 
 const DEFAULT_PASSWORD = "Password123!";
 
@@ -157,19 +158,41 @@ export const saveUsers = (updatedUsers: AppUser[]): Promise<void> => {
   });
 };
 
-export const addUser = async (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string }): Promise<AppUser> => {
+export const addUser = async (newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string, startupId?: string }): Promise<AppUser> => {
   const currentUsers = await getUsers();
   
   const existingUser = currentUsers.find(user => user.email === newUserPayload.email);
   if (existingUser) {
-    console.warn(`User with email ${newUserPayload.email} already exists.`);
     throw new Error(`User with email ${newUserPayload.email} already exists.`);
+  }
+
+  // Handle adding user to an existing startup team
+  if (newUserPayload.startupAffiliation && newUserPayload.role !== UserRole.ENTERPRISE) {
+      const startups = await getStartups();
+      const startupIndex = startups.findIndex(s => s.name.toLowerCase() === newUserPayload.startupAffiliation?.toLowerCase());
+      
+      if (startupIndex !== -1) {
+          const startup = startups[startupIndex];
+          if (newUserPayload.role === UserRole.STUDENT) {
+              if (startup.studentIds.length >= 6) {
+                  throw new Error(`Startup "${startup.name}" has reached its maximum of 6 students.`);
+              }
+              startup.studentIds.push(newUserPayload.email);
+          } else if (newUserPayload.role === UserRole.TEACHER) {
+              if (startup.teacherIds.length >= 3) {
+                  throw new Error(`Startup "${startup.name}" has reached its maximum of 3 teachers.`);
+              }
+              startup.teacherIds.push(newUserPayload.email);
+          }
+          await saveStartups(startups);
+          newUserPayload.startupId = startup.id;
+      }
   }
 
   const userToAdd: AppUser = {
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7), 
     createdAt: new Date().toISOString(),
-    status: 'pending_approval', // Set new users to 'pending_approval' by default
+    status: 'pending_approval',
     ...newUserPayload,
   };
   const updatedUsers = [...currentUsers, userToAdd];

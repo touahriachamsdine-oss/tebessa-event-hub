@@ -33,13 +33,13 @@ export interface AppUser {
 export interface Startup {
   id: string;
   name: string;
-  founderName: string; 
-  founderEmail: string; 
   description: string;
   website?: string;
-  photoUrls?: string[]; 
+  photoUrls?: string[];
   status: 'pending_approval' | 'approved' | 'rejected';
   submittedAt: string; // ISO date string
+  studentIds: string[]; // List of student member emails
+  teacherIds: string[]; // List of teacher member emails
 }
 
 export type AttendanceStatus = 'checked_in' | 'checked_out';

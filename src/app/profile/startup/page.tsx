@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Trash2, PlusCircle, Building, Info, Image as ImageIcon } from "lucide-react";
+import { Loader2, Trash2, PlusCircle, Building, Info, Image as ImageIcon, LogIn, Users } from "lucide-react";
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { AppUser, Startup } from '@/types';
@@ -51,43 +51,51 @@ export default function ManageStartupPage() {
   });
 
   useEffect(() => {
-    const userStr = localStorage.getItem('loggedInUser');
-    if (userStr) {
-      const parsedUser: AppUser = JSON.parse(userStr);
-      setCurrentUser(parsedUser);
-      if (parsedUser.startupAffiliation) {
-        const affiliatedStartup = getStartupByName(parsedUser.startupAffiliation) || getStartupById(parsedUser.startupId || '');
-        if (affiliatedStartup) {
-          setStartup(affiliatedStartup);
-          form.reset({
-            description: affiliatedStartup.description || "",
-            website: affiliatedStartup.website || "",
-            photoUrls: Array.isArray(affiliatedStartup.photoUrls) ? affiliatedStartup.photoUrls : [],
-          });
+    const loadData = async () => {
+        const userStr = localStorage.getItem('loggedInUser');
+        if (userStr) {
+            const parsedUser: AppUser = JSON.parse(userStr);
+            setCurrentUser(parsedUser);
+            if (parsedUser.startupAffiliation) {
+                const affiliatedStartup = await getStartupByName(parsedUser.startupAffiliation) || await getStartupById(parsedUser.startupId || '');
+                if (affiliatedStartup) {
+                    setStartup(affiliatedStartup);
+                    form.reset({
+                        description: affiliatedStartup.description || "",
+                        website: affiliatedStartup.website || "",
+                        photoUrls: Array.isArray(affiliatedStartup.photoUrls) ? affiliatedStartup.photoUrls : [],
+                    });
+                }
+            }
+        } else {
+            router.push('/auth/login');
         }
-      }
-    } else {
-      router.push('/auth/login');
+        setIsLoading(false);
     }
-    setIsLoading(false);
+    loadData();
   }, [router, form]);
 
   const onSubmit = async (values: StartupProfileFormData) => {
-    if (!startup) return;
+    if (!startup || !currentUser) return;
+
+    // Only allow editing if user is part of the startup team
+    const isTeamMember = startup.studentIds.includes(currentUser.email) || startup.teacherIds.includes(currentUser.email);
+    if (!isTeamMember) {
+        toast({ title: "Unauthorized", description: "You are not a member of this startup's team.", variant: "destructive"});
+        return;
+    }
+
     setIsSubmitting(true);
     try {
-      // For name change, it's more complex due to affiliation.
-      // We'll handle name change separately in admin or disallow user from changing it.
-      // For now, only update description, website, photos.
       const updatedData = {
         description: values.description,
         website: values.website,
         photoUrls: values.photoUrls || [],
       };
       
-      const result = updateStartup(startup.id, updatedData);
+      const result = await updateStartup(startup.id, updatedData);
       if (result) {
-        setStartup(result); // Update local state with the full returned startup
+        setStartup(result); 
          toast({
             title: t('profile.startup.toast.success.title'),
             description: t('profile.startup.toast.success.description', { startupName: startup.name }),
@@ -115,7 +123,6 @@ export default function ManageStartupPage() {
   }
 
   if (!currentUser) {
-     // Should be redirected by useEffect, but as a fallback.
     return (
          <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
             <Card className="w-full max-w-md text-center shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
@@ -176,21 +183,33 @@ export default function ManageStartupPage() {
     }
   };
 
+  const isFounder = startup.studentIds[0] === currentUser.email;
+
   return (
     <div className="max-w-3xl mx-auto py-8 animate-fade-in">
       <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
-          <div className="flex items-center gap-3">
-            <Building className="h-8 w-8 text-primary" />
-            <div>
-                <CardTitle className="text-3xl font-bold text-primary">{startup.name}</CardTitle>
-                 <CardDescription className="text-foreground/80">
-                    {t('profile.startup.description', { startupName: startup.name })} (Status: <span className={`font-semibold ${
-                        startup.status === 'approved' ? 'text-green-600' :
-                        startup.status === 'pending_approval' ? 'text-yellow-600' : 'text-red-600'
-                    }`}>{getStatusText(startup.status)}</span>)
-                </CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Building className="h-8 w-8 text-primary" />
+              <div>
+                  <CardTitle className="text-3xl font-bold text-primary">{startup.name}</CardTitle>
+                  <CardDescription className="text-foreground/80">
+                      {t('profile.startup.description', { startupName: startup.name })} (Status: <span className={`font-semibold ${
+                          startup.status === 'approved' ? 'text-green-600' :
+                          startup.status === 'pending_approval' ? 'text-yellow-600' : 'text-red-600'
+                      }`}>{getStatusText(startup.status)}</span>)
+                  </CardDescription>
+              </div>
             </div>
+            {isFounder && (
+                 <Button asChild variant="outline">
+                    <Link href="/profile/startup/team">
+                        <Users className="mr-2 h-4 w-4" />
+                        Manage Team
+                    </Link>
+                </Button>
+            )}
           </div>
         </CardHeader>
         <Form {...form}>

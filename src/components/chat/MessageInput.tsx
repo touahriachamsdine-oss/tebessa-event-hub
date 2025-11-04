@@ -95,8 +95,8 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                     <div className="space-y-4 py-4">
                         {imagePreview ? (
                             <div className="space-y-4">
-                                <div className="relative group w-full max-w-sm mx-auto">
-                                    <Image src={imagePreview} alt="Image preview" width={400} height={300} className="rounded-md object-contain max-h-[300px] w-full" />
+                                <div className="relative group w-full mx-auto">
+                                    <Image src={imagePreview} alt="Image preview" width={400} height={300} className="rounded-md object-contain max-h-[50vh] w-full" />
                                     <Button variant="destructive" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => {
                                         setImagePreview(null);
                                         setSelectedFile(null);

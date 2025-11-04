@@ -99,7 +99,7 @@ export default function ChatPage() {
 
     const handleSendMessage = async (content: string, imageUrl?: string) => {
         if (!currentUser || !currentChannelId) return;
-        if (!content && !imageUrl) return;
+        if (!content.trim() && !imageUrl) return;
 
         if(currentUser.isMuted) {
             alert("You are muted and cannot send messages.");

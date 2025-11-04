@@ -46,15 +46,15 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                         </p>
                     )}
                     {message.imageUrl && (
-                        <div className="relative w-full aspect-video rounded-lg overflow-hidden my-1">
+                        <a href={message.imageUrl} target="_blank" rel="noopener noreferrer" className="block relative w-full aspect-auto rounded-lg overflow-hidden my-1 cursor-pointer max-h-80">
                              <Image 
                                 src={message.imageUrl} 
                                 alt="Chat image" 
                                 layout="fill" 
-                                objectFit="cover"
+                                objectFit="contain"
                                 onError={(e) => e.currentTarget.src = "https://placehold.co/400x300/destructive/white?text=Error"}
                              />
-                        </div>
+                        </a>
                     )}
                     {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}
                 </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -46,14 +45,17 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                         </p>
                     )}
                     {message.imageUrl && (
-                        <a href={message.imageUrl} target="_blank" rel="noopener noreferrer" className="block relative w-full aspect-auto rounded-lg overflow-hidden my-1 cursor-pointer max-h-80">
-                             <Image 
-                                src={message.imageUrl} 
-                                alt="Chat image" 
-                                layout="fill" 
-                                objectFit="contain"
-                                onError={(e) => e.currentTarget.src = "https://placehold.co/400x300/destructive/white?text=Error"}
-                             />
+                        <a href={message.imageUrl} target="_blank" rel="noopener noreferrer" className="block relative w-full rounded-lg overflow-hidden my-1 cursor-pointer">
+                             <div className="relative aspect-auto max-h-80">
+                                <Image 
+                                    src={message.imageUrl} 
+                                    alt="Chat image" 
+                                    layout="fill" 
+                                    objectFit="contain"
+                                    className="!relative !h-auto !w-full"
+                                    onError={(e) => e.currentTarget.src = "https://placehold.co/400x300/destructive/white?text=Error"}
+                                />
+                             </div>
                         </a>
                     )}
                     {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}

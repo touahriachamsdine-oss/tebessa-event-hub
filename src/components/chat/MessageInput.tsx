@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -85,7 +84,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                 </Button>
             </form>
              <Dialog open={isImageDialogOpen} onOpenChange={(isOpen) => !isOpen && closeImageDialog()}>
-                <DialogContent>
+                <DialogContent className="sm:max-w-[480px]">
                     <DialogHeader>
                         <DialogTitle>Send an Image</DialogTitle>
                         <DialogDescription>
@@ -95,8 +94,10 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                     <div className="space-y-4 py-4">
                         {imagePreview ? (
                             <div className="space-y-4">
-                                <div className="relative group w-full mx-auto">
-                                    <Image src={imagePreview} alt="Image preview" width={400} height={300} className="rounded-md object-contain max-h-[50vh] w-full" />
+                                <div className="relative group w-full mx-auto bg-muted rounded-lg flex items-center justify-center">
+                                    <div className="relative max-h-[50vh] w-full">
+                                        <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="contain" className="rounded-md !relative !h-auto !w-full" />
+                                    </div>
                                     <Button variant="destructive" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => {
                                         setImagePreview(null);
                                         setSelectedFile(null);
@@ -114,7 +115,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                             </div>
                         ) : (
                              <div 
-                                className="border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 w-full flex flex-col items-center justify-center cursor-pointer hover:bg-muted/50"
+                                className="border-2 border-dashed border-muted-foreground/50 rounded-lg p-8 w-full flex flex-col items-center justify-center cursor-pointer hover:bg-muted/50 transition-colors"
                                 onClick={() => fileInputRef.current?.click()}
                             >
                                 <Upload className="h-10 w-10 text-muted-foreground mb-2"/>

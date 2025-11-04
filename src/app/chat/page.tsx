@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
@@ -99,7 +98,10 @@ export default function ChatPage() {
 
     const handleSendMessage = async (content: string, imageUrl?: string) => {
         if (!currentUser || !currentChannelId) return;
-        if (!content.trim() && !imageUrl) return;
+        // Corrected Logic: Message is valid if it has EITHER text OR an image.
+        if (!content.trim() && !imageUrl) {
+            return;
+        }
 
         if(currentUser.isMuted) {
             alert("You are muted and cannot send messages.");
@@ -107,7 +109,6 @@ export default function ChatPage() {
         }
 
         await addMessage(currentChannelId, content, currentUser, imageUrl);
-        // The event listener will handle the update
     };
 
     const handleSelectGroup = (group: ChatRoom) => {

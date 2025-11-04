@@ -6,6 +6,7 @@ import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { ChatMessage as MessageType } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
+import Image from 'next/image';
 
 interface ChatMessageProps {
     message: MessageType;
@@ -44,7 +45,18 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                             {message.authorName} ({getRoleText(message.authorRole)})
                         </p>
                     )}
-                    <p className="whitespace-pre-wrap break-words">{message.content}</p>
+                    {message.imageUrl && (
+                        <div className="relative aspect-video w-full max-w-xs rounded-lg overflow-hidden my-2">
+                             <Image 
+                                src={message.imageUrl} 
+                                alt="Chat image" 
+                                layout="fill" 
+                                objectFit="cover"
+                                onError={(e) => e.currentTarget.src = "https://placehold.co/400x300/destructive/white?text=Error"}
+                             />
+                        </div>
+                    )}
+                    {message.content && <p className="whitespace-pre-wrap break-words">{message.content}</p>}
                 </div>
                 <span className="text-xs text-muted-foreground px-1">
                     {format(parseISO(message.timestamp), 'p')}

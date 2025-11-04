@@ -1,3 +1,4 @@
+
 import type { UserRole } from ".";
 
 export interface ChatMessage {
@@ -7,6 +8,7 @@ export interface ChatMessage {
   authorName: string;
   authorRole: UserRole;
   content: string;
+  imageUrl?: string; // Optional field for image URL
   timestamp: string; // ISO date string
 }
 

@@ -68,12 +68,13 @@ export const saveMessages = (messages: ChatMessage[]): Promise<void> => {
     });
 };
 
-export const addMessage = async (roomId: string, content: string, user: AppUser): Promise<ChatMessage> => {
+export const addMessage = async (roomId: string, content: string, user: AppUser, imageUrl?: string): Promise<ChatMessage> => {
     const allMessages = await getAllMessages();
     const newMessage: ChatMessage = {
         id: String(Date.now()),
         roomId,
         content,
+        imageUrl,
         authorId: user.email,
         authorName: `${user.name} ${user.familyName}`,
         authorRole: user.role,

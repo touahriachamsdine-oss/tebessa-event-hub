@@ -97,15 +97,16 @@ export default function ChatPage() {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
 
-    const handleSendMessage = async (content: string) => {
+    const handleSendMessage = async (content: string, imageUrl?: string) => {
         if (!currentUser || !currentChannelId) return;
+        if (!content && !imageUrl) return;
 
         if(currentUser.isMuted) {
             alert("You are muted and cannot send messages.");
             return;
         }
 
-        await addMessage(currentChannelId, content, currentUser);
+        await addMessage(currentChannelId, content, currentUser, imageUrl);
         // The event listener will handle the update
     };
 
@@ -251,4 +252,3 @@ export default function ChatPage() {
         </div>
     );
 }
-

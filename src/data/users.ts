@@ -1,6 +1,7 @@
 
 import type { AppUser } from '@/types';
 import { UserRole } from '@/types';
+import { addNotification } from './notifications'; // Import notification helper
 
 const DEFAULT_PASSWORD = "Password123!";
 
@@ -78,7 +79,7 @@ const initialSampleUsers: AppUser[] = [
     status: 'active',
     createdAt: new Date(Date.now() - 100 * 24 * 60 * 60 * 1000).toISOString(),
   },
-  {
+    {
     id: 'adminUser2',
     name: 'Mouhamed Salah',
     familyName: 'Soudani',
@@ -105,58 +106,31 @@ const initialSampleUsers: AppUser[] = [
 const USERS_STORAGE_KEY = 'demoUsers';
 
 const getUsersFromStorage = (): AppUser[] => {
-    let usersToReturn: AppUser[];
-
+    let usersToReturn: AppUser[] = [];
     if (typeof window !== 'undefined') {
         const storedUsers = localStorage.getItem(USERS_STORAGE_KEY);
-        if (storedUsers) {
-            try {
-                const parsedUsers = JSON.parse(storedUsers) as AppUser[];
-                
-                usersToReturn = initialSampleUsers.map(initialUser => {
-                    const storedUser = parsedUsers.find(su => su.email === initialUser.email);
-                    return storedUser ? { ...initialUser, ...storedUser } : initialUser;
-                });
+        try {
+            const parsedUsers = storedUsers ? JSON.parse(storedUsers) : [];
+            const userMap = new Map<string, AppUser>();
 
-                parsedUsers.forEach(storedUser => {
-                    if (!usersToReturn.find(u => u.email === storedUser.email)) {
-                        usersToReturn.push(storedUser);
-                    }
-                });
-                
-                let adminDataModified = false;
-                initialSampleUsers.filter(iu => iu.role === UserRole.ADMIN).forEach(initialAdmin => {
-                    const adminInCurrentData = usersToReturn.find(ca => ca.email === initialAdmin.email);
-                    if (adminInCurrentData) {
-                        if (!adminInCurrentData.password && initialAdmin.password) {
-                            adminInCurrentData.password = initialAdmin.password;
-                            adminDataModified = true;
-                        }
-                    } else {
-                        usersToReturn.push(initialAdmin);
-                        adminDataModified = true;
-                    }
-                });
+            // Add initial users to map first to establish base
+            initialSampleUsers.forEach(user => userMap.set(user.email, {...user}));
+            
+            // Overwrite with stored users, preserving initial users if not in storage
+            parsedUsers.forEach((user: AppUser) => userMap.set(user.email, user));
 
-                if (adminDataModified) {
-                    console.warn("Admin user data updated/merged from initial samples.");
-                    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
-                }
-            } catch (e) {
-                console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
-                usersToReturn = [...initialSampleUsers];
-                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
-            }
-        } else {
+            usersToReturn = Array.from(userMap.values());
+            
+        } catch (e) {
+            console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
             usersToReturn = [...initialSampleUsers];
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
         }
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
     } else {
         usersToReturn = [...initialSampleUsers];
     }
     return JSON.parse(JSON.stringify(usersToReturn.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
 }
-
 
 export const getUsers = (): Promise<AppUser[]> => {
   return new Promise(resolve => {
@@ -165,7 +139,6 @@ export const getUsers = (): Promise<AppUser[]> => {
     }, 50); // Simulate async
   });
 };
-
 
 export const saveUsers = (updatedUsers: AppUser[]): Promise<void> => {
   return new Promise(resolve => {
@@ -196,10 +169,21 @@ export const addUser = async (newUserPayload: Omit<AppUser, 'id' | 'createdAt' |
   const userToAdd: AppUser = {
     id: String(Date.now()) + Math.random().toString(36).substring(2, 7), 
     createdAt: new Date().toISOString(),
-    status: 'active', // Set to active for demo purposes
+    status: 'pending_approval', // Set new users to 'pending_approval' by default
     ...newUserPayload,
   };
   const updatedUsers = [...currentUsers, userToAdd];
   await saveUsers(updatedUsers);
+
+  // Notify all admins of the new registration
+  const admins = updatedUsers.filter(u => u.role === UserRole.ADMIN);
+  admins.forEach(admin => {
+    addNotification(
+        admin.email, 
+        `New user "${userToAdd.name} ${userToAdd.familyName}" registered and is awaiting approval.`,
+        '/admin/users'
+    );
+  });
+
   return userToAdd;
 };

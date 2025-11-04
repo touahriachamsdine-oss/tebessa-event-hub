@@ -72,6 +72,7 @@ export default function RegisterForm() {
       let startupIdToAffiliate: string | undefined = undefined;
       let finalStartupAffiliationName = values.startupAffiliation;
 
+      // Handle startup creation/affiliation only for non-enterprise roles that provide an affiliation
       if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
         let existingStartup = await getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
@@ -107,7 +108,6 @@ export default function RegisterForm() {
       if (values.academicYear) newUserPayload.academicYear = values.academicYear;
       if (values.dob) newUserPayload.dob = values.dob;
       if (values.pob) newUserPayload.pob = values.pob;
-
 
       await addUser(newUserPayload); 
 

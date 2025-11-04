@@ -10,3 +10,16 @@ export const startupProfileSchema = z.object({
 });
 
 export type StartupProfileFormData = z.infer<typeof startupProfileSchema>;
+
+export const startupSubmissionSchema = z.object({
+  name: z.string().min(3, { message: "Startup name must be at least 3 characters." }).max(50, { message: "Startup name must be less than 50 characters."}),
+  description: z.string().min(20, { message: "Description must be at least 20 characters." }).max(1500, { message: "Description cannot exceed 1500 characters."}),
+  website: z.string().url({ message: "Please enter a valid URL." }).optional().or(z.literal('')),
+  photoUrls: z.array(
+    z.object({
+      value: z.string().url({ message: "Each photo URL must be a valid URL." })
+    })
+  ).max(5, "You can add a maximum of 5 photos.").optional(),
+});
+
+export type StartupSubmissionFormData = z.infer<typeof startupSubmissionSchema>;

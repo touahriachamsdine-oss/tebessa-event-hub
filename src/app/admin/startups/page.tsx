@@ -5,26 +5,23 @@ import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import type { Startup } from '@/types';
 import { getStartups, saveStartups } from '@/data/startups';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, Eye, Loader2, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Building, Search, MoreVertical, CheckCircle, XCircle, Eye, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
-import Image from 'next/image'; // For displaying images
+import Image from 'next/image';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from '@/components/ui/badge';
 
 export default function StartupApprovalsPage() {
   const [startups, setStartups] = useState<Startup[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<Startup['status'] | 'all'>('all');
-  const [selectedStartup, setSelectedStartup] = useState<Startup | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -32,7 +29,7 @@ export default function StartupApprovalsPage() {
   useEffect(() => {
     const fetchStartups = async () => {
       const fetchedStartups = await getStartups();
-      setStartups(fetchedStartups);
+      setStartups(fetchedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
       setIsLoading(false);
     };
 
@@ -40,21 +37,22 @@ export default function StartupApprovalsPage() {
 
     const handleStartupsUpdated = async () => {
       const updatedStartups = await getStartups();
-      setStartups(updatedStartups);
+      setStartups(updatedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
     };
     window.addEventListener('startupsUpdated', handleStartupsUpdated);
     return () => {
       window.removeEventListener('startupsUpdated', handleStartupsUpdated);
     };
   }, []);
-
-  const getStatusText = (status: Startup['status']) => {
-    switch (status) {
-      case 'pending_approval': return t('admin.startups.statusText.pending_approval');
-      case 'approved': return t('admin.startups.statusText.approved');
-      case 'rejected': return t('admin.startups.statusText.rejected');
-      default: return status;
-    }
+  
+  const getStatusComponent = (status: Startup['status']) => {
+    const statusMap = {
+      approved: { text: t('admin.startups.statusText.approved'), className: 'bg-green-100 text-green-700 dark:bg-green-700/20 dark:text-green-300 border-green-500/50' },
+      pending_approval: { text: t('admin.startups.statusText.pending_approval'), className: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700/20 dark:text-yellow-400 border-yellow-500/50' },
+      rejected: { text: t('admin.startups.statusText.rejected'), className: 'bg-red-100 text-red-700 dark:bg-red-700/20 dark:text-red-400 border-red-500/50' },
+    };
+    const { text, className } = statusMap[status] || { text: status, className: 'bg-gray-100 text-gray-700' };
+    return <Badge variant="outline" className={className}>{text}</Badge>;
   };
 
   const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
@@ -66,7 +64,7 @@ export default function StartupApprovalsPage() {
       startup.id === startupId ? { ...startup, status: newStatus } : startup
     );
     await saveStartups(updatedStartups);
-    setStartups(updatedStartups); // update local state
+    setStartups(updatedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
     toast({ 
       title: t('admin.startups.toast.statusUpdated.title'), 
       description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate.name, status: getStatusText(newStatus) })
@@ -83,11 +81,6 @@ export default function StartupApprovalsPage() {
       return searchMatch && statusMatch;
     });
   }, [startups, searchTerm, filterStatus, t]);
-
-  const openDetailsModal = (startup: Startup) => {
-    setSelectedStartup(startup);
-    setIsModalOpen(true);
-  };
 
   if (isLoading) {
     return (
@@ -142,153 +135,82 @@ export default function StartupApprovalsPage() {
             </Select>
           </div>
 
-          {filteredStartups.length === 0 ? (
-            <div className="text-center py-12 text-muted-foreground animate-scale-in">
-              <p>
-                {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
-              </p>
-              {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
-                 <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
-              )}
+          <div className="space-y-4 pt-4">
+            {filteredStartups.length === 0 ? (
+              <div className="text-center py-12 text-muted-foreground animate-scale-in">
+                <p>
+                  {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
+                </p>
+                {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
+                   <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
+                )}
+              </div>
+            ) : (
+            <Accordion type="single" collapsible className="w-full space-y-4">
+              {filteredStartups.map((startup) => (
+                <AccordionItem value={startup.id} key={startup.id} className="border-b-0">
+                  <Card className="shadow-md hover:shadow-lg transition-all duration-200">
+                    <AccordionTrigger className="w-full p-4 hover:no-underline hover:bg-muted/30 rounded-t-lg">
+                      <div className="flex justify-between items-center w-full">
+                        <div className="text-left">
+                          <p className="font-bold text-primary">{startup.name}</p>
+                          <p className="text-sm text-muted-foreground">{t('admin.startups.modal.founder')}: {startup.founderName}</p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                            {getStatusComponent(startup.status)}
+                            <ChevronDown className="h-5 w-5 shrink-0 transition-transform duration-200" />
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="p-4 border-t space-y-4">
+                        <p><strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
+                        <p><strong>{t('admin.startups.modal.description')}:</strong> {startup.description}</p>
+                        {startup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={startup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{startup.website}</a></p>}
+                        
+                        {startup.photoUrls && startup.photoUrls.length > 0 && (
+                          <div>
+                            <strong>{t('admin.startups.modal.photos')}:</strong>
+                            <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+                              {startup.photoUrls.map((url, index) => (
+                                <div key={index} className="relative aspect-video rounded-md overflow-hidden border hover:scale-105 transition-transform duration-200">
+                                  <Image 
+                                    src={url || "https://placehold.co/200x150.png"}
+                                    alt={`${t('admin.startups.modal.photoAlt', { startupName: startup.name, number: index + 1})}`} 
+                                    layout="fill"
+                                    objectFit="cover"
+                                    data-ai-hint="startup photo"
+                                    onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                         <div className="flex justify-end gap-2 pt-4">
+                            {startup.status === 'pending_approval' && (
+                                <>
+                                  <Button onClick={() => handleStatusChange(startup.id, 'approved')} variant="default" size="sm"><CheckCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.approve')}</Button>
+                                  <Button onClick={() => handleStatusChange(startup.id, 'rejected')} variant="destructive" size="sm"><XCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.reject')}</Button>
+                                </>
+                            )}
+                             {startup.status === 'rejected' && (
+                                <Button onClick={() => handleStatusChange(startup.id, 'approved')} variant="default" size="sm"><CheckCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.approve')}</Button>
+                             )}
+                             {startup.status === 'approved' && (
+                                <Button onClick={() => handleStatusChange(startup.id, 'rejected')} variant="destructive" size="sm"><XCircle className="mr-2 h-4 w-4" />{t('admin.startups.actions.markRejected')}</Button>
+                             )}
+                         </div>
+                      </div>
+                    </AccordionContent>
+                  </Card>
+                </AccordionItem>
+              ))}
+            </Accordion>
+            )}
             </div>
-          ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('admin.startups.table.name')}</TableHead>
-                  <TableHead>{t('admin.startups.table.founder')}</TableHead>
-                  <TableHead>{t('admin.startups.table.submitted')}</TableHead>
-                  <TableHead>{t('admin.startups.table.status')}</TableHead>
-                  <TableHead className="text-right">{t('admin.startups.table.actions')}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStartups.map((startup, index) => (
-                  <TableRow key={startup.id} className="hover:bg-muted/20 transition-colors animate-subtle-slide-in-up" style={{animationDelay: `${index * 0.05}s`}}>
-                    <TableCell className="font-medium">{startup.name}</TableCell>
-                    <TableCell>{startup.founderName} ({startup.founderEmail})</TableCell>
-                    <TableCell>{format(parseISO(startup.submittedAt), "MMM d, yyyy")}</TableCell>
-                    <TableCell>
-                      <span className={`px-2 py-1 text-xs rounded-full ${
-                        startup.status === 'approved' ? 'bg-green-100 text-green-700 dark:bg-green-700 dark:text-green-100' :
-                        startup.status === 'pending_approval' ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700 dark:text-yellow-100' :
-                        'bg-red-100 text-red-700 dark:bg-red-700 dark:text-red-100'
-                      }`}>
-                        {getStatusText(startup.status)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => openDetailsModal(startup)}>
-                            <Eye className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.viewDetails')}
-                          </DropdownMenuItem>
-                          {startup.status === 'pending_approval' && (
-                            <>
-                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.approve')}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.reject')}
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                           {startup.status === 'rejected' && (
-                             <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'approved')} className="text-green-600 focus:text-green-700">
-                                <CheckCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.approve')}
-                              </DropdownMenuItem>
-                           )}
-                           {startup.status === 'approved' && (
-                             <DropdownMenuItem onClick={() => handleStatusChange(startup.id, 'rejected')} className="text-destructive focus:text-destructive">
-                                <XCircle className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('admin.startups.actions.markRejected')}
-                              </DropdownMenuItem>
-                           )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          )}
         </CardContent>
       </Card>
-
-      {selectedStartup && (
-        <AlertDialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <AlertDialogContent className="max-w-lg">
-            <AlertDialogHeader>
-              <AlertDialogTitle>{selectedStartup.name}</AlertDialogTitle>
-              <AlertDialogDescription className="space-y-3 text-sm max-h-[60vh] overflow-y-auto pr-2">
-                <p><strong>{t('admin.startups.modal.founder')}:</strong> {selectedStartup.founderName} ({selectedStartup.founderEmail})</p>
-                <p><strong>{t('admin.startups.modal.submitted')}:</strong> {format(parseISO(selectedStartup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}</p>
-                <p><strong>{t('admin.startups.modal.status')}:</strong> <span className={`font-medium ${
-                  selectedStartup.status === 'approved' ? 'text-green-600' :
-                  selectedStartup.status === 'pending_approval' ? 'text-yellow-600' : 'text-red-600'
-                }`}>{getStatusText(selectedStartup.status)}</span></p>
-                <p><strong>{t('admin.startups.modal.description')}:</strong> {selectedStartup.description}</p>
-                {selectedStartup.website && <p><strong>{t('admin.startups.modal.website')}:</strong> <a href={selectedStartup.website} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">{selectedStartup.website}</a></p>}
-                {selectedStartup.photoUrls && selectedStartup.photoUrls.length > 0 && (
-                  <div>
-                    <strong>{t('admin.startups.modal.photos')}:</strong>
-                    <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
-                      {selectedStartup.photoUrls.map((url, index) => (
-                        <div key={index} className="relative aspect-video rounded-md overflow-hidden border hover:scale-105 transition-transform duration-200">
-                          <Image 
-                            src={url || "https://placehold.co/200x150.png"} // Fallback
-                            alt={`${t('admin.startups.modal.photoAlt', { startupName: selectedStartup.name, number: index + 1})}`} 
-                            layout="fill"
-                            objectFit="cover"
-                            data-ai-hint="startup photo"
-                            onError={(e) => { e.currentTarget.src = "https://placehold.co/200x150.png/destructive/white?text=Error"; }} // Generic fallback
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                 {(!selectedStartup.photoUrls || selectedStartup.photoUrls.length === 0) && (
-                    <p><strong>{t('admin.startups.modal.photos')}:</strong> {t('admin.startups.modal.noPhotos')}</p>
-                )}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setIsModalOpen(false)}>{t('admin.startups.modal.close')}</AlertDialogCancel>
-              {selectedStartup.status === 'pending_approval' && (
-                <>
-                  <AlertDialogAction
-                    onClick={() => {
-                      handleStatusChange(selectedStartup.id, 'approved');
-                      setIsModalOpen(false);
-                    }}
-                    className="bg-green-600 hover:bg-green-700 text-white transform hover:scale-105 active:scale-95 transition-all duration-200 ease-in-out"
-                  >
-                    {t('admin.startups.modal.approve')}
-                  </AlertDialogAction>
-                  <AlertDialogAction
-                    onClick={() => {
-                      handleStatusChange(selectedStartup.id, 'rejected');
-                      setIsModalOpen(false);
-                    }}
-                     className="bg-destructive hover:bg-destructive/90 text-destructive-foreground transform hover:scale-105 active:scale-95 transition-all duration-200 ease-in-out"
-                  >
-                    {t('admin.startups.modal.reject')}
-                  </AlertDialogAction>
-                </>
-              )}
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      )}
     </div>
   );
 }
-
-    

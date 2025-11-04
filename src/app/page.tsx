@@ -106,7 +106,7 @@ export default function Home() {
         <Card>
           <CardContent className="p-6">
             <Image
-              src="https://placehold.co/600x400.png"
+              src="https://placehold.co/600x400/8e44ad/ffffff?text=Innovation"
               alt={t('altCommunityEvent')}
               width={600}
               height={400}

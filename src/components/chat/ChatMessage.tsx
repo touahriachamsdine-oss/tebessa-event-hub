@@ -46,7 +46,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                         </p>
                     )}
                     {message.imageUrl && (
-                        <div className="relative aspect-video w-full max-w-xs rounded-lg overflow-hidden my-1">
+                        <div className="relative w-full aspect-video rounded-lg overflow-hidden my-1">
                              <Image 
                                 src={message.imageUrl} 
                                 alt="Chat image" 

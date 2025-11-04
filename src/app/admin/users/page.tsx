@@ -27,16 +27,18 @@ export default function UserManagementPage() {
   const { toast } = useToast();
   const { t } = useTranslation();
 
+  const handleUsersUpdate = async () => {
+    const fetchedUsers = await getUsers();
+    setUsers(fetchedUsers);
+  };
+  
   useEffect(() => {
-    setUsers(getUsers());
+    handleUsersUpdate();
     setIsLoading(false);
 
-    const handleUsersUpdated = () => {
-      setUsers(getUsers());
-    };
-    window.addEventListener('usersUpdated', handleUsersUpdated);
+    window.addEventListener('usersUpdated', handleUsersUpdate);
     return () => {
-      window.removeEventListener('usersUpdated', handleUsersUpdated);
+      window.removeEventListener('usersUpdated', handleUsersUpdate);
     };
   }, []);
 
@@ -105,6 +107,7 @@ export default function UserManagementPage() {
   };
 
   const filteredUsers = useMemo(() => {
+    if (!Array.isArray(users)) return [];
     return users.filter(user => {
       const searchMatch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                           user.familyName.toLowerCase().includes(searchTerm.toLowerCase()) ||

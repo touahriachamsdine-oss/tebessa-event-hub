@@ -8,6 +8,7 @@ import { Send, ImageIcon, X, Upload } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { Textarea } from '@/components/ui/textarea';
 
 interface MessageInputProps {
     onSendMessage: (content: string, imageUrl?: string) => void;
@@ -17,6 +18,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
     const [message, setMessage] = useState('');
     const [isImageDialogOpen, setIsImageDialogOpen] = useState(false);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+    const [imageCaption, setImageCaption] = useState('');
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const { t } = useTranslation();
     const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -47,7 +49,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
 
     const handleSendImage = () => {
         if (imagePreview && selectedFile) {
-            onSendMessage('', imagePreview);
+            onSendMessage(imageCaption, imagePreview);
             closeImageDialog();
         }
     }
@@ -56,6 +58,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
         setIsImageDialogOpen(false);
         setImagePreview(null);
         setSelectedFile(null);
+        setImageCaption('');
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
         }
@@ -86,20 +89,28 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                     <DialogHeader>
                         <DialogTitle>Send an Image</DialogTitle>
                         <DialogDescription>
-                            Select an image from your device to send it to the chat. Max file size: 2MB.
+                            Select an image and add an optional caption. Max file size: 2MB.
                         </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-4 py-4">
                         {imagePreview ? (
-                            <div className="relative group w-full max-w-sm mx-auto">
-                                <Image src={imagePreview} alt="Image preview" width={400} height={300} className="rounded-md object-contain max-h-[300px]" />
-                                <Button variant="destructive" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => {
-                                    setImagePreview(null);
-                                    setSelectedFile(null);
-                                    if(fileInputRef.current) fileInputRef.current.value = "";
-                                }}>
-                                    <X className="h-4 w-4" />
-                                </Button>
+                            <div className="space-y-4">
+                                <div className="relative group w-full max-w-sm mx-auto">
+                                    <Image src={imagePreview} alt="Image preview" width={400} height={300} className="rounded-md object-contain max-h-[300px]" />
+                                    <Button variant="destructive" size="icon" className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => {
+                                        setImagePreview(null);
+                                        setSelectedFile(null);
+                                        if(fileInputRef.current) fileInputRef.current.value = "";
+                                    }}>
+                                        <X className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                                <Textarea 
+                                  value={imageCaption}
+                                  onChange={(e) => setImageCaption(e.target.value)}
+                                  placeholder="Add an optional caption..."
+                                  rows={2}
+                                />
                             </div>
                         ) : (
                              <div 

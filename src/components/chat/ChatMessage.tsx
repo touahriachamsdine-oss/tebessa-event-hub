@@ -35,7 +35,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                 isCurrentUser ? "items-end" : "items-start"
             )}>
                 <div className={cn(
-                    "px-4 py-2 rounded-2xl inline-block",
+                    "px-3 py-2 rounded-2xl inline-block",
                     isCurrentUser 
                         ? "bg-primary text-primary-foreground rounded-br-none" 
                         : "bg-muted text-foreground rounded-bl-none"
@@ -46,7 +46,7 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                         </p>
                     )}
                     {message.imageUrl && (
-                        <div className="relative aspect-video w-full max-w-xs rounded-lg overflow-hidden my-2">
+                        <div className="relative aspect-video w-full max-w-xs rounded-lg overflow-hidden my-1">
                              <Image 
                                 src={message.imageUrl} 
                                 alt="Chat image" 

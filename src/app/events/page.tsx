@@ -2,12 +2,12 @@
 "use client"; 
 
 import React, { useState, useEffect } from 'react';
-import { Card, CardContent } from "@/components/ui/card"; // Removed unused imports
+import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CalendarDays } from "lucide-react";
 import type { Event } from '@/types/event'; 
 import { getEvents } from '@/data/events'; 
 import { format } from "date-fns";
-import EventCard from '@/components/events/EventCard'; // Import the new EventCard
+import EventCard from '@/components/events/EventCard';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function EventsPage() {
@@ -36,11 +36,17 @@ export default function EventsPage() {
   }, [t]);
 
   useEffect(() => {
-    setEvents(getEvents());
-    setIsLoading(false);
+    const fetchEvents = async () => {
+      const fetchedEvents = await getEvents();
+      setEvents(fetchedEvents);
+      setIsLoading(false);
+    };
+    
+    fetchEvents();
 
-    const handleEventsUpdated = () => {
-      setEvents(getEvents());
+    const handleEventsUpdated = async () => {
+      const updatedEvents = await getEvents();
+      setEvents(updatedEvents);
     };
     window.addEventListener('eventsUpdated', handleEventsUpdated);
     return () => {

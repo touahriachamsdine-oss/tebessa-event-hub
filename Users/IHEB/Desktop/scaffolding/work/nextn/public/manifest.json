@@ -1,0 +1,21 @@
+{
+  "name": "Tebessa University Incubator",
+  "short_name": "Tebessa Incubator",
+  "description": "Your central hub for innovation and events at Tebessa University. Discover, manage, and participate in university events and startup initiatives.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#202637",
+  "theme_color": "#5b66e0",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

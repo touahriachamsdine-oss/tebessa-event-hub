@@ -30,6 +30,7 @@ const notoSansArabic = Noto_Sans_Arabic({
 export const metadata: Metadata = {
   title: 'Tebessa University Incubator',
   description: 'Your central hub for innovation and events at Tebessa University. Discover, manage, and participate in university events and startup initiatives.',
+  manifest: '/manifest.json',
 };
 
 export default function RootLayout({

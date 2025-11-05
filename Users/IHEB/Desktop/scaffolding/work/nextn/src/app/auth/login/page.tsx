@@ -120,7 +120,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-col items-center justify-center py-12 animate-fade-in">
+    <div className="flex flex-col items-center justify-center py-12 animate-fade-in px-4">
       <Card className="w-full max-w-md mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader className="text-center">
           <CardTitle className="text-3xl font-bold text-primary">{t('loginForm.title')}</CardTitle>

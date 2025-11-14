@@ -9,10 +9,11 @@ const DEFAULT_PASSWORD = "Password123!";
 // This data is now just for initial seeding if localStorage is empty.
 const initialSampleUsers: AppUser[] = [
   {
-    id: 'firebase-uid-admin1', // Replace with actual Firebase UID after first login
+    id: 'firebase-uid-admin1', // This will be replaced by actual Firebase UID on first login
     name: 'Chamseddine',
     familyName: 'Iron',
     email: 'ironchamse@gmail.com',
+    password: DEFAULT_PASSWORD, // Included for initial sign-in simulation
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -23,6 +24,7 @@ const initialSampleUsers: AppUser[] = [
     name: 'Mouhamed Salah',
     familyName: 'Soudani',
     email: 'soudani.mouhamedsalah@univ-tebessa.dz',
+    password: DEFAULT_PASSWORD,
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -33,6 +35,7 @@ const initialSampleUsers: AppUser[] = [
     name: 'Incubator',
     familyName: 'Head',
     email: 'incubator-head@admin.com',
+    password: DEFAULT_PASSWORD,
     role: UserRole.ADMIN,
     faculty: 'Administration',
     status: 'active',
@@ -61,14 +64,12 @@ const getUsersFromStorage = (): AppUser[] => {
             console.error("Failed to parse or merge users from localStorage, re-initializing.", e);
             usersToReturn = [...initialSampleUsers];
         }
-        // We no longer save passwords in this list. Auth is separate.
-        const usersWithoutPasswords = usersToReturn.map(({ password, ...user }) => user);
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersWithoutPasswords));
-    } else {
-        usersToReturn = [...initialSampleUsers];
+        
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(usersToReturn));
+        return JSON.parse(JSON.stringify(usersToReturn));
     }
-    const finalUsers = usersToReturn.map(({ password, ...user }) => user);
-    return JSON.parse(JSON.stringify(finalUsers.map(u => ({...u, startupAffiliation: u.startupAffiliation || undefined, startupId: u.startupId || undefined }))));
+    
+    return JSON.parse(JSON.stringify(initialSampleUsers));
 }
 
 export const getUsers = (): Promise<AppUser[]> => {
@@ -83,7 +84,7 @@ export const saveUsers = (updatedUsers: AppUser[]): Promise<void> => {
   return new Promise(resolve => {
     setTimeout(() => {
       if (typeof window !== 'undefined') {
-        const usersToSave = updatedUsers.map(({ password, ...user }) => ({
+        const usersToSave = updatedUsers.map(user => ({
           ...user,
           startupAffiliation: user.startupAffiliation || undefined,
           startupId: user.startupId || undefined,
@@ -96,8 +97,14 @@ export const saveUsers = (updatedUsers: AppUser[]): Promise<void> => {
   });
 };
 
+// This function simulates finding a user in our "database" by email
+export const findUserByEmail = async (email: string): Promise<AppUser | undefined> => {
+    const users = await getUsers();
+    return users.find(user => user.email.toLowerCase() === email.toLowerCase());
+};
+
 // addUser is now only for adding the user profile to the database after Firebase Auth creates the user.
-export const addUserProfile = async (newUserPayload: AppUser): Promise<AppUser> => {
+export const addUserProfile = async (newUserPayload: Omit<AppUser, 'password'>): Promise<AppUser> => {
   const currentUsers = await getUsers();
   
   const existingUser = currentUsers.find(user => user.email === newUserPayload.email);
@@ -105,18 +112,17 @@ export const addUserProfile = async (newUserPayload: AppUser): Promise<AppUser> 
     throw new Error(`User with email ${newUserPayload.email} already exists.`);
   }
 
-  const { password, ...userProfile } = newUserPayload; // Explicitly remove password before saving
-  const updatedUsers = [...currentUsers, userProfile];
+  const updatedUsers = [...currentUsers, newUserPayload];
   await saveUsers(updatedUsers);
 
   const admins = updatedUsers.filter(u => u.role === UserRole.ADMIN);
   admins.forEach(admin => {
     addNotification(
         admin.email, 
-        `New user "${userProfile.name} ${userProfile.familyName}" registered and is awaiting approval.`,
+        `New user "${newUserPayload.name} ${newUserPayload.familyName}" registered and is awaiting approval.`,
         '/admin/users'
     );
   });
 
-  return userProfile;
+  return newUserPayload;
 };

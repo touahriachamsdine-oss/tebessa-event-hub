@@ -61,7 +61,10 @@ export default function LoginPage() {
       const userDocSnap = await getDoc(userDocRef);
 
       if (!userDocSnap.exists()) {
-        throw new Error("User profile not found.");
+        // This case can happen if auth user exists but firestore doc doesn't
+        // Could log them out or create a profile, here we throw an error
+        await auth.signOut();
+        throw new Error("User profile not found in database.");
       }
       
       const userData = userDocSnap.data() as AppUser;
@@ -104,6 +107,8 @@ export default function LoginPage() {
       let messageKey = "loginForm.toast.loginFailed.description";
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
           messageKey = "loginForm.toast.invalidCredentials.description";
+      } else if (error.message.includes("User profile not found")) {
+          messageKey = "loginForm.toast.loginFailed.description"; // Or a more specific message
       }
       toast({
         title: t('loginForm.toast.loginFailed.title'),

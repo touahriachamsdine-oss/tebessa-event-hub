@@ -85,15 +85,16 @@ export default function RegisterForm() {
       let finalStartupAffiliationName = values.startupAffiliation;
 
       if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
-        let existingStartup = await getStartupByName(values.startupAffiliation);
+        const existingStartup = await getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
-          const newStartup = await createNewStartupEntry({
-            name: values.startupAffiliation,
-            founderEmail: user.email!,
-            description: t('profile.startup.defaultDescription', {startupName: values.startupAffiliation}),
-          });
-          startupIdToAffiliate = newStartup.id;
-          finalStartupAffiliationName = newStartup.name;
+           toast({
+                title: "Startup Not Found",
+                description: `The startup "${values.startupAffiliation}" does not exist. Please double-check the name or have the founder create it first.`,
+                variant: "destructive"
+            });
+           await user.delete(); // Rollback user creation
+           setIsSubmitting(false);
+           return;
         } else {
           startupIdToAffiliate = existingStartup.id;
           finalStartupAffiliationName = existingStartup.name;
@@ -121,8 +122,9 @@ export default function RegisterForm() {
       
       // Remove optional fields if they are empty
       Object.keys(newUserPayload).forEach(key => {
-        if (newUserPayload[key as keyof typeof newUserPayload] === undefined || newUserPayload[key as keyof typeof newUserPayload] === '') {
-            delete newUserPayload[key as keyof typeof newUserPayload];
+        const typedKey = key as keyof typeof newUserPayload;
+        if (newUserPayload[typedKey] === undefined || newUserPayload[typedKey] === '') {
+            delete newUserPayload[typedKey];
         }
       });
 
@@ -435,22 +437,24 @@ export default function RegisterForm() {
               </div>
             )}
 
-             <FormField
-              control={form.control}
-              name="startupAffiliation"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t(affiliationLabelKey)}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={t(affiliationPlaceholderKey)} {...field} />
-                  </FormControl>
-                  <FormDescription>
-                    {t(affiliationDescriptionKey)}
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+             {(selectedRole === UserRole.STUDENT || selectedRole === UserRole.TEACHER) && (
+                 <FormField
+                  control={form.control}
+                  name="startupAffiliation"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>{t(affiliationLabelKey)}</FormLabel>
+                      <FormControl>
+                        <Input placeholder={t(affiliationPlaceholderKey)} {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        {t(affiliationDescriptionKey)}
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+            )}
             
             <Button type="submit" className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out" disabled={isSubmitting}>
               {isSubmitting ? (

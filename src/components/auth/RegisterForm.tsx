@@ -29,7 +29,9 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-import { addUser } from "@/data/users";
+import { useAuth, useFirestore } from "@/firebase";
+import { createUserWithEmailAndPassword } from "firebase/auth";
+import { doc, setDoc } from "firebase/firestore";
 import type { AppUser } from "@/types";
 import { getStartupByName, addStartup as createNewStartupEntry } from "@/data/startups";
 
@@ -40,6 +42,8 @@ export default function RegisterForm() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
@@ -66,20 +70,26 @@ export default function RegisterForm() {
 
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
+
+    if (!auth || !firestore) {
+        toast({ title: "Error", description: "Firebase not initialized.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+    }
+
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
       let startupIdToAffiliate: string | undefined = undefined;
       let finalStartupAffiliationName = values.startupAffiliation;
 
-      // Handle startup creation/affiliation only for non-enterprise roles that provide an affiliation
       if (values.startupAffiliation && values.role !== UserRole.ENTERPRISE) {
         let existingStartup = await getStartupByName(values.startupAffiliation);
         if (!existingStartup) {
           const newStartup = await createNewStartupEntry({
             name: values.startupAffiliation,
-            founderName: `${values.name} ${values.familyName}`,
-            founderEmail: values.email,
+            founderEmail: user.email!,
             description: t('profile.startup.defaultDescription', {startupName: values.startupAffiliation}),
           });
           startupIdToAffiliate = newStartup.id;
@@ -90,37 +100,49 @@ export default function RegisterForm() {
         }
       }
 
-      // Create a clean payload, excluding undefined optional fields
-      const newUserPayload: Omit<AppUser, 'id' | 'createdAt' | 'status'> & { password?: string; startupId?: string } = {
+      const newUserPayload: Omit<AppUser, 'password'> = {
+        id: user.uid,
         name: values.name,
         familyName: values.familyName,
-        email: values.email,
-        password: values.password,
+        email: user.email!,
         role: values.role,
+        faculty: values.faculty,
+        startupAffiliation: finalStartupAffiliationName,
+        startupId: startupIdToAffiliate,
+        registrationNumber: values.registrationNumber,
+        rank: values.rank,
+        specialization: values.specialization,
+        academicYear: values.academicYear,
+        dob: values.dob,
+        pob: values.pob,
+        status: 'pending_approval',
+        createdAt: new Date().toISOString(),
       };
+      
+      // Remove optional fields if they are empty
+      Object.keys(newUserPayload).forEach(key => {
+        if (newUserPayload[key as keyof typeof newUserPayload] === undefined || newUserPayload[key as keyof typeof newUserPayload] === '') {
+            delete newUserPayload[key as keyof typeof newUserPayload];
+        }
+      });
 
-      if (values.faculty && values.role !== UserRole.ENTERPRISE) newUserPayload.faculty = values.faculty;
-      if (finalStartupAffiliationName) newUserPayload.startupAffiliation = finalStartupAffiliationName;
-      if (startupIdToAffiliate && values.role !== UserRole.ENTERPRISE) newUserPayload.startupId = startupIdToAffiliate;
-      if (values.registrationNumber) newUserPayload.registrationNumber = values.registrationNumber;
-      if (values.rank) newUserPayload.rank = values.rank;
-      if (values.specialization) newUserPayload.specialization = values.specialization;
-      if (values.academicYear) newUserPayload.academicYear = values.academicYear;
-      if (values.dob) newUserPayload.dob = values.dob;
-      if (values.pob) newUserPayload.pob = values.pob;
-
-      await addUser(newUserPayload); 
+      await setDoc(doc(firestore, "users", user.uid), newUserPayload);
 
       toast({
         title: t('registerForm.toast.registrationSubmitted.title'),
         description: t('registerForm.toast.registrationSubmitted.description'),
         variant: "default",
       });
-      form.reset(); 
-    } catch (error) {
+      form.reset();
+      
+    } catch (error: any) {
+       let message = t('registerForm.toast.registrationFailed.description');
+        if (error.code === 'auth/email-already-in-use') {
+            message = "This email address is already in use by another account.";
+        }
       toast({
         title: t('registerForm.toast.registrationFailed.title'),
-        description: error instanceof Error ? error.message : t('registerForm.toast.registrationFailed.description'),
+        description: message,
         variant: "destructive",
       });
     } finally {

@@ -22,69 +22,10 @@ import { useToast } from "@/hooks/use-toast";
 import { UserRole, type AppUser } from "@/types";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
-import { getUsers } from "@/data/users";
+import { useAuth, useFirestore } from '@/firebase';
+import { signInWithEmailAndPassword } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
 
-async function loginUser(data: LoginFormData): Promise<{ success: boolean; messageKey: string; role?: UserRole; email?: string; startupAffiliation?: string; startupId?: string }> {
-  console.log("Attempting to log in user:", data.email);
-  await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate network delay
-
-  // Temporary Demo Admin accounts
-  if (data.email === "incubator-head@admin.com" && data.password === "password") {
-     console.log(`Admin user '${data.email}' logging in via demo mode.`);
-     return { 
-        success: true, 
-        messageKey: "loginForm.toast.loginSuccess.description.admin", 
-        role: UserRole.ADMIN,
-        email: data.email,
-        startupAffiliation: undefined, 
-        startupId: undefined,
-      };
-  }
-   if (data.email === "ironchamse@gmail.com" && data.password === "testtest") {
-     console.log(`Admin user '${data.email}' logging in via demo mode.`);
-     return { 
-        success: true, 
-        messageKey: "loginForm.toast.loginSuccess.description.admin", 
-        role: UserRole.ADMIN,
-        email: data.email,
-        startupAffiliation: undefined, 
-        startupId: undefined,
-      };
-  }
-
-  const allUsers = await getUsers(); 
-  const foundUser = allUsers.find(user => user.email === data.email && user.password === data.password);
-
-  if (!foundUser) {
-    console.log("Login failed: User not found or password mismatch for", data.email);
-    return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
-  }
-
-  // For non-admin users, check status
-  if (foundUser.role !== UserRole.ADMIN && foundUser.status !== 'active') {
-    console.log("Login failed: User not active", data.email, foundUser.status);
-    if (foundUser.status === 'pending_approval') {
-       return { success: false, messageKey: "loginForm.toast.accountPendingApproval.description" };
-    }
-    return { success: false, messageKey: "loginForm.toast.accountNotActive.description" };
-  }
-
-  // For active users (including admin from real data)
-  console.log(`User '${data.email}' logging in with role: ${foundUser.role}, affiliation: ${foundUser.startupAffiliation}, startupId: ${foundUser.startupId}`);
-  let messageKey = "loginForm.toast.loginSuccess.description.general";
-  if (foundUser.role === UserRole.ADMIN) messageKey = "loginForm.toast.loginSuccess.description.admin";
-  else if (foundUser.role === UserRole.STUDENT) messageKey = "loginForm.toast.loginSuccess.description.student";
-  else if (foundUser.role === UserRole.TEACHER) messageKey = "loginForm.toast.loginSuccess.description.teacher";
-  
-  return { 
-    success: true, 
-    messageKey, 
-    role: foundUser.role, 
-    email: foundUser.email,
-    startupAffiliation: foundUser.startupAffiliation,
-    startupId: foundUser.startupId,
-  };
-}
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = React.useState(false);
@@ -92,6 +33,8 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -103,44 +46,68 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginFormData) {
     setIsSubmitting(true);
-    try {
-      const result = await loginUser(values);
-      if (result.success && result.role && result.email) {
-        const userToStore: { email: string; role: UserRole; startupAffiliation?: string; startupId?: string } = {
-          email: result.email,
-          role: result.role,
-        };
-        if (result.startupAffiliation && result.startupAffiliation.trim() !== "") {
-          userToStore.startupAffiliation = result.startupAffiliation;
-        }
-        if (result.startupId && result.startupId.trim() !== "") {
-          userToStore.startupId = result.startupId;
-        }
-        
-        localStorage.setItem('loggedInUser', JSON.stringify(userToStore));
-        window.dispatchEvent(new CustomEvent('authChange'));
-
-        let redirectPath = "/events";
-        if (result.role === UserRole.ADMIN) redirectPath = "/admin";
-        
-        toast({
-          title: t('loginForm.toast.loginSuccess.title'),
-          description: t(result.messageKey),
-        });
-        
-        router.push(redirectPath);
-      } else {
-         toast({
-          title: t('loginForm.toast.loginFailed.title'),
-          description: t(result.messageKey),
-          variant: "destructive",
-        });
+    if (!auth || !firestore) {
+        toast({ title: "Error", description: "Firebase not initialized.", variant: "destructive" });
         setIsSubmitting(false);
+        return;
+    }
+
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // Fetch user profile from Firestore
+      const userDocRef = doc(firestore, "users", user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        throw new Error("User profile not found.");
       }
-    } catch (error) {
+      
+      const userData = userDocSnap.data() as AppUser;
+
+      if (userData.status !== 'active') {
+         let messageKey = "loginForm.toast.accountNotActive.description";
+         if (userData.status === 'pending_approval') {
+            messageKey = "loginForm.toast.accountPendingApproval.description";
+         }
+         await auth.signOut();
+         toast({ title: t('loginForm.toast.loginFailed.title'), description: t(messageKey), variant: "destructive" });
+         setIsSubmitting(false);
+         return;
+      }
+      
+      const userToStore = {
+        uid: user.uid,
+        email: user.email,
+        role: userData.role,
+        startupAffiliation: userData.startupAffiliation,
+        startupId: userData.startupId,
+      };
+
+      localStorage.setItem('loggedInUser', JSON.stringify(userToStore));
+      window.dispatchEvent(new CustomEvent('authChange'));
+
+      let redirectPath = "/events";
+      if (userData.role === UserRole.ADMIN) {
+        redirectPath = "/admin";
+      }
+      
+      toast({
+        title: t('loginForm.toast.loginSuccess.title'),
+        description: `Welcome back, ${userData.name}!`,
+      });
+      
+      router.push(redirectPath);
+
+    } catch (error: any) {
+      let messageKey = "loginForm.toast.loginFailed.description";
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+          messageKey = "loginForm.toast.invalidCredentials.description";
+      }
       toast({
         title: t('loginForm.toast.loginFailed.title'),
-        description: error instanceof Error ? error.message : t('loginForm.toast.loginFailed.description'),
+        description: t(messageKey),
         variant: "destructive",
       });
       setIsSubmitting(false);

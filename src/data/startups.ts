@@ -91,7 +91,13 @@ export const saveStartups = (updatedStartups: Startup[]): Promise<void> => {
   });
 };
 
-type StartupCreationData = Pick<Startup, 'name' | 'description' | 'website' | 'photoUrls'> & { founderEmail: string };
+type StartupCreationData = {
+    name: string;
+    description: string;
+    website?: string;
+    photoUrls?: string[];
+    founderEmail: string;
+};
 
 export const addStartup = async (
   startupData: StartupCreationData

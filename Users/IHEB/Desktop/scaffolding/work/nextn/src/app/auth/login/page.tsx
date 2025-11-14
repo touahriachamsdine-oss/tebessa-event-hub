@@ -36,6 +36,11 @@ async function loginUser(data: LoginFormData): Promise<{ success: boolean; messa
     return { success: false, messageKey: "loginForm.toast.invalidCredentials.description" };
   }
 
+  // Special override for the demo admin user
+  if (foundUser.email === 'ironchamse@gmail.com') {
+      foundUser.role = UserRole.ADMIN;
+  }
+
   // For non-admin users, check status
   if (foundUser.role !== UserRole.ADMIN && foundUser.status !== 'active') {
     console.log("Login failed: User not active", data.email, foundUser.status);

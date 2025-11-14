@@ -102,9 +102,6 @@ export default function Header() {
   const handleLogout = () => {
     localStorage.removeItem('loggedInUser');
     localStorage.removeItem('profilePictureUrl');
-    // Clear the middleware cookie
-    document.cookie = 'loggedInUser=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
-
     setLoggedInUser(null);
     setProfileImageUrl(null);
     toast({
@@ -113,7 +110,6 @@ export default function Header() {
     });
     router.push('/auth/login');
     window.dispatchEvent(new CustomEvent('authChange'));
-    router.refresh();
   };
   
   const handleMarkAllRead = () => {

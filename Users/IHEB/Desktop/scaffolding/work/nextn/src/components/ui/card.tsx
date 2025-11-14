@@ -10,7 +10,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "rounded-none sm:rounded-2xl bg-card text-card-foreground shadow-[var(--clay-shadow-extrude)] transition-shadow duration-300 ease-out", // More pronounced rounding
+      "rounded-2xl bg-card text-card-foreground shadow-[var(--clay-shadow-extrude)] transition-shadow duration-300 ease-out", // More pronounced rounding
       className
     )}
     {...props}

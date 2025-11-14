@@ -22,10 +22,12 @@ import { PlusCircle, Edit, Trash2, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import type { Event } from '@/types/event';
-import { getEvents, saveEvents } from '@/data/events';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
 import EventImageDisplay from '@/components/admin/EventImageDisplay'; 
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc } from 'firebase/firestore';
+import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => string): string => {
   if (!timeStr) return t('admin.events.general.na');
@@ -39,7 +41,7 @@ const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => strin
 const formatDateDisplay = (dateStr: string | undefined, t: (key: string) => string): string => {
   if (!dateStr) return t('admin.events.general.na');
   try {
-    return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+    return format(parseISO(dateStr), "MMMM d, yyyy");
   } catch (error) {
     console.error("Error formatting date:", dateStr, error);
     return dateStr; 
@@ -48,36 +50,27 @@ const formatDateDisplay = (dateStr: string | undefined, t: (key: string) => stri
 
 
 export default function AdminEventsPage() {
-  const [events, setEvents] = useState<Event[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
+  const firestore = useFirestore();
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      const fetchedEvents = await getEvents();
-      setEvents(fetchedEvents);
-    }
-    fetchEvents();
+  const eventsCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'events');
+  }, [firestore]);
+
+  const { data: events, isLoading } = useCollection<Event>(eventsCollectionRef);
+
+  const handleDeleteEvent = (eventId: string, eventTitle?: string) => {
+    if (!firestore) return;
+    const eventDocRef = doc(firestore, 'events', eventId);
+    deleteDocumentNonBlocking(eventDocRef);
     
-    const handleEventsUpdated = async () => {
-      const fetchedEvents = await getEvents();
-      setEvents(fetchedEvents);
-    };
-    window.addEventListener('eventsUpdated', handleEventsUpdated);
-    return () => {
-      window.removeEventListener('eventsUpdated', handleEventsUpdated);
-    };
-  }, []);
-
-  const handleDeleteEvent = (eventId: string) => {
-    const eventToDelete = events.find(event => event.id === eventId);
-    const updatedEvents = events.filter(event => event.id !== eventId);
-    saveEvents(updatedEvents); 
     toast({
       title: t('admin.events.toast.eventDeleted.title'),
-      description: t('admin.events.toast.eventDeleted.description', { eventTitle: eventToDelete?.title || eventId }),
+      description: t('admin.events.toast.eventDeleted.description', { eventTitle: eventTitle || eventId }),
       variant: "default"
     });
   };
@@ -86,11 +79,14 @@ export default function AdminEventsPage() {
     router.push(`/admin/events/${eventId}/edit`);
   };
 
-  const filteredEvents = events.filter(event =>
-    event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    event.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (event.date && formatDateDisplay(event.date, t).toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const filteredEvents = React.useMemo(() => {
+    if (!events) return [];
+    return events.filter(event =>
+        event.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        event.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.date && formatDateDisplay(event.date, t).toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+  }, [events, searchTerm, t]);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -117,19 +113,21 @@ export default function AdminEventsPage() {
                     />
                 </div>
                 <Button asChild className="shadow-md hover:shadow-lg transition-all duration-200 ease-in-out w-full sm:w-auto transform hover:scale-105 hover:-translate-y-0.5 active:scale-95">
-                  <Link href="/events/create"> 
+                  <Link href="/admin/events/create"> 
                     <PlusCircle className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" /> {t('admin.events.addNewEvent')}
                   </Link>
                 </Button>
             </div>
         </CardHeader>
         <CardContent>
-          {filteredEvents.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-12 text-muted-foreground">Loading events...</div>
+          ) : filteredEvents.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground animate-scale-in">
               <p>
-                {events.length === 0 ? t('admin.events.noEventsYet') : t('admin.events.noEventsMatch')}
+                {events && events.length === 0 ? t('admin.events.noEventsYet') : t('admin.events.noEventsMatch')}
               </p>
-               {events.length > 0 && searchTerm && (
+               {events && events.length > 0 && searchTerm && (
                  <Button variant="link" onClick={() => setSearchTerm('')}>{t('admin.events.clearSearch')}</Button>
                )}
             </div>
@@ -176,7 +174,7 @@ export default function AdminEventsPage() {
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>{t('admin.events.deleteDialog.cancel')}</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteEvent(event.id)}>
+                              <AlertDialogAction onClick={() => handleDeleteEvent(event.id, event.title)}>
                                 {t('admin.events.deleteDialog.confirm')}
                               </AlertDialogAction>
                             </AlertDialogFooter>

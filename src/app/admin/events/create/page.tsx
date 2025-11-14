@@ -23,11 +23,12 @@ import { format } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-import type { Event } from "@/types/event";
-import { getEvents, saveEvents } from "@/data/events";
 import { useRouter } from "next/navigation";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useFirestore } from "@/firebase";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection } from "firebase/firestore";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -37,6 +38,7 @@ export default function CreateEventPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
+  const firestore = useFirestore();
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
@@ -55,18 +57,16 @@ export default function CreateEventPage() {
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
     try {
-      const currentEvents = getEvents();
-      const newEvent: Event = {
-        id: String(Date.now()), 
+      const newEventData = {
         ...values,
         date: format(values.date, "yyyy-MM-dd"), 
-        capacity: values.capacity ?? undefined,
+        capacity: values.capacity ?? null,
         imageUrl: values.imageUrl || DEFAULT_EVENT_IMAGE_URL,
         imageHint: values.imageHint || DEFAULT_EVENT_IMAGE_HINT,
       };
       
-      const updatedEvents = [...currentEvents, newEvent];
-      saveEvents(updatedEvents); 
+      const eventsCollectionRef = collection(firestore, 'events');
+      await addDocumentNonBlocking(eventsCollectionRef, newEventData);
 
       toast({
         title: t('eventForm.toast.eventCreated.title'),

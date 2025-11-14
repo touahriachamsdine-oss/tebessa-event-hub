@@ -5,16 +5,17 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle } from "lucide-react";
+import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle, Loader2 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { notFound, useParams } from "next/navigation"; 
 import type { Event, AppUser } from "@/types"; 
-import { getEventById as fetchEventById } from "@/data/events"; 
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import React, { useEffect, useState } from 'react'; 
 import { useTranslation } from "@/hooks/useTranslation";
 import { isUserRegistered, addRegistration, removeRegistration } from "@/data/registrations";
 import { useToast } from "@/hooks/use-toast";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { doc } from "firebase/firestore";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -24,11 +25,17 @@ export default function EventDetailPage() {
   const eventId = params.eventId as string;
   const { t } = useTranslation();
   const { toast } = useToast();
+  const firestore = useFirestore();
   
-  const [event, setEvent] = useState<Event | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isRegistered, setIsRegistered] = useState(false);
+
+  const eventDocRef = useMemoFirebase(() => {
+    if (!firestore || !eventId) return null;
+    return doc(firestore, 'events', eventId);
+  }, [firestore, eventId]);
+
+  const { data: event, isLoading } = useDoc<Event>(eventDocRef);
 
   useEffect(() => {
     const userStr = localStorage.getItem('loggedInUser');
@@ -38,19 +45,10 @@ export default function EventDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (eventId) {
-      const fetchedEvent = fetchEventById(eventId);
-      if (fetchedEvent) {
-        setEvent(fetchedEvent);
-        if (currentUser) {
-          setIsRegistered(isUserRegistered(currentUser.email, eventId));
-        }
-      } else {
-        notFound();
-      }
-      setIsLoading(false);
+    if (event && currentUser) {
+      setIsRegistered(isUserRegistered(currentUser.email, event.id));
     }
-  }, [eventId, currentUser]);
+  }, [event, currentUser]);
 
   const handleRegister = () => {
     if (!currentUser || !event) return;
@@ -78,7 +76,7 @@ export default function EventDetailPage() {
   const formatDateDisplay = (dateStr: string | undefined): string => {
     if (!dateStr) return t('general.na');
     try {
-      return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+      return format(parseISO(dateStr), "MMMM d, yyyy");
     } catch (error) {
       console.error("Error formatting date:", dateStr, error);
       return dateStr;
@@ -86,7 +84,7 @@ export default function EventDetailPage() {
   };
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <div className="flex justify-center items-center h-96"><Loader2 className="h-12 w-12 animate-spin text-primary"/></div>;
   }
 
   if (!event) {

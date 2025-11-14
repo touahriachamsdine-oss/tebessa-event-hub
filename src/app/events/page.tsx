@@ -5,15 +5,39 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CalendarDays } from "lucide-react";
 import type { Event } from '@/types/event'; 
-import { getEvents } from '@/data/events'; 
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import EventCard from '@/components/events/EventCard';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
 
 export default function EventsPage() {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const { t } = useTranslation();
+  const firestore = useFirestore();
+
+  const eventsCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    // Query to get upcoming events, ordered by date
+    return query(
+        collection(firestore, 'events'),
+        // where('date', '>=', format(new Date(), 'yyyy-MM-dd')), // This would be ideal but Firestore has limitations
+        orderBy('date', 'desc') // Order by date
+    );
+  }, [firestore]);
+
+  const { data: allEvents, isLoading } = useCollection<Event>(eventsCollectionRef);
+
+  const [upcomingEvents, setUpcomingEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    if (allEvents) {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const upcoming = allEvents
+            .filter(event => event.date >= today)
+            .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+        setUpcomingEvents(upcoming);
+    }
+  }, [allEvents]);
 
 
   const formatTimeToAMPM = React.useCallback((timeStr: string | undefined): string => {
@@ -28,31 +52,13 @@ export default function EventsPage() {
   const formatDateDisplay = React.useCallback((dateStr: string | undefined): string => {
     if (!dateStr) return t('general.na');
     try {
-      return format(new Date(dateStr + 'T00:00:00'), "MMMM d, yyyy");
+      return format(parseISO(dateStr), "MMMM d, yyyy");
     } catch (error) {
       console.error("Error formatting date:", dateStr, error);
       return dateStr;
     }
   }, [t]);
 
-  useEffect(() => {
-    const fetchEvents = async () => {
-      const fetchedEvents = await getEvents();
-      setEvents(fetchedEvents);
-      setIsLoading(false);
-    };
-    
-    fetchEvents();
-
-    const handleEventsUpdated = async () => {
-      const updatedEvents = await getEvents();
-      setEvents(updatedEvents);
-    };
-    window.addEventListener('eventsUpdated', handleEventsUpdated);
-    return () => {
-      window.removeEventListener('eventsUpdated', handleEventsUpdated);
-    };
-  }, []);
 
   if (isLoading) {
     return (
@@ -73,7 +79,7 @@ export default function EventsPage() {
         </div>
       </div>
 
-      {events.length === 0 ? (
+      {!upcomingEvents || upcomingEvents.length === 0 ? (
         <Card className="text-center py-12 animate-scale-in">
           <CardContent>
             <CalendarDays className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
@@ -85,7 +91,7 @@ export default function EventsPage() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {events.map((event, index) => (
+          {upcomingEvents.map((event, index) => (
             <div key={event.id} style={{ animationDelay: `${index * 0.1}s` }} className="animate-subtle-slide-in-up">
               <EventCard 
                 event={event} 

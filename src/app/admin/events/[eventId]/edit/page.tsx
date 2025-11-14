@@ -19,29 +19,37 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon, ArrowLeft } from "lucide-react";
 import React, { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, notFound } from "next/navigation";
 import type { Event } from "@/types/event";
-import { getEventById, getEvents, saveEvents } from "@/data/events";
 import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { doc } from "firebase/firestore";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
 
 export default function EditEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const [isLoading, setIsLoading] = React.useState(true);
-  const [eventNotFound, setEventNotFound] = React.useState(false);
   const { toast } = useToast();
   const router = useRouter();
   const params = useParams();
   const eventId = params.eventId as string;
   const { t } = useTranslation();
+  const firestore = useFirestore();
+
+  const eventDocRef = useMemoFirebase(() => {
+      if (!firestore || !eventId) return null;
+      return doc(firestore, 'events', eventId);
+  }, [firestore, eventId]);
+
+  const { data: eventToEdit, isLoading, error } = useDoc<Event>(eventDocRef);
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
@@ -58,52 +66,36 @@ export default function EditEventPage() {
   });
 
   useEffect(() => {
-    if (eventId) {
-      const eventToEdit = getEventById(eventId);
-      if (eventToEdit) {
-        form.reset({
-          ...eventToEdit,
-          date: eventToEdit.date ? new Date(eventToEdit.date + 'T00:00:00') : undefined, 
-          capacity: eventToEdit.capacity ?? undefined,
-          imageUrl: eventToEdit.imageUrl || DEFAULT_EVENT_IMAGE_URL,
-          imageHint: eventToEdit.imageHint || (eventToEdit.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
-        });
-        setIsLoading(false);
-      } else {
-        setEventNotFound(true);
-        setIsLoading(false);
-        toast({
-          title: t('eventForm.toast.eventNotFound.title'),
-          description: t('eventForm.toast.eventNotFound.description', { eventId }),
-          variant: "destructive",
-        });
-      }
+    if (eventToEdit) {
+      form.reset({
+        ...eventToEdit,
+        date: eventToEdit.date ? parseISO(eventToEdit.date) : undefined,
+        capacity: eventToEdit.capacity ?? undefined,
+        imageUrl: eventToEdit.imageUrl || DEFAULT_EVENT_IMAGE_URL,
+        imageHint: eventToEdit.imageHint || (eventToEdit.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
+      });
     }
-  }, [eventId, form, toast, t]);
+  }, [eventToEdit, form]);
+  
 
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
-    try {
-      const currentEvents = getEvents();
-      const eventIndex = currentEvents.findIndex(e => e.id === eventId);
-
-      if (eventIndex === -1) {
-        toast({ title: t('eventForm.toast.eventUpdateFailed.title'), description: t('eventForm.toast.eventNotFound.title'), variant: "destructive" });
+    if (!eventDocRef) {
+        toast({ title: "Error", description: "Database connection not found.", variant: "destructive"});
         setIsSubmitting(false);
         return;
-      }
-      
-      const updatedEvent: Event = {
-        ...currentEvents[eventIndex],
+    }
+
+    try {
+      const updatedEventData = {
         ...values,
         date: format(values.date, "yyyy-MM-dd"), 
-        capacity: values.capacity ?? undefined,
+        capacity: values.capacity ?? null,
         imageUrl: values.imageUrl || DEFAULT_EVENT_IMAGE_URL,
         imageHint: values.imageHint || (values.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
       };
       
-      currentEvents[eventIndex] = updatedEvent;
-      saveEvents(currentEvents); 
+      setDocumentNonBlocking(eventDocRef, updatedEventData, { merge: true });
 
       toast({
         title: t('eventForm.toast.eventUpdated.title'),
@@ -129,26 +121,8 @@ export default function EditEventPage() {
     );
   }
 
-  if (eventNotFound) {
-    return (
-      <div className="max-w-3xl mx-auto py-8 text-center animate-fade-in">
-        <Card className="shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold text-destructive">{t('eventForm.notFound.title')}</CardTitle>
-            <CardDescription className="text-foreground/80">
-              {t('eventForm.notFound.description')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Button asChild className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
-              <Link href="/admin/events">
-                <ArrowLeft className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0" /> {t('eventForm.notFound.goBack')}
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
+  if (!eventToEdit && !isLoading) {
+     notFound();
   }
 
   return (

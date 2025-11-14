@@ -1,150 +1,97 @@
-/**
- * @fileOverview Firestore Security Rules for Tebessa Event Hub.
- *
- * Core Philosophy:
- * This ruleset enforces a user-ownership model for user profiles,
- * allows public read access to events, and restricts write access to events
- * based on the eventOrganizerId. Admin roles are managed via document
- * existence in the `/roles_admin/{userId}` collection.
- *
- * Data Structure:
- * - `/users/{userId}`: Stores user profiles.
- * - `/events/{eventId}`: Stores event information.
- * - `/attendances/{attendanceId}`: Stores attendance records.
- * - `/startups/{startupId}`: Stores startup information.
- * - `/roles_admin/{userId}`: Stores admin roles. Document existence indicates admin status.
- *
- * Key Security Decisions:
- * - Users can only access their own profile data.
- * - Event data is publicly readable.
- * - Only the event organizer can modify or delete events.
- * - Admin roles are managed via document existence, simplifying role checks.
- * - Listing of attendance records is not explicitly restricted, defaulting to owner-only.
- *
- * Denormalization for Authorization:
- * - Event documents contain an `eventOrganizerId` field to avoid needing to query
- *   users to determine event creator.
- * - Admin status is checked by existence of a document in `/roles_admin/{userId}`,
- *   avoiding the need to read user documents to determine admin status.
- *
- * Structural Segregation:
- * - No structural segregation is needed as private user data and public event
- *   data are stored in separate collections.
- */
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Allows users to read and write their own profile data.
-     * @path /users/{userId}
-     * @allow (create) request.auth.uid == 'user_abc' && request.resource.data.id == 'user_abc'
-     * @allow (get, list, update, delete) request.auth.uid == 'user_abc'
-     * @deny (create) request.auth.uid != 'user_abc'
-     * @deny (get, list, update, delete) request.auth.uid != 'user_abc'
-     * @principle Enforces document ownership for user profiles, ensuring only the user can modify their own data.
-     */
-    match /users/{userId} {
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Allows public read access to events, but restricts write access to the event organizer or an admin.
-     * @path /events/{eventId}
-     * @allow (get, list) true
-     * @allow (create) request.auth.uid == 'user_abc' && request.resource.data.eventOrganizerId == request.auth.uid
-     * @allow (update, delete) request.auth.uid == 'user_abc' && resource.data.eventOrganizerId == request.auth.uid
-     * @deny (create) request.resource.data.eventOrganizerId != request.auth.uid
-     * @deny (update, delete) resource.data.eventOrganizerId != request.auth.uid
-     * @principle Allows public reads, but enforces ownership for writes.
-     */
-    match /events/{eventId} {
-      function isEventOrganizer(eventOrganizerId) {
-        return request.auth.uid == eventOrganizerId;
-      }
-
-      function isExistingEventOrganizer(eventOrganizerId) {
-        return isEventOrganizer(eventOrganizerId) && resource != null;
-      }
-
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.eventOrganizerId == request.auth.uid;
-      allow update: if isExistingEventOrganizer(resource.data.eventOrganizerId) || checkIfAdmin();
-      allow delete: if isExistingEventOrganizer(resource.data.eventOrganizerId) || checkIfAdmin();
-    }
-
-    /**
-     * @description Allows the owner of an attendance record to read it.
-     * @path /attendances/{attendanceId}
-     * @allow (get, list) request.auth.uid == 'user_abc'
-     * @allow (create) request.auth.uid == 'user_abc'
-     * @allow (update, delete) request.auth.uid == 'user_abc'
-     * @deny (get, list) request.auth.uid != 'user_abc'
-     * @deny (create) request.auth.uid != 'user_abc'
-     * @deny (update, delete) request.auth.uid != 'user_abc'
-     * @principle Enforces document ownership for attendance records.
-     */
-    match /attendances/{attendanceId} {
-
-
-        // In attendance collection, a document contains userId field.
-        // the owner of the record is the user whose id is in the userId field.
-      function isExistingAttendanceOwner() {
-          return resource != null && request.auth.uid == resource.data.userId;
-      }
-
-      allow get, list: if isExistingAttendanceOwner();
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingAttendanceOwner();
-      allow delete: if isExistingAttendanceOwner();
-    }
-
-    /**
-     * @description Allows read and write access to startups.
-     * @path /startups/{startupId}
-     * @allow (get, list, create, update, delete) true
-     * @principle Allows anyone to read, create, update, and delete startup information.
-     */
-    match /startups/{startupId} {
-      allow get, list: if true;
-      allow create: if isSignedIn();
-      allow update: if isSignedIn();
-      allow delete: if isSignedIn();
-    }
-
-     /**
-      * @description Allows admin users to be created and managed.
-      * @path /roles_admin/{userId}
-      * @allow (get, list) isAdmin()
-      * @allow (create) request.auth.uid == userId
-      * @allow (update, delete) isAdmin()
-      * @deny (create) request.auth.uid != userId
-      * @principle Enforces document ownership for admin roles, only admins can manage other admins.
-      */
-    match /roles_admin/{userId} {
-        function checkIfAdmin() {
-            return get(/databases/$(database)/documents/roles_admin/$(request.auth.uid)).data.size() > 0;
-        }
-
-        allow get, list: if checkIfAdmin();
-        allow create: if request.auth.uid == userId && checkIfAdmin();
-        allow update, delete: if checkIfAdmin();
-    }
-
+    // Helper Functions
     function isSignedIn() {
       return request.auth != null;
     }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+    }
+
+    // USERS
+    // Users can read/write their own profile.
+    // Admins can read/write any user profile.
+    match /users/{userId} {
+      allow read, update: if isOwner(userId) || isAdmin();
+      allow create: if isSignedIn(); // Allow any signed-in user to create their own profile doc
+      allow delete: if isAdmin();
+    }
+
+    // EVENTS
+    // Anyone can read events.
+    // Only Admins can create, update, or delete events.
+    match /events/{eventId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ATTENDANCES
+    // Users can create their own attendance records.
+    // Users can only read their own attendance records.
+    match /attendances/{attendanceId} {
+      allow get, list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // STARTUPS
+    // Anyone can read startup information.
+    // Only Admins or members of the startup can create/update.
+    match /startups/{startupId} {
+      allow get, list: if true;
+      allow create: if isSignedIn(); // Further rules could restrict this to certain roles
+      allow update: if isAdmin() || request.auth.uid in resource.data.studentIds || request.auth.uid in resource.data.teacherIds;
+      allow delete: if isAdmin();
+    }
+    
+    // CONTRACTS
+    // Only involved parties (student, enterprise) or an Admin can read/write a contract.
+    match /contracts/{contractId} {
+      allow read, write: if isAdmin() || request.auth.uid == resource.data.studentId || request.auth.uid == resource.data.enterpriseId;
+    }
+    
+    // OFFERS (in marketplace)
+    // Anyone can read offers.
+    // Users can create offers.
+    // Only the author or an admin can delete an offer.
+    match /offers/{offerId} {
+        allow get, list: if true;
+        allow create: if isSignedIn();
+        allow update: if isOwner(resource.data.authorId) || isAdmin();
+        allow delete: if isOwner(resource.data.authorId) || isAdmin();
+    }
+    
+    // CHAT
+    // This is a simplified rule. A real app would have more granular control
+    // based on room type (e.g., faculty, private).
+    match /chat/{messageId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.authorId) || isAdmin();
+    }
+
+    // INVENTORY
+    // Only Lab Staff and Admins can manage inventory.
+    match /inventory/{itemId} {
+        allow read: if isSignedIn();
+        allow write: if isAdmin() || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'LabStaff';
+    }
+
+    // NOTIFICATIONS
+    // Users can only access their own notifications.
+    match /notifications/{userId}/items/{notificationId} {
+        allow read, write: if isOwner(userId);
+    }
+
   }
 }

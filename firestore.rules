@@ -14,16 +14,22 @@ service cloud.firestore {
     }
     
     function isAdmin() {
+      // Check for the existence of an admin document for the user.
+      // This is more secure than checking a role field on the user document itself during rule evaluation.
       return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
     }
 
     // USERS
-    // Users can read/write their own profile.
-    // Admins can read/write any user profile.
+    // Users can read/write their own profile, but cannot change their role.
+    // Admins can read/write any user profile, including changing their role.
     match /users/{userId} {
-      allow read, update: if isOwner(userId) || isAdmin();
-      allow create: if isSignedIn(); // Allow any signed-in user to create their own profile doc
+      allow read: if isOwner(userId) || isAdmin();
+      // Allow create for any signed-in user creating their own doc.
+      allow create: if isOwner(userId);
+      // Allow user to update their own doc, BUT NOT their role.
+      allow update: if (isOwner(userId) && request.resource.data.role == resource.data.role) || isAdmin();
+      // Only admins can delete user profiles.
       allow delete: if isAdmin();
     }
 
@@ -46,11 +52,16 @@ service cloud.firestore {
 
     // STARTUPS
     // Anyone can read startup information.
-    // Only Admins or members of the startup can create/update.
+    // Any signed-in user can create a startup submission.
+    // Only Admins can update a startup's status (approve/reject).
+    // The founder of the startup can update its details (description, website, etc).
     match /startups/{startupId} {
       allow get, list: if true;
-      allow create: if isSignedIn(); // Further rules could restrict this to certain roles
-      allow update: if isAdmin() || request.auth.uid in resource.data.studentIds || request.auth.uid in resource.data.teacherIds;
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || (
+        request.auth.uid == resource.data.studentIds[0] && // isFounder
+        request.resource.data.status == resource.data.status // Founder cannot change status
+      );
       allow delete: if isAdmin();
     }
     

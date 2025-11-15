@@ -9,38 +9,45 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import type { Startup } from '@/types';
-import { getStartups, saveStartups } from '@/data/startups';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Building, Search, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, doc, updateDoc } from 'firebase/firestore';
 
 export default function StartupApprovalsPage() {
-  const [startups, setStartups] = useState<Startup[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<Startup['status'] | 'all'>('all');
-
+  const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
 
-  const handleFetchStartups = async () => {
-    setIsLoading(true);
-    const fetchedStartups = await getStartups();
-    setStartups(fetchedStartups.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
-    setIsLoading(false);
-  };
-  
-  useEffect(() => {
-    handleFetchStartups();
+  const startupsCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'startups');
+  }, [firestore]);
 
-    window.addEventListener('startupsUpdated', handleFetchStartups);
-    return () => {
-      window.removeEventListener('startupsUpdated', handleFetchStartups);
-    };
-  }, []);
-  
+  const { data: startups, isLoading } = useCollection<Startup>(startupsCollectionRef);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState<Startup['status'] | 'all'>('all');
+
+  const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
+    if (!firestore) return;
+    const startupDocRef = doc(firestore, 'startups', startupId);
+    try {
+      await updateDoc(startupDocRef, { status: newStatus });
+      const startupToUpdate = startups?.find(s => s.id === startupId);
+      toast({
+        title: t('admin.startups.toast.statusUpdated.title'),
+        description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate?.name || startupId, status: newStatus })
+      });
+    } catch (error) {
+      console.error("Error updating startup status:", error);
+      toast({ title: "Error", description: "Failed to update startup status.", variant: "destructive" });
+    }
+  };
+
   const getStatusComponent = (status: Startup['status']) => {
     const statusMap = {
       approved: { text: t('admin.startups.statusText.approved'), className: 'bg-green-100 text-green-700 dark:bg-green-700/20 dark:text-green-300 border-green-500/50' },
@@ -51,29 +58,16 @@ export default function StartupApprovalsPage() {
     return <Badge variant="outline" className={className}>{text}</Badge>;
   };
 
-  const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
-    const currentStartups = await getStartups();
-    const startupToUpdate = currentStartups.find(s => s.id === startupId);
-    if (!startupToUpdate) return;
-
-    const updatedStartups = currentStartups.map(startup =>
-      startup.id === startupId ? { ...startup, status: newStatus } : startup
-    );
-    await saveStartups(updatedStartups);
-    toast({ 
-      title: t('admin.startups.toast.statusUpdated.title'), 
-      description: t('admin.startups.toast.statusUpdated.description', { startupName: startupToUpdate.name, status: newStatus })
-    });
-  };
-
   const filteredStartups = useMemo(() => {
-    return startups.filter(startup => {
-      const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          startup.founderName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          startup.founderEmail.toLowerCase().includes(searchTerm.toLowerCase());
-      const statusMatch = filterStatus === 'all' || startup.status === filterStatus;
-      return searchMatch && statusMatch;
-    });
+    if (!startups) return [];
+    return startups
+      .filter(startup => {
+        const founderEmail = (startup.studentIds && startup.studentIds.length > 0) ? startup.studentIds[0] : '';
+        const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) || founderEmail.toLowerCase().includes(searchTerm.toLowerCase());
+        const statusMatch = filterStatus === 'all' || startup.status === filterStatus;
+        return searchMatch && statusMatch;
+      })
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
   }, [startups, searchTerm, filterStatus]);
 
   if (isLoading) {
@@ -136,9 +130,9 @@ export default function StartupApprovalsPage() {
               <Card className="text-center py-12 text-muted-foreground animate-scale-in">
                 <CardContent>
                   <p>
-                    {startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
+                    {startups && startups.length === 0 ? t('admin.startups.noStartupsYet') : t('admin.startups.noStartupsMatch')}
                   </p>
-                  {(startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
+                  {(startups && startups.length > 0 && (searchTerm || filterStatus !== 'all')) && (
                      <Button variant="link" onClick={() => { setSearchTerm(''); setFilterStatus('all'); }}>{t('admin.startups.clearFilters')}</Button>
                   )}
                 </CardContent>
@@ -150,7 +144,7 @@ export default function StartupApprovalsPage() {
                           <div>
                             <CardTitle>{startup.name}</CardTitle>
                             <CardDescription>
-                              {t('admin.startups.modal.founder')}: {startup.founderName} ({startup.founderEmail})
+                              {t('admin.startups.modal.founder')}: {startup.studentIds[0]}
                             </CardDescription>
                             <CardDescription>
                                {t('admin.startups.modal.submitted')}: {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}
@@ -205,5 +199,3 @@ export default function StartupApprovalsPage() {
     </div>
   );
 }
-
-    

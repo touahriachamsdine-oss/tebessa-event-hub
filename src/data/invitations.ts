@@ -1,54 +1,36 @@
 
 import type { Invitation, InvitationStatus } from '@/types/invitations';
+import { collection, addDoc, serverTimestamp, doc, getDoc, updateDoc, query, where, getDocs } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
-const INVITATIONS_STORAGE_KEY = 'demoTeamInvitations';
-
-const getInitialInvitations = (): Invitation[] => [];
-
-export const getInvitations = (): Promise<Invitation[]> => {
-  return new Promise((resolve) => {
-    if (typeof window === 'undefined') {
-      resolve(JSON.parse(JSON.stringify(getInitialInvitations())));
-      return;
-    }
-    try {
-      const stored = localStorage.getItem(INVITATIONS_STORAGE_KEY);
-      resolve(stored ? JSON.parse(stored) : [...getInitialInvitations()]);
-    } catch (error) {
-      console.error("Failed to parse invitations from localStorage:", error);
-      resolve([...getInitialInvitations()]);
-    }
-  });
-};
-
-export const saveInvitations = (invitations: Invitation[]): void => {
-    if (typeof window !== 'undefined') {
-        localStorage.setItem(INVITATIONS_STORAGE_KEY, JSON.stringify(invitations));
-        window.dispatchEvent(new CustomEvent('invitationsUpdated'));
-    }
+export const getInvitations = async (): Promise<Invitation[]> => {
+    const invitationsCollectionRef = collection(firestore, 'invitations');
+    const q = query(invitationsCollectionRef, where('status', '==', 'pending_admin_approval'));
+    const querySnapshot = await getDocs(q);
+    const invitations: Invitation[] = [];
+    querySnapshot.forEach((doc) => {
+        invitations.push({ id: doc.id, ...doc.data() } as Invitation);
+    });
+    return invitations;
 };
 
 export const createInvitation = async (invitationData: Omit<Invitation, 'id' | 'createdAt' | 'updatedAt' | 'status'>): Promise<Invitation> => {
-    const invitations = await getInvitations();
-    const now = new Date().toISOString();
-    const newInvitation: Invitation = {
+    const invitationsCollectionRef = collection(firestore, 'invitations');
+    const newInvitation = {
         ...invitationData,
-        id: String(Date.now()),
-        status: 'pending_admin_approval',
-        createdAt: now,
-        updatedAt: now,
+        status: 'pending_admin_approval' as const,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
     };
-    saveInvitations([...invitations, newInvitation]);
-    return newInvitation;
+    const docRef = await addDocumentNonBlocking(invitationsCollectionRef, newInvitation);
+    return { ...newInvitation, id: docRef.id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
 };
 
-export const updateInvitationStatus = async (invitationId: string, status: InvitationStatus): Promise<Invitation | undefined> => {
-    const invitations = await getInvitations();
-    const index = invitations.findIndex(inv => inv.id === invitationId);
-    if (index === -1) return undefined;
-
-    invitations[index].status = status;
-    invitations[index].updatedAt = new Date().toISOString();
-    saveInvitations(invitations);
-    return invitations[index];
+export const updateInvitationStatus = (invitationId: string, status: InvitationStatus): Promise<void> => {
+    const invitationDocRef = doc(firestore, 'invitations', invitationId);
+    return updateDocumentNonBlocking(invitationDocRef, { status, updatedAt: serverTimestamp() });
 };
+
+    

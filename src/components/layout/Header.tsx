@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
-import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare, Bell, Rocket } from "lucide-react";
+import { Building2, Menu, LogIn, UserPlus, QrCode, Settings, LogOut, UserCircle, ShieldCheck, Briefcase, Info, FlaskConical, Handshake, FileText, MessageSquare, Bell, Rocket, LayoutDashboard } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -122,7 +122,7 @@ export default function Header() {
   const navItems = [
     { href: "/", labelKey: "home" },
     { href: "/events", labelKey: "events" },
-    { href: "/startups/submit", labelKey: "submitStartup", icon: Rocket, requiresAuth: true, roles: [UserRole.STUDENT, UserRole.TEACHER] },
+    { href: "/startups/submit", labelKey: "submitStartup", icon: Rocket, requiresAuth: true, roles: [UserRole.STUDENT, UserRole.TEACHER, UserRole.ALUMNI] },
     { href: "/connect", labelKey: "connect.navLink", icon: Handshake },
     { href: "/chat", labelKey: "chat.navLink", icon: MessageSquare, requiresAuth: true },
     { href: "/scan", labelKey: "scanQr", icon: QrCode },
@@ -130,7 +130,8 @@ export default function Header() {
   ];
   
   const labInventoryNavItem = { href: "/lab/inventory", labelKey: "lab.inventory.navLink", icon: FlaskConical, roles: [UserRole.ADMIN, UserRole.LAB_STAFF] };
-  const contractsNavItem = { href: "/profile/contracts", labelKey: "profile.contracts.navLink", icon: FileText, roles: [UserRole.STUDENT, UserRole.ENTERPRISE, UserRole.ALUMNI, UserRole.TEACHER, UserRole.ORGANIZER, UserRole.LAB_STAFF] };
+  const contractsNavItem = { href: "/profile/contracts", labelKey: "profile.contracts.navLink", icon: FileText, roles: [UserRole.STUDENT, UserRole.TEACHER, UserRole.ENTERPRISE, UserRole.ALUMNI] };
+  const dashboardNavItem = { href: "/profile/dashboard", labelKey: "profile.dashboard.title", icon: LayoutDashboard, requiresAuth: true };
 
   const AuthButtonsDesktop = () => (
     <>
@@ -199,6 +200,9 @@ export default function Header() {
             <Link href="/admin"><ShieldCheck className="mr-2 h-4 w-4" />{t('adminPanel')}</Link>
           </DropdownMenuItem>
         )}
+         <DropdownMenuItem asChild>
+            <Link href={dashboardNavItem.href}><dashboardNavItem.icon className="mr-2 h-4 w-4" />{t(dashboardNavItem.labelKey)}</Link>
+        </DropdownMenuItem>
         {loggedInUser && loggedInUser.startupAffiliation && (
           <DropdownMenuItem asChild>
             <Link href="/profile/startup"><Briefcase className="mr-2 h-4 w-4" />{t('profile.myStartup')}</Link>
@@ -315,6 +319,15 @@ export default function Header() {
                           </Link>
                         </SheetClose>
                         )}
+                        <SheetClose asChild>
+                           <Link
+                            href={dashboardNavItem.href}
+                            className="text-lg font-medium text-foreground hover:text-primary hover:-translate-y-px transition-all duration-150 ease-in-out py-2 flex items-center px-2"
+                          >
+                            <dashboardNavItem.icon className="mr-2 h-5 w-5 rtl:ml-2 rtl:mr-0" />
+                            {t(dashboardNavItem.labelKey)}
+                          </Link>
+                        </SheetClose>
                         {loggedInUser && loggedInUser.startupAffiliation && (
                            <SheetClose asChild>
                              <Link
@@ -427,3 +440,5 @@ export default function Header() {
     </header>
   );
 }
+
+    

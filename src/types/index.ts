@@ -115,7 +115,7 @@ export interface Registration {
 
 export interface Notification {
   id: string;
-  userId: string; // user's email
+  userId: string; // user's email or 'admins' for all admins
   message: string;
   href: string;
   isRead: boolean;
@@ -127,3 +127,5 @@ export interface Notification {
 export type { ChatMessage, ChatRoom } from './chat';
 export type { CertificateData, StudentInfo, SupervisorInfo } from './certificate';
 export type { Invitation } from './invitations';
+
+    

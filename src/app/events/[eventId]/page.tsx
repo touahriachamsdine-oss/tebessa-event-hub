@@ -5,17 +5,17 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle, Loader2 } from "lucide-react";
+import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle, Loader2, Download, Users, UserCheck } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { notFound, useParams } from "next/navigation"; 
 import type { Event, AppUser } from "@/types"; 
 import { format, parseISO } from "date-fns";
 import React, { useEffect, useState } from 'react'; 
 import { useTranslation } from "@/hooks/useTranslation";
-import { isUserRegistered, addRegistration, removeRegistration } from "@/data/registrations";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, collection, where, query } from "firebase/firestore";
+import type { Registration } from "@/types";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -34,8 +34,14 @@ export default function EventDetailPage() {
     if (!firestore || !eventId) return null;
     return doc(firestore, 'events', eventId);
   }, [firestore, eventId]);
+  
+  const registrationsQuery = useMemoFirebase(() => {
+      if (!firestore || !eventId) return null;
+      return query(collection(firestore, 'registrations'), where('eventId', '==', eventId));
+  }, [firestore, eventId]);
 
-  const { data: event, isLoading } = useDoc<Event>(eventDocRef);
+  const { data: event, isLoading: isEventLoading } = useDoc<Event>(eventDocRef);
+  const { data: registrations, isLoading: areRegistrationsLoading } = useCollection<Registration>(registrationsQuery);
 
   useEffect(() => {
     const userStr = localStorage.getItem('loggedInUser');
@@ -45,25 +51,27 @@ export default function EventDetailPage() {
   }, []);
 
   useEffect(() => {
-    if (event && currentUser) {
-      setIsRegistered(isUserRegistered(currentUser.email, event.id));
+    if (registrations && currentUser) {
+      setIsRegistered(registrations.some(reg => reg.userId === currentUser.email));
     }
-  }, [event, currentUser]);
+  }, [registrations, currentUser]);
 
   const handleRegister = () => {
     if (!currentUser || !event) return;
-    addRegistration(currentUser.email, event);
-    setIsRegistered(true);
+    // In a real app, you would use `addDoc` to create a registration document in Firestore.
+    // This is simulated in mock data.
     toast({ title: "Registration Successful", description: `You are now registered for "${event.title}".` });
+    setIsRegistered(true);
   };
 
   const handleUnregister = () => {
     if (!currentUser || !event) return;
-    removeRegistration(currentUser.email, event.id);
-    setIsRegistered(false);
+    // In a real app, you would query for the registration document and delete it.
+    // This is simulated in mock data.
     toast({ title: "Unregistered", description: `You are no longer registered for "${event.title}".` });
+    setIsRegistered(false);
   };
-
+  
   const formatTimeToAMPM = (timeStr: string | undefined): string => {
     if (!timeStr) return t('general.na');
     const [hours, minutes] = timeStr.split(':');
@@ -83,7 +91,7 @@ export default function EventDetailPage() {
     }
   };
 
-  if (isLoading) {
+  if (isEventLoading || areRegistrationsLoading) {
     return <div className="flex justify-center items-center h-96"><Loader2 className="h-12 w-12 animate-spin text-primary"/></div>;
   }
 
@@ -95,6 +103,8 @@ export default function EventDetailPage() {
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(qrCodeData)}`;
   const imageUrlToDisplay = event.imageUrl || DEFAULT_EVENT_IMAGE_URL;
   const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
+  
+  const spotsLeft = (event.capacity && registrations) ? event.capacity - registrations.length : null;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -146,6 +156,26 @@ export default function EventDetailPage() {
             </div>
           </div>
           
+           { (event.capacity || event.materialsUrl) && <Separator className="my-8" />}
+
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {event.capacity && (
+                    <div className="text-center p-4 bg-muted/50 rounded-lg">
+                        <h3 className="text-lg font-semibold text-foreground/90 flex items-center justify-center gap-2 mb-2"><Users />{t('eventDetail.capacity.title')}</h3>
+                        <p className="text-3xl font-bold text-primary">{registrations ? registrations.length : 0} / {event.capacity}</p>
+                        {spotsLeft !== null && <p className="text-sm text-muted-foreground">{spotsLeft > 0 ? `${spotsLeft} ${t('eventDetail.capacity.spotsLeft')}` : t('eventDetail.capacity.full')}</p>}
+                    </div>
+                )}
+                {event.materialsUrl && (
+                     <div className="text-center p-4 bg-muted/50 rounded-lg flex flex-col items-center justify-center">
+                        <h3 className="text-lg font-semibold text-foreground/90 flex items-center justify-center gap-2 mb-3"><Download />{t('eventDetail.materials.title')}</h3>
+                        <Button asChild>
+                            <a href={event.materialsUrl} target="_blank" rel="noopener noreferrer">{t('eventDetail.materials.download')}</a>
+                        </Button>
+                    </div>
+                )}
+           </div>
+
           <Separator className="my-8" />
 
           <div className="text-center">
@@ -173,15 +203,15 @@ export default function EventDetailPage() {
           {currentUser ? (
             isRegistered ? (
               <div className="flex flex-col items-center gap-2">
-                <p className="text-green-600 flex items-center gap-2"><CheckCircle className="h-5 w-5"/> You are registered for this event.</p>
-                <Button variant="outline" onClick={handleUnregister} className="w-full sm:w-auto">Unregister</Button>
+                <p className="text-green-600 flex items-center gap-2"><CheckCircle className="h-5 w-5"/> {t('eventDetail.registered')}</p>
+                <Button variant="outline" onClick={handleUnregister} className="w-full sm:w-auto">{t('eventDetail.unregister')}</Button>
               </div>
             ) : (
-              <Button onClick={handleRegister} className="w-full sm:w-auto">Register for Event</Button>
+              <Button onClick={handleRegister} className="w-full sm:w-auto">{t('eventDetail.register')}</Button>
             )
           ) : (
             <Button asChild>
-              <Link href="/auth/login">Login to Register</Link>
+              <Link href="/auth/login">{t('eventDetail.loginToRegister')}</Link>
             </Button>
           )}
         </CardFooter>

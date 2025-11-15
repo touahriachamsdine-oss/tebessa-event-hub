@@ -1,4 +1,6 @@
 
+export type EventCategory = 'workshop' | 'meetup' | 'competition' | 'seminar' | 'other';
+
 export interface Event {
   id: string;
   title: string;
@@ -9,4 +11,6 @@ export interface Event {
   imageUrl: string;
   imageHint?: string;
   capacity?: number;
+  category: EventCategory;
+  materialsUrl?: string; // URL for downloadable materials
 }

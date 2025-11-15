@@ -20,7 +20,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { CalendarIcon, Loader2, Link as LinkIcon } from "lucide-react";
+import { CalendarIcon, Loader2, Link as LinkIcon, Paperclip, BookOpen } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
@@ -29,9 +29,19 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { useFirestore } from "@/firebase";
 import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { collection } from "firebase/firestore";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { EventCategory } from "@/types/event";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
+
+const eventCategories: { value: EventCategory, labelKey: string }[] = [
+    { value: 'workshop', labelKey: 'analytics.category.workshops'},
+    { value: 'meetup', labelKey: 'analytics.category.meetups'},
+    { value: 'competition', labelKey: 'analytics.category.competitions'},
+    { value: 'seminar', labelKey: 'analytics.category.seminars'},
+    { value: 'other', labelKey: 'lab.inventory.category.other'},
+];
 
 export default function CreateEventPage() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -48,9 +58,11 @@ export default function CreateEventPage() {
       date: undefined,
       time: "",
       location: "",
+      category: undefined,
       capacity: undefined,
       imageUrl: DEFAULT_EVENT_IMAGE_URL,
       imageHint: DEFAULT_EVENT_IMAGE_HINT,
+      materialsUrl: "",
     },
   });
 
@@ -174,6 +186,28 @@ export default function CreateEventPage() {
                   )}
                 />
               </div>
+                <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>{t('lab.inventory.form.category')}</FormLabel>
+                         <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                                <SelectTrigger>
+                                    <SelectValue placeholder={t('lab.inventory.placeholder.category')} />
+                                </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                {eventCategories.map(cat => (
+                                    <SelectItem key={cat.value} value={cat.value}>{t(cat.labelKey)}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
               <FormField
                 control={form.control}
                 name="location"
@@ -185,6 +219,25 @@ export default function CreateEventPage() {
                     </FormControl>
                     <FormDescription>
                       {t('eventForm.description.location')}
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="materialsUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('eventForm.label.materialsUrl')}</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Paperclip className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
+                        <Input placeholder={t('eventForm.placeholder.materialsUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
+                      </div>
+                    </FormControl>
+                     <FormDescription>
+                      {t('eventForm.description.materialsUrl')}
                     </FormDescription>
                     <FormMessage />
                   </FormItem>

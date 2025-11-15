@@ -67,6 +67,8 @@
   "admin.quickStats.activeEvents.change": "Tous les événements listés",
   "admin.quickStats.pendingApprovals.title": "Approbations en attente",
   "admin.quickStats.pendingApprovals.change": "Utilisateurs et startups",
+  "admin.quickStats.avgAttendance.title": "Présence moy.",
+  "admin.quickStats.avgAttendance.change": "Données illustratives",
   "admin.quickStats.totalCheckIns.title": "Total des enregistrements",
   "admin.quickStats.totalCheckIns.change": "Pour tous les événements",
   "admin.analytics.backToAdmin": "Retour au panneau d'administration",

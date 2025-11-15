@@ -23,6 +23,10 @@ import { createOffer } from '@/data/offers';
 import type { AppUser, OfferType } from '@/types';
 import { UserRole } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
+import { useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { serverTimestamp } from 'firebase/firestore';
 
 interface CreateOfferFormProps {
     currentUser: AppUser;
@@ -32,6 +36,7 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast } = useToast();
     const { t } = useTranslation();
+    const firestore = useFirestore();
 
     const isEnterprise = currentUser.role === UserRole.ENTERPRISE;
     const offerType: OfferType = isEnterprise ? 'service' : 'request';
@@ -53,9 +58,27 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
 
     const onSubmit = async (values: OfferFormData) => {
         setIsSubmitting(true);
+        if (!firestore) {
+            toast({ title: "Error", description: "Database not available", variant: "destructive" });
+            setIsSubmitting(false);
+            return;
+        }
+
         try {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            createOffer(values, currentUser, offerType);
+            const offersCollectionRef = collection(firestore, 'offers');
+            const newOfferData = {
+                ...values,
+                type: offerType,
+                authorId: currentUser.email,
+                authorName: `${currentUser.name} ${currentUser.familyName}`,
+                authorRole: currentUser.role,
+                authorFaculty: currentUser.faculty || null,
+                authorAffiliation: currentUser.startupAffiliation || null,
+                createdAt: serverTimestamp(),
+            };
+            
+            await addDocumentNonBlocking(offersCollectionRef, newOfferData);
+
             toast({
                 title: t('connect.offerCreated.title'),
                 description: t('connect.offerCreated.description'),
@@ -119,7 +142,7 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                                 <FormItem>
                                     <FormLabel>{isEnterprise ? t('connect.form.price.labelService') : t('connect.form.price.labelRequest')}</FormLabel>
                                     <FormControl>
-                                        <Input type="number" placeholder="e.g., 15000" {...field} />
+                                        <Input type="number" placeholder="e.g., 15000" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>

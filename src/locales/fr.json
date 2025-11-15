@@ -696,5 +696,6 @@
   "registerForm.academicYear.third": "Troisième année",
   "registerForm.label.dob": "Date de naissance",
   "registerForm.label.pob": "Lieu de naissance",
-  "registerForm.placeholder.pob": "Entrez votre ville de naissance"
+  "registerForm.placeholder.pob": "Entrez votre ville de naissance",
+  "registerForm.description.alumni": "Sélectionnez ce rôle si vous êtes un ancien étudiant de l'université."
 }

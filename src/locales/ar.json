@@ -696,5 +696,6 @@
   "registerForm.academicYear.third": "سنة ثالثة",
   "registerForm.label.dob": "تاريخ الميلاد",
   "registerForm.label.pob": "مكان الميلاد",
-  "registerForm.placeholder.pob": "أدخل مدينة ميلادك"
+  "registerForm.placeholder.pob": "أدخل مدينة ميلادك",
+  "registerForm.description.alumni": "اختر هذا الدور إذا كنت طالبًا سابقًا في الجامعة."
 }

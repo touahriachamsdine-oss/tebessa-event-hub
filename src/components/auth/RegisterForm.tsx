@@ -29,11 +29,12 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useAuth, useFirestore } from "@/firebase";
+import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import type { AppUser } from "@/types";
-import { getStartupByName, addStartup as createNewStartupEntry } from "@/data/startups";
+import { getStartupByName } from "@/data/startups";
+import { addNotification } from "@/data/notifications";
 
 
 export default function RegisterForm() {
@@ -129,6 +130,14 @@ export default function RegisterForm() {
       });
 
       await setDoc(doc(firestore, "users", user.uid), newUserPayload);
+      
+      // Notify admins
+       addNotification(
+        'admins', // Special ID for admin channel
+        `New user "${values.name} ${values.familyName}" registered as a ${values.role} and is awaiting approval.`,
+        '/admin/users'
+      );
+
 
       toast({
         title: t('registerForm.toast.registrationSubmitted.title'),
@@ -160,10 +169,8 @@ export default function RegisterForm() {
   return (
     <Card className="w-full max-w-2xl mx-auto shadow-2xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold text-primary">{t('registerForm.title')}</CardTitle>
-        <CardDescription className="text-foreground/80">
-          {t('registerForm.description')}
-        </CardDescription>
+        <h1 className="text-3xl font-bold text-primary">{t('registerForm.title')}</h1>
+        <p className="mt-2 text-lg text-foreground/80">{t('registerForm.description')}</p>
       </CardHeader>
       <CardContent>
         <Form {...form}>
@@ -307,6 +314,11 @@ export default function RegisterForm() {
                       ))}
                     </SelectContent>
                   </Select>
+                   {selectedRole === UserRole.ALUMNI && (
+                    <FormDescription>
+                      {t('registerForm.description.alumni')}
+                    </FormDescription>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}

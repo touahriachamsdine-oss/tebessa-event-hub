@@ -10,7 +10,7 @@ export interface Event {
   description: string;
   imageUrl: string;
   imageHint?: string;
-  capacity?: number;
+  capacity?: number | null; // Allow null for "unlimited"
   category: EventCategory;
   materialsUrl?: string; // URL for downloadable materials
 }

@@ -9,7 +9,6 @@ export enum UserRole {
   ADMIN = "Admin",
 }
 
-// Add other shared types here as needed
 export interface AppUser {
   id: string;
   name: string;
@@ -17,18 +16,18 @@ export interface AppUser {
   email: string;
   password?: string; 
   role: UserRole;
-  faculty?: string; // Made optional
+  faculty?: string;
   academicYear?: 'first' | 'second' | 'third';
-  dob?: string; // Date of Birth
-  pob?: string; // Place of Birth
+  dob?: string;
+  pob?: string;
   registrationNumber?: string;
   rank?: string;
   specialization?: string;
   startupAffiliation?: string; 
   startupId?: string; 
   status: 'active' | 'pending_approval' | 'disabled';
-  createdAt: string; // ISO date string
-  isMuted?: boolean; // Added for mute functionality
+  createdAt: string; 
+  isMuted?: boolean;
 }
 
 export interface Startup {
@@ -38,18 +37,18 @@ export interface Startup {
   website?: string;
   photoUrls?: string[];
   status: 'pending_approval' | 'approved' | 'rejected';
-  submittedAt: string; // ISO date string
-  studentIds: string[]; // List of student member emails
-  teacherIds: string[]; // List of teacher member emails
+  submittedAt: string; // ISO string, but from server might be Timestamp
+  studentIds: string[];
+  teacherIds: string[];
 }
 
 export type AttendanceStatus = 'checked_in' | 'checked_out';
 
 export interface AttendanceRecord {
   id: string;
-  userId: string; // User's email
+  userId: string;
   eventId: string;
-  timestamp: string; // ISO date string
+  timestamp: string; // ISO string
   status: AttendanceStatus;
 }
 
@@ -71,22 +70,22 @@ export type ContractStatus =
 
 export interface Contract {
     id: string;
-    studentId: string; // email
-    enterpriseId: string; // email
+    studentId: string;
+    enterpriseId: string;
     studentName: string;
     enterpriseName: string;
-    title: string; // Initial request title
-    requestDetails: string; // Initial request details from student
-    contractDetails?: string; // Filled in by enterprise
-    price?: number; // Filled in by enterprise
+    title: string;
+    requestDetails: string;
+    contractDetails?: string;
+    price?: number;
     status: ContractStatus;
-    createdAt: string; // ISO string
-    updatedAt: string; // ISO string
-    studentAgreedAt?: string; // ISO string timestamp of acceptance
-    enterpriseAgreedAt?: string; // ISO string timestamp of acceptance
+    createdAt: string;
+    updatedAt: string;
+    studentAgreedAt?: string;
+    enterpriseAgreedAt?: string;
     studentPaymentConfirmedAt?: string;
     enterprisePaymentConfirmedAt?: string;
-    rejectionReason?: string; // Optional reason for rejection
+    rejectionReason?: string;
 }
 
 export type OfferType = 'request' | 'service';
@@ -97,35 +96,31 @@ export interface Offer {
     title: string;
     description: string;
     price: number;
-    authorId: string; // User's email
+    authorId: string;
     authorName: string;
     authorRole: UserRole;
     authorFaculty?: string;
-    authorAffiliation?: string; // Startup or Enterprise name
+    authorAffiliation?: string;
     photoUrls?: string[];
-    createdAt: string; // ISO Date String
+    createdAt: any; // Can be string or Firestore Timestamp
 }
 
 export interface Registration {
   id: string;
-  userId: string; // user's email
+  userId: string;
   eventId: string;
-  createdAt: string; // ISO date string
+  createdAt: string; // ISO string
 }
 
 export interface Notification {
   id: string;
-  userId: string; // user's email or 'admins' for all admins
+  userId: string;
   message: string;
   href: string;
   isRead: boolean;
-  timestamp: string; // ISO date string
+  timestamp: string; // ISO string
 }
 
-
-// Export Chat types from the main index
 export type { ChatMessage, ChatRoom } from './chat';
 export type { CertificateData, StudentInfo, SupervisorInfo } from './certificate';
 export type { Invitation } from './invitations';
-
-    

@@ -1,67 +1,67 @@
 
 import type { Startup } from '@/types';
-import { collection, getDocs, doc, getDoc, addDoc, updateDoc } from 'firebase/firestore';
-import { firestore } from '@/firebase/config'; // Direct import for this module is complex, assuming a way to get db instance
-import { getUsers, saveUsers } from './users';
-
-
-// This file is being deprecated for data storage.
-// Data will be fetched and managed via Firestore hooks in the components.
-// These functions are kept for reference or one-off scripts but are not actively used by the UI anymore.
-
-export const getStartups = (): Promise<Startup[]> => {
-  console.warn("getStartups from mock data is deprecated. Data is now fetched from Firestore.");
-  return Promise.resolve([]);
-};
-
-export const saveStartups = (updatedStartups: Startup[]): Promise<void> => {
-  console.warn("saveStartups to mock data is deprecated. Data is now managed in Firestore.");
-  return Promise.resolve();
-};
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, serverTimestamp, query, where } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { updateDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 type StartupCreationData = {
     name: string;
     description: string;
     website?: string;
-    photoUrls?: string[];
+    photoUrls?: { value: string }[];
     founderName: string;
     founderEmail: string;
 };
 
-export const addStartup = async (
-  startupData: StartupCreationData
-): Promise<Startup> => {
-  console.warn("addStartup to mock data is deprecated. Data is now managed in Firestore.");
-  // This function would now use addDoc with a collection reference to 'startups'
-  const newStartup: Omit<Startup, 'id'> = {
-    name: startupData.name,
-    description: startupData.description || '',
-    website: startupData.website || '',
-    photoUrls: startupData.photoUrls || [],
-    status: 'pending_approval',
-    submittedAt: new Date().toISOString(),
-    studentIds: [startupData.founderEmail],
-    teacherIds: [],
-  };
-  // In a real scenario:
-  // const docRef = await addDoc(collection(firestore, 'startups'), newStartup);
-  // return { id: docRef.id, ...newStartup };
-  
-  // For now, return a mock object
-  return { id: String(Date.now()), ...newStartup };
+export const getStartups = async (): Promise<Startup[]> => {
+    const startupsCollectionRef = collection(firestore, 'startups');
+    const querySnapshot = await getDocs(startupsCollectionRef);
+    const startups: Startup[] = [];
+    querySnapshot.forEach((doc) => {
+        startups.push({ id: doc.id, ...doc.data() } as Startup);
+    });
+    return startups;
 };
 
 export const getStartupById = async (id: string): Promise<Startup | undefined> => {
-    console.warn("getStartupById from mock data is deprecated. Data is now fetched from Firestore.");
-    return undefined;
+    if (!id) return undefined;
+    const docRef = doc(firestore, 'startups', id);
+    const docSnap = await getDoc(docRef);
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Startup : undefined;
 };
 
 export const getStartupByName = async (name: string): Promise<Startup | undefined> => {
-    console.warn("getStartupByName from mock data is deprecated. Data is now fetched from Firestore.");
+    const startupsRef = collection(firestore, 'startups');
+    const q = query(startupsRef, where("name", "==", name));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+        const doc = querySnapshot.docs[0];
+        return { id: doc.id, ...doc.data() } as Startup;
+    }
     return undefined;
 };
 
-export const updateStartup = async (startupId: string, updatedDetails: Partial<Pick<Startup, 'description' | 'website' | 'photoUrls' | 'name'>>): Promise<Startup | undefined> => {
-    console.warn("updateStartup in mock data is deprecated. Data is now managed in Firestore.");
-    return undefined;
+export const addStartup = async (startupData: StartupCreationData): Promise<Startup> => {
+    const newStartup = {
+        name: startupData.name,
+        description: startupData.description,
+        website: startupData.website || '',
+        photoUrls: (startupData.photoUrls || []).map(p => p.value).filter(Boolean),
+        status: 'pending_approval' as const,
+        submittedAt: serverTimestamp(),
+        studentIds: [startupData.founderEmail],
+        teacherIds: [],
+    };
+
+    const docRef = await addDocumentNonBlocking(collection(firestore, 'startups'), newStartup);
+    return { id: docRef.id, ...newStartup, submittedAt: new Date().toISOString() };
+};
+
+export const updateStartup = async (startupId: string, updatedDetails: Partial<Startup>): Promise<Startup> => {
+    const startupRef = doc(firestore, 'startups', startupId);
+    await updateDocumentNonBlocking(startupRef, updatedDetails);
+    // Return the updated object by merging details
+    const existing = await getStartupById(startupId);
+    return { ...existing!, ...updatedDetails };
 };

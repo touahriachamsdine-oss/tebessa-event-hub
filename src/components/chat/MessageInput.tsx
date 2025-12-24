@@ -1,7 +1,7 @@
+
 "use client";
 
 import React, { useState } from 'react';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Send, ImageIcon, X, Upload } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -30,6 +30,13 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
         }
     };
     
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSubmit(e as any);
+        }
+    }
+
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files[0]) {
             const file = event.target.files[0];
@@ -65,20 +72,20 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
 
     return (
         <>
-            <form onSubmit={handleSubmit} className="flex items-center space-x-2 rtl:space-x-reverse">
-                <Button type="button" variant="ghost" size="icon" onClick={() => setIsImageDialogOpen(true)}>
+            <form onSubmit={handleSubmit} className="flex items-start space-x-2 rtl:space-x-reverse">
+                <Button type="button" variant="ghost" size="icon" onClick={() => setIsImageDialogOpen(true)} className="flex-shrink-0">
                     <ImageIcon className="h-5 w-5" />
                     <span className="sr-only">Send Image</span>
                 </Button>
-                <Input
-                    type="text"
+                <Textarea
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
+                    onKeyDown={handleKeyDown}
                     placeholder={t('chat.inputPlaceholder')}
-                    className="flex-1"
-                    autoComplete="off"
+                    className="flex-1 resize-none"
+                    rows={1}
                 />
-                <Button type="submit" size="icon" disabled={!message.trim()}>
+                <Button type="submit" size="icon" disabled={!message.trim()} className="flex-shrink-0">
                     <Send className="h-4 w-4" />
                     <span className="sr-only">{t('chat.sendButton')}</span>
                 </Button>
@@ -120,7 +127,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage }) => {
                             >
                                 <Upload className="h-10 w-10 text-muted-foreground mb-2"/>
                                 <p className="text-sm text-muted-foreground">Click to browse or drag & drop</p>
-                                <Input 
+                                <input 
                                     ref={fileInputRef}
                                     type="file"
                                     accept="image/png, image/jpeg, image/gif"

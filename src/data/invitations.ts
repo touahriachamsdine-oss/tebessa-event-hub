@@ -32,5 +32,3 @@ export const updateInvitationStatus = (invitationId: string, status: InvitationS
     const invitationDocRef = doc(firestore, 'invitations', invitationId);
     return updateDocumentNonBlocking(invitationDocRef, { status, updatedAt: serverTimestamp() });
 };
-
-    

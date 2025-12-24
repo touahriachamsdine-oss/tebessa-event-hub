@@ -1,5 +1,6 @@
 
 import type { Notification } from '@/types';
+import { getUsers } from './users';
 
 const NOTIFICATIONS_STORAGE_KEY_PREFIX = 'demoNotifications_';
 
@@ -10,7 +11,6 @@ export const getNotifications = (userId: string | null): Notification[] => {
     try {
         const stored = localStorage.getItem(getStorageKey(userId));
         const notifications: Notification[] = stored ? JSON.parse(stored) : [];
-        // Sort by timestamp descending
         return notifications.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
     } catch (error) {
         console.error("Failed to parse notifications from localStorage:", error);
@@ -25,19 +25,29 @@ export const saveNotifications = (userId: string, notifications: Notification[])
     }
 };
 
-export const addNotification = (userId: string, message: string, href: string): Notification => {
-    const notifications = getNotifications(userId);
-    const newNotification: Notification = {
-        id: String(Date.now()),
-        userId,
+export const addNotification = async (userIdOrChannel: string, message: string, href: string): Promise<void> => {
+    const newNotification: Omit<Notification, 'id' | 'userId'> = {
         message,
         href,
         isRead: false,
         timestamp: new Date().toISOString(),
     };
-    saveNotifications(userId, [newNotification, ...notifications]);
-    return newNotification;
+
+    if (userIdOrChannel === 'admins') {
+        const allUsers = await getUsers();
+        const admins = allUsers.filter(u => u.role === 'Admin');
+        admins.forEach(admin => {
+            const adminNotifications = getNotifications(admin.email);
+            const fullNotification: Notification = { ...newNotification, id: String(Date.now()) + Math.random(), userId: admin.email };
+            saveNotifications(admin.email, [fullNotification, ...adminNotifications]);
+        });
+    } else {
+        const userNotifications = getNotifications(userIdOrChannel);
+        const fullNotification: Notification = { ...newNotification, id: String(Date.now()), userId: userIdOrChannel };
+        saveNotifications(userIdOrChannel, [fullNotification, ...userNotifications]);
+    }
 };
+
 
 export const markNotificationAsRead = (userId: string, notificationId: string): void => {
     let notifications = getNotifications(userId);

@@ -9,7 +9,7 @@ import { format, parseISO } from 'date-fns';
 import type { Offer, AppUser } from '@/types';
 import { UserRole } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
-import { Building, User, Calendar, Trash2, Mail, Award, FileSignature } from 'lucide-react';
+import { Building, User, Calendar, Trash2, Mail, Award, FileSignature, Users } from 'lucide-react';
 import { deleteOffer } from '@/data/offers';
 import { createContractFromOffer } from '@/data/contracts';
 import {
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface OfferCardProps {
     offer: Offer;
@@ -52,9 +53,9 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
         });
     };
 
-    const handleStartAgreement = () => {
+    const handleStartAgreement = async () => {
         if (!currentUser) return;
-        const newContract = createContractFromOffer(offer, currentUser);
+        const newContract = await createContractFromOffer(offer, currentUser);
         toast({
             title: "Agreement Started",
             description: `A draft agreement for "${offer.title}" has been created. Please fill in the details.`,
@@ -65,13 +66,23 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
     const getRoleText = (role: UserRole) => {
         const roleKey = `registerForm.userRoles.${role.toLowerCase()}`;
         const translatedRole = t(roleKey);
-        // Fallback if translation key is missing
         return translatedRole === roleKey ? role : translatedRole;
     }
     
     const authorDisplayName = offer.type === 'service' 
-        ? (offer.authorAffiliation || offer.authorName) // For services (enterprise), show affiliation first
-        : offer.authorName; // For requests, show the person's name
+        ? (offer.authorAffiliation || offer.authorName)
+        : offer.authorName;
+
+    const AuthorIcon = () => {
+        switch(offer.authorRole) {
+            case UserRole.ENTERPRISE: return <Building className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>;
+            case UserRole.STUDENT: return <User className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>;
+            case UserRole.TEACHER: return <Award className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>;
+            case UserRole.ALUMNI: return <Users className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>;
+            default: return <User className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>;
+        }
+    }
+
 
     const renderAction = () => {
         if (canStartAgreement) {
@@ -114,11 +125,11 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
             <CardHeader>
                 <CardTitle className="text-xl text-primary">{offer.title}</CardTitle>
                 <div className="flex flex-col text-xs text-muted-foreground pt-1 gap-1">
-                    <div className="flex items-center">
-                        {offer.type === 'service' ? <Building className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/> : <User className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>}
+                    <Link href={`/users/${encodeURIComponent(offer.authorId)}`} className="flex items-center hover:underline">
+                        <AuthorIcon />
                         <span>{authorDisplayName} ({getRoleText(offer.authorRole)})</span>
-                    </div>
-                     {offer.type === 'request' && offer.authorFaculty && (
+                    </Link>
+                     {offer.authorFaculty && (
                         <div className="flex items-center">
                              <Award className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>
                              <span>{offer.authorFaculty}</span>
@@ -137,7 +148,7 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
             <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    <span>{format(parseISO(offer.createdAt), "MMM d, yyyy")}</span>
+                    <span>{offer.createdAt?.toDate ? format(offer.createdAt.toDate(), "MMM d, yyyy") : 'Just now'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     {renderAction()}

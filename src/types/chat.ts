@@ -4,11 +4,11 @@ import type { UserRole } from ".";
 export interface ChatMessage {
   id: string;
   roomId: string; // e.g., 'faculty_id-chat' or 'faculty_id-announcements'
-  authorId: string; // user's email
+  authorId: string;
   authorName: string;
   authorRole: UserRole;
   content: string;
-  imageUrl?: string; // Optional field for image URL
+  imageUrl?: string;
   timestamp: string; // ISO date string
 }
 

@@ -26,83 +26,83 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getNotifications, markAllNotificationsAsRead } from "@/data/notifications";
 import { formatDistanceToNow } from "date-fns";
+import { useUser } from "@/firebase";
 
-interface LoggedInUser {
-  email: string;
-  role: UserRole; 
-  startupAffiliation?: string; 
-}
 
 export default function Header() {
   const isMobile = useIsMobile();
   const router = useRouter();
   const { toast } = useToast();
   const { t } = useTranslation();
-  const [loggedInUser, setLoggedInUser] = React.useState<LoggedInUser | null>(null);
+  
+  const { user, isUserLoading } = useUser();
+  const [currentUser, setCurrentUser] = React.useState<AppUser | null>(null);
+
   const [profileImageUrl, setProfileImageUrl] = React.useState<string | null>(null);
   const [authCheckCompleted, setAuthCheckCompleted] = React.useState(false);
   const [notifications, setNotifications] = React.useState<Notification[]>([]);
   const [hasUnread, setHasUnread] = React.useState(false);
 
   const updateNotifications = useCallback(() => {
-    if (loggedInUser) {
-        const userNotifications = getNotifications(loggedInUser.email);
+    if (currentUser) {
+        const userNotifications = getNotifications(currentUser.email);
         setNotifications(userNotifications);
         setHasUnread(userNotifications.some(n => !n.isRead));
     } else {
         setNotifications([]);
         setHasUnread(false);
     }
-  }, [loggedInUser?.email]);
-
-  React.useEffect(() => {
-    const updateAuthState = () => {
-      try {
-        const userStr = localStorage.getItem('loggedInUser');
-        const user = userStr ? JSON.parse(userStr) : null;
-        setLoggedInUser(user);
-
-        const savedImage = localStorage.getItem('profilePictureUrl');
-        setProfileImageUrl(savedImage);
-        
-      } catch (error) {
-        console.error("Failed to parse data from localStorage", error);
-        localStorage.removeItem('loggedInUser');
-        localStorage.removeItem('profilePictureUrl');
-        setLoggedInUser(null);
-        setProfileImageUrl(null);
-      }
-      setAuthCheckCompleted(true);
-    };
-    
-    updateAuthState(); 
-
-    window.addEventListener('authChange', updateAuthState);
-    window.addEventListener('storage', updateAuthState);
-    const handleProfileUpdate = () => {
-        const savedImage = localStorage.getItem('profilePictureUrl');
-        setProfileImageUrl(savedImage);
-    };
-    window.addEventListener('profileUpdated', handleProfileUpdate);
-    window.addEventListener('notificationsUpdated', updateNotifications);
-
-
-    return () => {
-        window.removeEventListener('authChange', updateAuthState);
-        window.removeEventListener('storage', updateAuthState);
-        window.removeEventListener('profileUpdated', handleProfileUpdate);
-        window.removeEventListener('notificationsUpdated', updateNotifications);
-    };
-  }, [updateNotifications]);
+  }, [currentUser]);
   
   React.useEffect(() => {
+    const fetchUserAndData = () => {
+        try {
+            const userStr = localStorage.getItem('loggedInUser');
+            if (userStr) {
+              const parsedUser = JSON.parse(userStr);
+              // In a real app, you'd fetch the full user profile with the UID.
+              // We'll simulate this by finding them in our localstorage "DB".
+              const allUsersStr = localStorage.getItem('demoUsers');
+              if (allUsersStr) {
+                const allUsers: AppUser[] = JSON.parse(allUsersStr);
+                const fullUser = allUsers.find(u => u.email === parsedUser.email);
+                setCurrentUser(fullUser || null);
+              }
+            } else {
+                setCurrentUser(null);
+            }
+            const savedImage = localStorage.getItem('profilePictureUrl');
+            setProfileImageUrl(savedImage);
+        } catch (error) {
+            console.error("Error fetching user data on auth change:", error);
+            setCurrentUser(null);
+            setProfileImageUrl(null);
+        }
+        setAuthCheckCompleted(true);
+    };
+
+    fetchUserAndData(); // Initial load
+    window.addEventListener('authChange', fetchUserAndData);
+    window.addEventListener('storage', fetchUserAndData); // For cross-tab sync
+
+    return () => {
+        window.removeEventListener('authChange', fetchUserAndData);
+        window.removeEventListener('storage', fetchUserAndData);
+    };
+  }, [user]);
+
+  React.useEffect(() => {
     updateNotifications();
-  }, [loggedInUser, updateNotifications]);
+    window.addEventListener('notificationsUpdated', updateNotifications);
+    return () => {
+      window.removeEventListener('notificationsUpdated', updateNotifications);
+    };
+  }, [currentUser, updateNotifications]);
 
   const handleLogout = () => {
     localStorage.removeItem('loggedInUser');
     localStorage.removeItem('profilePictureUrl');
-    setLoggedInUser(null);
+    setCurrentUser(null);
     setProfileImageUrl(null);
     toast({
       title: t('loggedOutTitle'),
@@ -113,8 +113,8 @@ export default function Header() {
   };
   
   const handleMarkAllRead = () => {
-    if (loggedInUser) {
-        markAllNotificationsAsRead(loggedInUser.email);
+    if (currentUser) {
+        markAllNotificationsAsRead(currentUser.email);
         updateNotifications();
     }
   }
@@ -190,12 +190,12 @@ export default function Header() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{loggedInUser?.email}</p>
-            <p className="text-xs leading-none text-muted-foreground">{loggedInUser?.role}</p>
+            <p className="text-sm font-medium leading-none">{currentUser?.email}</p>
+            <p className="text-xs leading-none text-muted-foreground">{currentUser?.role}</p>
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {loggedInUser?.role === UserRole.ADMIN && (
+        {currentUser?.role === UserRole.ADMIN && (
           <DropdownMenuItem asChild>
             <Link href="/admin"><ShieldCheck className="mr-2 h-4 w-4" />{t('adminPanel')}</Link>
           </DropdownMenuItem>
@@ -203,12 +203,12 @@ export default function Header() {
          <DropdownMenuItem asChild>
             <Link href={dashboardNavItem.href}><dashboardNavItem.icon className="mr-2 h-4 w-4" />{t(dashboardNavItem.labelKey)}</Link>
         </DropdownMenuItem>
-        {loggedInUser && loggedInUser.startupAffiliation && (
+        {currentUser && currentUser.startupAffiliation && (
           <DropdownMenuItem asChild>
             <Link href="/profile/startup"><Briefcase className="mr-2 h-4 w-4" />{t('profile.myStartup')}</Link>
           </DropdownMenuItem>
         )}
-        {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
+        {currentUser && contractsNavItem.roles.includes(currentUser.role) && (
           <DropdownMenuItem asChild>
             <Link href={contractsNavItem.href}><contractsNavItem.icon className="mr-2 h-4 w-4" />{t(contractsNavItem.labelKey)}</Link>
           </DropdownMenuItem>
@@ -225,7 +225,7 @@ export default function Header() {
     </DropdownMenu>
   );
 
-  if (!authCheckCompleted || (isMobile === undefined && typeof window !== 'undefined')) {
+  if (!authCheckCompleted || isUserLoading) {
     return (
        <header className="bg-card shadow-md sticky top-0 z-50">
          <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
@@ -267,7 +267,7 @@ export default function Header() {
                 <SheetDescription className="sr-only">Mobile navigation menu</SheetDescription>
               </SheetHeader>
               <nav className="flex flex-col space-y-2 mt-8">
-                {loggedInUser && (
+                {currentUser && (
                     <SheetClose asChild>
                         <Link href="/profile/settings" className="flex items-center gap-3 p-2 rounded-md hover:bg-muted mb-2">
                             {profileImageUrl ? (
@@ -275,13 +275,13 @@ export default function Header() {
                             ) : (
                                 <UserCircle className="h-10 w-10 text-muted-foreground" />
                             )}
-                            <span className="font-medium text-foreground break-all">{loggedInUser.email}</span>
+                            <span className="font-medium text-foreground break-all">{currentUser.email}</span>
                         </Link>
                     </SheetClose>
                 )}
                 {navItems.map((item) => {
-                  if (item.requiresAuth && !loggedInUser) return null;
-                  if (item.roles && (!loggedInUser || !item.roles.includes(loggedInUser.role))) return null;
+                  if (item.requiresAuth && !currentUser) return null;
+                  if (item.roles && (!currentUser || !item.roles.includes(currentUser.role))) return null;
                   return (
                     <SheetClose asChild key={item.labelKey}>
                       <Link
@@ -294,7 +294,7 @@ export default function Header() {
                     </SheetClose>
                   )
                 })}
-                {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
+                {currentUser && labInventoryNavItem.roles.includes(currentUser.role) && (
                    <SheetClose asChild key={labInventoryNavItem.labelKey}>
                      <Link
                        href={labInventoryNavItem.href}
@@ -306,9 +306,9 @@ export default function Header() {
                    </SheetClose>
                 )}
                  <div className="pt-4 mt-2 border-t border-border flex flex-col space-y-3">
-                    {loggedInUser ? (
+                    {currentUser ? (
                       <>
-                        {loggedInUser.role === UserRole.ADMIN && (
+                        {currentUser.role === UserRole.ADMIN && (
                            <SheetClose asChild>
                            <Link
                             href="/admin"
@@ -328,7 +328,7 @@ export default function Header() {
                             {t(dashboardNavItem.labelKey)}
                           </Link>
                         </SheetClose>
-                        {loggedInUser && loggedInUser.startupAffiliation && (
+                        {currentUser && currentUser.startupAffiliation && (
                            <SheetClose asChild>
                              <Link
                                href="/profile/startup"
@@ -339,7 +339,7 @@ export default function Header() {
                              </Link>
                            </SheetClose>
                         )}
-                        {loggedInUser && contractsNavItem.roles.includes(loggedInUser.role) && (
+                        {currentUser && contractsNavItem.roles.includes(currentUser.role) && (
                             <SheetClose asChild>
                                 <Link
                                 href={contractsNavItem.href}
@@ -399,8 +399,8 @@ export default function Header() {
         ) : ( 
           <nav className="flex items-center gap-2 md:gap-4">
             {navItems.map((item) => {
-              if (item.requiresAuth && !loggedInUser) return null;
-              if (item.roles && (!loggedInUser || !item.roles.includes(loggedInUser.role))) return null;
+              if (item.requiresAuth && !currentUser) return null;
+              if (item.roles && (!currentUser || !item.roles.includes(currentUser.role))) return null;
               return (
                 <Link
                   key={item.labelKey}
@@ -412,7 +412,7 @@ export default function Header() {
                 </Link>
               )
             })}
-            {loggedInUser && labInventoryNavItem.roles.includes(loggedInUser.role) && (
+            {currentUser && labInventoryNavItem.roles.includes(currentUser.role) && (
                 <Link
                     key={labInventoryNavItem.labelKey}
                     href={labInventoryNavItem.href}
@@ -425,7 +425,7 @@ export default function Header() {
             <div className="flex items-center gap-1 md:gap-2">
               <ThemeToggle />
               <LanguageSwitcher />
-              {loggedInUser ? (
+              {currentUser ? (
                 <>
                   <NotificationBell />
                   <UserActionsDesktop />
@@ -440,5 +440,3 @@ export default function Header() {
     </header>
   );
 }
-
-    

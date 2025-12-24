@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from 'react';
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils';
 import type { ChatMessage as MessageType } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
 import Image from 'next/image';
+import Link from 'next/link';
 
 interface ChatMessageProps {
     message: MessageType;
@@ -25,9 +27,11 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
     return (
         <div className={cn("flex items-end gap-2", isCurrentUser ? "justify-end" : "justify-start")}>
             {!isCurrentUser && (
-                 <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-bold text-muted-foreground shrink-0">
-                    {message.authorName.charAt(0)}
-                </div>
+                <Link href={`/users/${encodeURIComponent(message.authorId)}`}>
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-sm font-bold text-muted-foreground shrink-0 cursor-pointer hover:ring-2 hover:ring-primary">
+                        {message.authorName.charAt(0)}
+                    </div>
+                </Link>
             )}
             <div className={cn(
                 "flex flex-col space-y-1 max-w-xs md:max-w-md",
@@ -40,9 +44,11 @@ const ChatMessage: React.FC<ChatMessageProps> = ({ message, currentUserId }) => 
                         : "bg-muted text-foreground rounded-bl-none"
                 )}>
                     {!isCurrentUser && (
-                        <p className="text-xs font-bold text-primary pb-1">
-                            {message.authorName} ({getRoleText(message.authorRole)})
-                        </p>
+                         <Link href={`/users/${encodeURIComponent(message.authorId)}`}>
+                            <p className="text-xs font-bold text-primary pb-1 hover:underline">
+                                {message.authorName} ({getRoleText(message.authorRole)})
+                            </p>
+                        </Link>
                     )}
                     {message.imageUrl && (
                         <a href={message.imageUrl} target="_blank" rel="noopener noreferrer" className="block relative w-full rounded-lg overflow-hidden my-1 cursor-pointer">

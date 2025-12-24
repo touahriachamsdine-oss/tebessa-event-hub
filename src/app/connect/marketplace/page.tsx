@@ -6,62 +6,61 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getOffers } from '@/data/offers';
 import type { Offer, AppUser } from '@/types';
+import { UserRole } from '@/types';
 import Link from 'next/link';
-import { Building, Search, Mail, Handshake, Users, Briefcase, PlusCircle, Loader2, LogIn } from 'lucide-react';
+import { Building, Search, Mail, Handshake, Users, Briefcase, PlusCircle, Loader2, LogIn, Award } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import OfferCard from '@/components/connect/OfferCard';
 import CreateOfferForm from '@/components/connect/CreateOfferForm';
 import { Button } from '@/components/ui/button';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
 
 export default function MarketplacePage() {
-    const [offers, setOffers] = useState<Offer[]>([]);
+    const { user: authUser, isUserLoading: isAuthLoading } = useUser();
+    const firestore = useFirestore();
     const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const { t } = useTranslation();
 
-    useEffect(() => {
-        const loadData = () => {
-            const userStr = localStorage.getItem('loggedInUser');
-            if (userStr) {
-                // We need the full user object to pass to the form, including faculty etc.
-                 const allUsersJSON = localStorage.getItem('demoUsers');
-                 if (allUsersJSON) {
-                    const allUsers: AppUser[] = JSON.parse(allUsersJSON);
-                    const parsedUser: {email: string} = JSON.parse(userStr);
-                    const fullUser = allUsers.find(u => u.email === parsedUser.email);
-                    if (fullUser) {
-                        setCurrentUser(fullUser);
-                    } else {
-                        setCurrentUser(JSON.parse(userStr));
-                    }
-                 } else {
-                    setCurrentUser(JSON.parse(userStr));
-                 }
-            }
-            setOffers(getOffers());
-            setIsLoading(false);
-        };
+    const offersCollectionRef = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, 'offers');
+    }, [firestore]);
+    const { data: offers, isLoading: areOffersLoading } = useCollection<Offer>(offersCollectionRef);
 
-        loadData();
-        window.addEventListener('offersUpdated', loadData);
-        window.addEventListener('authChange', loadData); // Listen for login/logout
-        return () => {
-            window.removeEventListener('offersUpdated', loadData);
-            window.removeEventListener('authChange', loadData);
-        }
-    }, []);
+    useEffect(() => {
+        const loadUser = async () => {
+            if (authUser) {
+                // In a real app, fetch full user profile from Firestore using authUser.uid
+                const allUsersStr = localStorage.getItem('demoUsers');
+                 if (allUsersStr) {
+                    const allUsers: AppUser[] = JSON.parse(allUsersStr);
+                    const fullUser = allUsers.find(u => u.email === authUser.email);
+                     if (fullUser) setCurrentUser(fullUser);
+                 }
+            } else {
+                setCurrentUser(null);
+            }
+            setIsLoading(isAuthLoading);
+        };
+        loadUser();
+    }, [authUser, isAuthLoading]);
 
     const { requests, services } = useMemo(() => {
-        const sortedOffers = offers.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+        if (!offers) return { requests: [], services: [] };
+        const sortedOffers = [...offers].sort((a, b) => {
+            const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+            const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            return dateB - dateA;
+        });
         return {
             requests: sortedOffers.filter(o => o.type === 'request'),
             services: sortedOffers.filter(o => o.type === 'service'),
         };
     }, [offers]);
     
-    const canPostOffer = !!currentUser;
-
-    if (isLoading) {
+    if (isLoading || areOffersLoading) {
         return (
           <div className="flex justify-center items-center min-h-[60vh]">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -81,7 +80,7 @@ export default function MarketplacePage() {
                 </CardHeader>
             </Card>
 
-            {canPostOffer && currentUser && (
+            {currentUser && (
                 <CreateOfferForm currentUser={currentUser} />
             )}
             
@@ -99,32 +98,32 @@ export default function MarketplacePage() {
                 </Card>
             )}
 
-            <Tabs defaultValue="requests" className="w-full animate-subtle-slide-in-up" style={{ animationDelay: '0.2s' }}>
+            <Tabs defaultValue="services" className="w-full animate-subtle-slide-in-up" style={{ animationDelay: '0.2s' }}>
                 <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="requests">
-                        <Users className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>
-                        {t('connect.tabs.requests')} ({requests.length})
-                    </TabsTrigger>
                     <TabsTrigger value="services">
                         <Briefcase className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>
                         {t('connect.tabs.services')} ({services.length})
                     </TabsTrigger>
+                    <TabsTrigger value="requests">
+                        <Users className="mr-2 h-4 w-4 rtl:ml-2 rtl:mr-0"/>
+                        {t('connect.tabs.requests')} ({requests.length})
+                    </TabsTrigger>
                 </TabsList>
-                <TabsContent value="requests" className="mt-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {requests.length > 0 ? (
-                            requests.map((offer) => <OfferCard key={offer.id} offer={offer} currentUser={currentUser} />)
-                        ) : (
-                            <p className="text-muted-foreground col-span-full text-center py-8">{t('connect.noRequests')}</p>
-                        )}
-                    </div>
-                </TabsContent>
                 <TabsContent value="services" className="mt-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {services.length > 0 ? (
                            services.map((offer) => <OfferCard key={offer.id} offer={offer} currentUser={currentUser}/>)
                         ) : (
                            <p className="text-muted-foreground col-span-full text-center py-8">{t('connect.noServices')}</p>
+                        )}
+                    </div>
+                </TabsContent>
+                <TabsContent value="requests" className="mt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {requests.length > 0 ? (
+                            requests.map((offer) => <OfferCard key={offer.id} offer={offer} currentUser={currentUser} />)
+                        ) : (
+                            <p className="text-muted-foreground col-span-full text-center py-8">{t('connect.noRequests')}</p>
                         )}
                     </div>
                 </TabsContent>

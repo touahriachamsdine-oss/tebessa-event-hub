@@ -19,7 +19,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, PlusCircle, Trash2, Briefcase, HelpCircle, ImageIcon } from "lucide-react";
 import { offerFormSchema, type OfferFormData } from '@/schemas/offer';
-import { createOffer } from '@/data/offers';
 import type { AppUser, OfferType } from '@/types';
 import { UserRole } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
@@ -38,8 +37,8 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
     const { t } = useTranslation();
     const firestore = useFirestore();
 
-    const isEnterprise = currentUser.role === UserRole.ENTERPRISE;
-    const offerType: OfferType = isEnterprise ? 'service' : 'request';
+    const canOfferService = [UserRole.ENTERPRISE, UserRole.TEACHER, UserRole.ALUMNI].includes(currentUser.role);
+    const offerType: OfferType = canOfferService ? 'service' : 'request';
 
     const form = useForm<OfferFormData>({
         resolver: zodResolver(offerFormSchema),
@@ -95,15 +94,19 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
         }
     };
 
+    const titleIcon = offerType === 'service' ? <Briefcase className="h-6 w-6 text-primary" /> : <HelpCircle className="h-6 w-6 text-primary" />;
+    const titleText = offerType === 'service' ? t('connect.createService.title') : t('connect.createRequest.title');
+    const descriptionText = offerType === 'service' ? t('connect.createService.description') : t('connect.createRequest.description');
+
     return (
         <Card className="shadow-lg animate-subtle-slide-in-up hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 ease-in-out">
             <CardHeader>
                 <CardTitle className="flex items-center gap-3 text-xl">
-                    {isEnterprise ? <Briefcase className="h-6 w-6 text-primary" /> : <HelpCircle className="h-6 w-6 text-primary" />}
-                    {isEnterprise ? t('connect.createService.title') : t('connect.createRequest.title')}
+                    {titleIcon}
+                    {titleText}
                 </CardTitle>
                 <CardDescription>
-                    {isEnterprise ? t('connect.createService.description') : t('connect.createRequest.description')}
+                    {descriptionText}
                 </CardDescription>
             </CardHeader>
             <Form {...form}>
@@ -116,7 +119,7 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                                 <FormItem>
                                     <FormLabel>{t('connect.form.title.label')}</FormLabel>
                                     <FormControl>
-                                        <Input placeholder={isEnterprise ? t('connect.form.title.placeholderService') : t('connect.form.title.placeholderRequest')} {...field} />
+                                        <Input placeholder={offerType === 'service' ? t('connect.form.title.placeholderService') : t('connect.form.title.placeholderRequest')} {...field} />
                                     </FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -140,7 +143,7 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                             name="price"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>{isEnterprise ? t('connect.form.price.labelService') : t('connect.form.price.labelRequest')}</FormLabel>
+                                    <FormLabel>{offerType === 'service' ? t('connect.form.price.labelService') : t('connect.form.price.labelRequest')}</FormLabel>
                                     <FormControl>
                                         <Input type="number" placeholder="e.g., 15000" {...field} onChange={event => field.onChange(event.target.value === '' ? undefined : +event.target.value)} />
                                     </FormControl>
@@ -148,7 +151,7 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                                 </FormItem>
                             )}
                         />
-                         {isEnterprise && (
+                         {offerType === 'service' && (
                              <div>
                                 <FormLabel>{t('connect.form.photos.label')}</FormLabel>
                                 <div className="space-y-2 mt-1">

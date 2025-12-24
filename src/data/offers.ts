@@ -1,7 +1,20 @@
 
-// This file is kept for historical purposes but is no longer actively used
-// for data operations, which are now handled directly in components via Firestore hooks.
-// It can be used for type definitions or one-off utility functions if needed.
-export {};
+import { collection, getDocs, deleteDoc, doc } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import type { Offer } from '@/types';
+import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
-    
+export const getOffers = async (): Promise<Offer[]> => {
+    const offersCollectionRef = collection(firestore, 'offers');
+    const querySnapshot = await getDocs(offersCollectionRef);
+    const offers: Offer[] = [];
+    querySnapshot.forEach((doc) => {
+        offers.push({ id: doc.id, ...doc.data() } as Offer);
+    });
+    return offers;
+};
+
+export const deleteOffer = (offerId: string): void => {
+    const offerDocRef = doc(firestore, 'offers', offerId);
+    deleteDocumentNonBlocking(offerDocRef);
+};

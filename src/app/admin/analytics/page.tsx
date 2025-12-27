@@ -5,8 +5,8 @@ import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search, Filter } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line, PieChart as RechartsPieChart, Funnel, FunnelChart, LabelList } from "recharts";
+import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search, Filter, BarChart, LineChart } from "lucide-react";
+import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FACULTY_OPTIONS } from "@/constants";
+import { ResponsiveContainer } from "recharts";
 
 const getSampleMonthlyData = (t: (key: string) => string) => [
   { month: t('month.jan'), users: 65, events: 5, attendance: 350 },
@@ -81,19 +82,6 @@ export default function AnalyticsHubPage() {
 
     return Object.entries(roleCounts).map(([name, value]) => ({ name, value }));
   }, [users]);
-
-  const startupStatusDistribution = useMemo(() => {
-    if (!startups) return [];
-     const statusCounts = startups.reduce((acc, startup) => {
-        acc[startup.status] = (acc[startup.status] || 0) + 1;
-        return acc;
-    }, {} as Record<Startup['status'], number>);
-    return [
-        { name: 'Pending', value: statusCounts.pending_approval || 0, fill: 'hsl(var(--chart-4))' },
-        { name: 'Approved', value: statusCounts.approved || 0, fill: 'hsl(var(--chart-1))' },
-        { name: 'Rejected', value: statusCounts.rejected || 0, fill: 'hsl(var(--destructive))' },
-    ];
-  }, [startups]);
 
   const projectsByFaculty = useMemo(() => {
      if (!processedStartups) return [];
@@ -238,20 +226,14 @@ export default function AnalyticsHubPage() {
               </CardContent>
             </Card>
 
-            <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
-                <CardHeader>
-                    <CardTitle>Startup Approval Funnel</CardTitle>
-                </CardHeader>
-                <CardContent className="h-[350px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <FunnelChart>
-                            <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
-                            <Funnel dataKey="value" data={startupStatusDistribution} isAnimationActive>
-                                <LabelList position="right" fill="hsl(var(--foreground))" stroke="none" dataKey="name" />
-                            </Funnel>
-                        </FunnelChart>
-                    </ResponsiveContainer>
-                </CardContent>
+             <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
+              <CardHeader>
+                <CardTitle>Startup Approval Status</CardTitle>
+                <CardDescription>More charts coming soon...</CardDescription>
+              </CardHeader>
+              <CardContent className="h-[350px] flex items-center justify-center text-muted-foreground">
+                <BarChart3 className="h-16 w-16" />
+              </CardContent>
             </Card>
           </div>
           
@@ -286,12 +268,8 @@ export default function AnalyticsHubPage() {
             <CardFooter className="justify-center">
                 <Button variant="outline" disabled className="transform hover:scale-105 active:scale-95 transition-transform">{t('admin.analytics.exploreComingSoon')}</Button>
             </CardFooter>
-        </Card>
-
         </CardContent>
       </Card>
     </div>
   );
 }
-
-    

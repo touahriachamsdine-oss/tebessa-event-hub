@@ -47,7 +47,7 @@ export default function AnalyticsHubPage() {
   
   const processedStartups = useMemo(() => {
     // CRITICAL: Ensure both startups and users are loaded before processing.
-    if (!startups || !users) return [];
+    if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
 
     const userMap = new Map(users.map(user => [user.email, user]));
 
@@ -68,7 +68,7 @@ export default function AnalyticsHubPage() {
       const facultyMatch = filterFaculty === 'all' || startup.faculty === filterFaculty;
       return searchMatch && facultyMatch;
     });
-  }, [startups, users, searchTerm, filterFaculty]);
+  }, [startups, users, searchTerm, filterFaculty, areStartupsLoading, areUsersLoading]);
 
   const totalStartups = startups?.length || 0;
   

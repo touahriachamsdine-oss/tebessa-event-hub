@@ -57,7 +57,7 @@ export default function AnalyticsHubPage() {
     });
   }, [startups, users, searchTerm, filterFaculty, areStartupsLoading, areUsersLoading]);
 
-  const totalStartups = startups?.length || 0;
+  const totalStartups = processedStartups?.length || 0;
   
   const userRoleDistribution = useMemo(() => {
     if (!users) return [];

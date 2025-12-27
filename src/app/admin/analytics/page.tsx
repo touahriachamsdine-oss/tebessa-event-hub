@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search, Filter, BarChart, LineChart } from "lucide-react";
-import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, PieChart as RechartsPieChart } from "recharts";
+import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, PieChart as RechartsPieChart, ResponsiveContainer } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FACULTY_OPTIONS } from "@/constants";
-import { ResponsiveContainer } from "recharts";
+
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -27,8 +27,8 @@ export default function AnalyticsHubPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
-  const startupsCollectionRef = useMemoFirebase(() => collection(firestore, 'startups'), [firestore]);
-  const usersCollectionRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
+  const startupsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'startups') : null, [firestore]);
+  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
 
   const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsCollectionRef);
   const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersCollectionRef);

@@ -254,8 +254,9 @@ export default function AnalyticsHubPage() {
             <CardFooter className="justify-center">
                 <Button variant="outline" disabled className="transform hover:scale-105 active:scale-95 transition-transform">{t('admin.analytics.exploreComingSoon')}</Button>
             </CardFooter>
-        </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </CardContent>
+    </Card>
+  </div>
   );
 }

@@ -1,14 +1,13 @@
-
-"use client" // Required for chart components
+"use client";
 
 import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search, Filter, BarChart, LineChart } from "lucide-react";
-import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, PieChart as RechartsPieChart, ResponsiveContainer } from "recharts";
+import { BarChart as BarChartIcon, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, FileText, Search } from "lucide-react";
+import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, ResponsiveContainer, BarChart, LineChart, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection } from "@/firebase";
 import { collection } from 'firebase/firestore';
 import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';
@@ -27,11 +26,27 @@ export default function AnalyticsHubPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
-  const startupsCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'startups') : null, [firestore]);
-  const usersCollectionRef = useMemoFirebase(() => firestore ? collection(firestore, 'users') : null, [firestore]);
+  // Add this check
+  if (!firestore) {
+    return <div>Loading...</div>;
+  }
 
-  const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsCollectionRef);
-  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersCollectionRef);
+  const startupsCollectionRef = useMemo(() => 
+    firestore ? collection(firestore, 'startups') : null, 
+    [firestore]
+  );
+
+  const usersCollectionRef = useMemo(() => 
+    firestore ? collection(firestore, 'users') : null, 
+    [firestore]
+  );
+  
+  const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(
+    startupsCollectionRef ?? undefined
+  );
+  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(
+    usersCollectionRef ?? undefined
+  );
   
   const processedStartups = useMemo(() => {
     if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
@@ -92,7 +107,7 @@ export default function AnalyticsHubPage() {
       <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
           <div className="flex items-center gap-4">
-            <BarChart3 className="h-8 w-8 text-primary" />
+            <BarChartIcon className="h-8 w-8 text-primary" />
             <div>
               <CardTitle>{t('admin.analytics.title')}</CardTitle>
               <CardDescription>
@@ -218,7 +233,7 @@ export default function AnalyticsHubPage() {
                 <CardDescription>More charts coming soon...</CardDescription>
               </CardHeader>
               <CardContent className="h-[350px] flex items-center justify-center text-muted-foreground">
-                <BarChart3 className="h-16 w-16" />
+                <BarChartIcon className="h-16 w-16" />
               </CardContent>
             </Card>
           </div>

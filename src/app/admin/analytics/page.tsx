@@ -93,7 +93,6 @@ export default function AnalyticsHubPage() {
      return Object.entries(facultyCounts).map(([name, count]) => ({ name, count }));
   }, [processedStartups]);
 
-
   return (
     <div className="space-y-6 animate-fade-in">
       <Button asChild variant="outline" className="mb-4 transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">

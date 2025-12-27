@@ -10,23 +10,13 @@ import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, PieChart as Rechar
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
-import type { Startup, AppUser } from '@/types';
+import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FACULTY_OPTIONS } from "@/constants";
 import { ResponsiveContainer } from "recharts";
-
-const getSampleMonthlyData = (t: (key: string) => string) => [
-  { month: t('month.jan'), users: 65, events: 5, attendance: 350 },
-  { month: t('month.feb'), users: 59, events: 4, attendance: 320 },
-  { month: t('month.mar'), users: 80, events: 7, attendance: 450 },
-  { month: t('month.apr'), users: 81, events: 6, attendance: 400 },
-  { month: t('month.may'), users: 56, events: 5, attendance: 300 },
-  { month: t('month.jun'), users: 55, events: 8, attendance: 420 },
-  { month: t('month.jul'), users: 40, events: 3, attendance: 250 },
-];
 
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
@@ -37,16 +27,13 @@ export default function AnalyticsHubPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
-  const sampleMonthlyData = React.useMemo(() => getSampleMonthlyData(t), [t]);
-
   const startupsCollectionRef = useMemoFirebase(() => collection(firestore, 'startups'), [firestore]);
   const usersCollectionRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
 
   const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsCollectionRef);
-  const { data: users, isLoading: areUsersLoading } = useCollection<AppUser>(usersCollectionRef);
+  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersCollectionRef);
   
   const processedStartups = useMemo(() => {
-    // CRITICAL: Ensure both startups and users are loaded before processing.
     if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
 
     const userMap = new Map(users.map(user => [user.email, user]));

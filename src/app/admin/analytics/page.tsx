@@ -5,12 +5,13 @@ import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search } from "lucide-react";
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line, PieChart as RechartsPieChart } from "recharts";
+import { BarChart3, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, PieChart as PieChartIcon, FileText, Search, Filter } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend, Pie, Cell, LineChart, Line, PieChart as RechartsPieChart, Funnel, FunnelChart, LabelList } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
 import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
 import type { Startup, AppUser } from '@/types';
+import { UserRole } from '@/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -26,14 +27,7 @@ const getSampleMonthlyData = (t: (key: string) => string) => [
   { month: t('month.jul'), users: 40, events: 3, attendance: 250 },
 ];
 
-const getSampleEventCategories = (t: (key: string) => string) => [
-    { name: t('analytics.category.workshops'), value: 400 },
-    { name: t('analytics.category.meetups'), value: 300 },
-    { name: t('analytics.category.competitions'), value: 300 },
-    { name: t('analytics.category.seminars'), value: 200 },
-];
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))'];
-
+const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
 
 export default function AnalyticsHubPage() {
   const { t } = useTranslation();
@@ -43,7 +37,6 @@ export default function AnalyticsHubPage() {
   const [filterFaculty, setFilterFaculty] = useState('all');
 
   const sampleMonthlyData = React.useMemo(() => getSampleMonthlyData(t), [t]);
-  const sampleEventCategories = React.useMemo(() => getSampleEventCategories(t), [t]);
 
   const startupsCollectionRef = useMemoFirebase(() => collection(firestore, 'startups'), [firestore]);
   const usersCollectionRef = useMemoFirebase(() => collection(firestore, 'users'), [firestore]);
@@ -78,6 +71,39 @@ export default function AnalyticsHubPage() {
   }, [startups, userMap, searchTerm, filterFaculty]);
 
   const totalStartups = startups?.length || 0;
+  
+  const userRoleDistribution = useMemo(() => {
+    if (!users) return [];
+    const roleCounts = users.reduce((acc, user) => {
+        acc[user.role] = (acc[user.role] || 0) + 1;
+        return acc;
+    }, {} as Record<UserRole, number>);
+
+    return Object.entries(roleCounts).map(([name, value]) => ({ name, value }));
+  }, [users]);
+
+  const startupStatusDistribution = useMemo(() => {
+    if (!startups) return [];
+     const statusCounts = startups.reduce((acc, startup) => {
+        acc[startup.status] = (acc[startup.status] || 0) + 1;
+        return acc;
+    }, {} as Record<Startup['status'], number>);
+    return [
+        { name: 'Pending', value: statusCounts.pending_approval || 0, fill: 'hsl(var(--chart-4))' },
+        { name: 'Approved', value: statusCounts.approved || 0, fill: 'hsl(var(--chart-1))' },
+        { name: 'Rejected', value: statusCounts.rejected || 0, fill: 'hsl(var(--destructive))' },
+    ];
+  }, [startups]);
+
+  const projectsByFaculty = useMemo(() => {
+     if (!processedStartups) return [];
+     const facultyCounts = processedStartups.reduce((acc, startup) => {
+        const faculty = startup.faculty || 'N/A';
+        acc[faculty] = (acc[faculty] || 0) + 1;
+        return acc;
+     }, {} as Record<string, number>);
+     return Object.entries(facultyCounts).map(([name, count]) => ({ name, count }));
+  }, [processedStartups]);
 
 
   return (
@@ -182,99 +208,68 @@ export default function AnalyticsHubPage() {
         </Card>
 
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="lg:col-span-2 animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.4s'}}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
               <CardHeader>
-                <CardTitle>{t('admin.analytics.userGrowthTitle')}</CardTitle>
-                <CardDescription>{t('admin.analytics.userGrowthDesc')}</CardDescription>
+                <CardTitle>User Role Distribution</CardTitle>
               </CardHeader>
               <CardContent className="h-[350px]">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={sampleMonthlyData}>
-                    <XAxis dataKey="month" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis yAxisId="left" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                     <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--secondary))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                    <Tooltip
-                      contentStyle={{ 
-                          backgroundColor: 'hsl(var(--background))', 
-                          borderColor: 'hsl(var(--border))',
-                          color: 'hsl(var(--foreground))' 
-                      }}
-                      cursor={{ fill: 'hsl(var(--muted))' }}
-                     />
-                    <Legend wrapperStyle={{ color: 'hsl(var(--foreground))' }} />
-                    <Bar yAxisId="left" dataKey="users" fill="hsl(var(--primary))" name={t('admin.analytics.newUsers')} radius={[4, 4, 0, 0]} />
-                    <Bar yAxisId="left" dataKey="events" fill="hsl(var(--secondary))" name={t('admin.analytics.eventsCreated')} radius={[4, 4, 0, 0]} />
-                  </BarChart>
+                    <RechartsPieChart>
+                        <Pie
+                            data={userRoleDistribution}
+                            cx="50%"
+                            cy="50%"
+                            labelLine={false}
+                            outerRadius={120}
+                            fill="hsl(var(--primary))"
+                            dataKey="value"
+                            nameKey="name"
+                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        >
+                            {userRoleDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                            ))}
+                        </Pie>
+                        <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                        <Legend />
+                    </RechartsPieChart>
                 </ResponsiveContainer>
               </CardContent>
-              <CardFooter>
-                  <p className="text-xs text-muted-foreground">{t('admin.analytics.chartsPlaceholderNote')}</p>
-              </CardFooter>
             </Card>
 
-            <Card className="animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.5s'}}>
+            <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
                 <CardHeader>
-                    <CardTitle>{t('admin.analytics.eventCategoriesTitle')}</CardTitle>
-                    <CardDescription>{t('admin.analytics.eventCategoriesDesc')}</CardDescription>
+                    <CardTitle>Startup Approval Funnel</CardTitle>
                 </CardHeader>
                 <CardContent className="h-[350px]">
                     <ResponsiveContainer width="100%" height="100%">
-                        <RechartsPieChart>
-                            <Pie
-                                data={sampleEventCategories}
-                                cx="50%"
-                                cy="50%"
-                                labelLine={false}
-                                outerRadius={100}
-                                fill="hsl(var(--primary))"
-                                dataKey="value"
-                                nameKey="name" // nameKey should point to the key in data object that holds the name
-                                label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                            >
-                                {sampleEventCategories.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                                ))}
-                            </Pie>
-                            <Tooltip
-                                contentStyle={{ 
-                                    backgroundColor: 'hsl(var(--background))', 
-                                    borderColor: 'hsl(var(--border))',
-                                    color: 'hsl(var(--foreground))' 
-                                }}
-                            />
-                            <Legend wrapperStyle={{ color: 'hsl(var(--foreground))' }}/>
-                        </RechartsPieChart>
+                        <FunnelChart>
+                            <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                            <Funnel dataKey="value" data={startupStatusDistribution} isAnimationActive>
+                                <LabelList position="right" fill="hsl(var(--foreground))" stroke="none" dataKey="name" />
+                            </Funnel>
+                        </FunnelChart>
                     </ResponsiveContainer>
                 </CardContent>
-                 <CardFooter>
-                    <p className="text-xs text-muted-foreground">{t('admin.analytics.eventCategoriesFooter')}</p>
-                </CardFooter>
             </Card>
           </div>
           
-          <Card className="animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.6s'}}>
+           <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
             <CardHeader>
-              <CardTitle>{t('admin.analytics.monthlyAttendanceTitle')}</CardTitle>
-              <CardDescription>{t('admin.analytics.monthlyAttendanceDesc')}</CardDescription>
+              <CardTitle>Projects by Faculty</CardTitle>
             </CardHeader>
-            <CardContent className="h-[300px]">
+            <CardContent className="h-[400px]">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={sampleMonthlyData}>
-                  <XAxis dataKey="month" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
-                  <Tooltip
-                    contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-                    cursor={{ fill: 'hsl(var(--muted))' }}
-                  />
-                  <Legend wrapperStyle={{ color: 'hsl(var(--foreground))' }} />
-                  <Line type="monotone" dataKey="attendance" stroke="hsl(var(--chart-5))" strokeWidth={2} name={t('admin.analytics.totalAttendance')} dot={{ r: 4, fill: 'hsl(var(--chart-5))' }} activeDot={{ r: 6 }} />
-                </LineChart>
+                <BarChart data={projectsByFaculty} layout="vertical">
+                    <XAxis type="number" stroke="hsl(var(--foreground))" fontSize={12} />
+                    <YAxis type="category" dataKey="name" stroke="hsl(var(--foreground))" fontSize={10} width={150} />
+                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                    <Legend />
+                    <Bar dataKey="count" name="Projects" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </CardContent>
-            <CardFooter>
-                <p className="text-xs text-muted-foreground">{t('admin.analytics.illustrativeDataNote')}</p>
-            </CardFooter>
           </Card>
 
           <Card className="mt-8 shadow-lg animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.7s'}}>
@@ -299,3 +294,4 @@ export default function AnalyticsHubPage() {
   );
 }
 
+    

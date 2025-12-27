@@ -44,17 +44,16 @@ export default function AnalyticsHubPage() {
 
   const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsCollectionRef);
   const { data: users, isLoading: areUsersLoading } = useCollection<AppUser>(usersCollectionRef);
-
-  const userMap = useMemo(() => {
-    if (!users) return new Map();
-    return new Map(users.map(user => [user.email, user]));
-  }, [users]);
   
   const processedStartups = useMemo(() => {
-    if (!startups) return [];
+    // CRITICAL: Ensure both startups and users are loaded before processing.
+    if (!startups || !users) return [];
+
+    const userMap = new Map(users.map(user => [user.email, user]));
+
     return startups.map(startup => {
-        const founderEmail = startup.studentIds?.[0] || '';
-        const founder = userMap.get(founderEmail);
+        const founderEmail = (startup.studentIds && startup.studentIds.length > 0) ? startup.studentIds[0] : '';
+        const founder = founderEmail ? userMap.get(founderEmail) : undefined;
         return {
             ...startup,
             founder: founder,
@@ -63,22 +62,23 @@ export default function AnalyticsHubPage() {
             faculty: founder?.faculty || 'N/A'
         };
     }).filter(startup => {
+      const founderName = startup.founder ? `${startup.founder.name || ''} ${startup.founder.familyName || ''}`.trim() : '';
       const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          (startup.founder?.name.toLowerCase() || '').includes(searchTerm.toLowerCase()) ||
-                          (startup.founder?.familyName.toLowerCase() || '').includes(searchTerm.toLowerCase());
+                          founderName.toLowerCase().includes(searchTerm.toLowerCase());
       const facultyMatch = filterFaculty === 'all' || startup.faculty === filterFaculty;
       return searchMatch && facultyMatch;
     });
-  }, [startups, userMap, searchTerm, filterFaculty]);
+  }, [startups, users, searchTerm, filterFaculty]);
 
   const totalStartups = startups?.length || 0;
   
   const userRoleDistribution = useMemo(() => {
     if (!users) return [];
     const roleCounts = users.reduce((acc, user) => {
-        acc[user.role] = (acc[user.role] || 0) + 1;
+        const role = user.role || 'Unknown';
+        acc[role] = (acc[role] || 0) + 1;
         return acc;
-    }, {} as Record<UserRole, number>);
+    }, {} as Record<UserRole | 'Unknown', number>);
 
     return Object.entries(roleCounts).map(([name, value]) => ({ name, value }));
   }, [users]);
@@ -182,7 +182,7 @@ export default function AnalyticsHubPage() {
                                 processedStartups.map(startup => (
                                     <TableRow key={startup.id}>
                                         <TableCell className="font-medium">{startup.name}</TableCell>
-                                        <TableCell>{startup.founder?.name ? `${startup.founder.name} ${startup.founder.familyName}` : startup.studentIds[0]}</TableCell>
+                                        <TableCell>{startup.founder ? `${startup.founder.name} ${startup.founder.familyName}` : (startup.studentIds && startup.studentIds.length > 0 ? startup.studentIds[0] : 'N/A')}</TableCell>
                                         <TableCell>{startup.faculty}</TableCell>
                                         <TableCell>{startup.studentCount}</TableCell>
                                         <TableCell>{startup.teacherCount}</TableCell>

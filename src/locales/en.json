@@ -73,9 +73,9 @@
   "admin.quickStats.totalCheckIns.change": "Across all events",
   "admin.analytics.backToAdmin": "Back to Admin Panel",
   "admin.analytics.title": "Analytics Hub",
-  "admin.analytics.description": "View participation metrics, attendance trends, and generate reports. (Data is illustrative)",
+  "admin.analytics.description": "View participation metrics, attendance trends, and generate reports.",
   "admin.analytics.totalUsers": "Total Users",
-  "admin.analytics.totalUsersChange": "+10% from last month",
+  "admin.analytics.totalUsersChange": "All registered users",
   "admin.analytics.activeEvents": "Active Events",
   "admin.analytics.activeEventsChange": "+2 from last month",
   "admin.analytics.overallAttendanceRate": "Overall Attendance Rate",
@@ -84,7 +84,7 @@
   "admin.analytics.peakActivityDayValue": "Wednesday",
   "admin.analytics.peakActivityDayDesc": "Most event registrations",
   "admin.analytics.userGrowthTitle": "User Growth & Event Creation (Monthly)",
-  "admin.analytics.userGrowthDesc": "Placeholder data demonstrating monthly trends.",
+  "admin.analytics.userGrowthDesc": "Illustrative data demonstrating monthly trends.",
   "admin.analytics.newUsers": "New Users",
   "admin.analytics.eventsCreated": "Events Created",
   "admin.analytics.chartsPlaceholderNote": "Note: Charts display placeholder data.",
@@ -697,5 +697,7 @@
   "registerForm.label.dob": "Date of Birth",
   "registerForm.label.pob": "Place of Birth",
   "registerForm.placeholder.pob": "Enter your city of birth",
-  "registerForm.description.alumni": "Select this role if you are a former student of the university."
+  "registerForm.description.alumni": "Select this role if you are a former student of the university.",
+  "admin.analytics.totalStartups": "Total Startups",
+  "admin.analytics.totalStartupsDesc": "All registered projects"
 }

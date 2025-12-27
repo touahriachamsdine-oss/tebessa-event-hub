@@ -73,9 +73,9 @@
   "admin.quickStats.totalCheckIns.change": "عبر جميع الفعاليات",
   "admin.analytics.backToAdmin": "العودة إلى لوحة الإدارة",
   "admin.analytics.title": "مركز التحليلات",
-  "admin.analytics.description": "عرض مقاييس المشاركة، اتجاهات الحضور، وإنشاء التقارير. (البيانات توضيحية)",
+  "admin.analytics.description": "عرض مقاييس المشاركة، اتجاهات الحضور، وإنشاء التقارير.",
   "admin.analytics.totalUsers": "إجمالي المستخدمين",
-  "admin.analytics.totalUsersChange": "+10% عن الشهر الماضي",
+  "admin.analytics.totalUsersChange": "جميع المستخدمين المسجلين",
   "admin.analytics.activeEvents": "الفعاليات النشطة",
   "admin.analytics.activeEventsChange": "+2 عن الشهر الماضي",
   "admin.analytics.overallAttendanceRate": "معدل الحضور الإجمالي",
@@ -697,5 +697,7 @@
   "registerForm.label.dob": "تاريخ الميلاد",
   "registerForm.label.pob": "مكان الميلاد",
   "registerForm.placeholder.pob": "أدخل مدينة ميلادك",
-  "registerForm.description.alumni": "اختر هذا الدور إذا كنت طالبًا سابقًا في الجامعة."
+  "registerForm.description.alumni": "اختر هذا الدور إذا كنت طالبًا سابقًا في الجامعة.",
+  "admin.analytics.totalStartups": "إجمالي الشركات الناشئة",
+  "admin.analytics.totalStartupsDesc": "جميع المشاريع المسجلة"
 }

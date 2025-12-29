@@ -1,15 +1,15 @@
 
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart as BarChartIcon, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, FileText, Search } from "lucide-react";
 import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, ResponsiveContainer, BarChart, LineChart, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
-import { collection } from 'firebase/firestore';
+import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { collection, query, where } from 'firebase/firestore';
 import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -23,39 +23,59 @@ const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3
 export default function AnalyticsHubPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
+  const { user: authUser } = useUser();
+  const [currentUser, setCurrentUser] = useState<AppUserType | null>(null);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
-  // Add this check
-  if (!firestore) {
-    return <div>Loading...</div>;
-  }
+  useEffect(() => {
+    // In a real app, you would fetch this from your user profile collection based on authUser.uid
+    if (authUser) {
+      const allUsersStr = localStorage.getItem('demoUsers');
+      const allUsers = allUsersStr ? JSON.parse(allUsersStr) : [];
+      const userProfile = allUsers.find((u: AppUserType) => u.email === authUser.email);
+      setCurrentUser(userProfile || null);
+    }
+  }, [authUser]);
 
-  const startupsCollectionRef = useMemo(() => 
-    firestore ? collection(firestore, 'startups') : null, 
-    [firestore]
-  );
+  const usersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    if (currentUser?.role === UserRole.ADMIN) {
+        return collection(firestore, 'users');
+    }
+    if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
+        return query(collection(firestore, 'users'), where('faculty', '==', currentUser.faculty));
+    }
+    return null; // Return null if not admin or authorized faculty role
+  }, [firestore, currentUser]);
 
-  const usersCollectionRef = useMemo(() => 
-    firestore ? collection(firestore, 'users') : null, 
-    [firestore]
-  );
+  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersQuery);
+
+  const startupsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'startups');
+  }, [firestore]);
   
-  const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(
-    startupsCollectionRef ?? undefined
-  );
-  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(
-    usersCollectionRef ?? undefined
-  );
+  const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsQuery);
   
   const processedStartups = useMemo(() => {
     if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
 
     const userMap = new Map(users.map(user => [user.email, user]));
 
-    return startups.map(startup => {
-        const founderEmail = (startup.studentIds && startup.studentIds.length > 0) ? startup.studentIds[0] : '';
+    let facultyFilteredStartups = startups;
+    
+    // Further filter startups on the client for faculty-specific roles
+    if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
+        facultyFilteredStartups = startups.filter(startup => {
+            const founder = userMap.get(startup.studentIds?.[0]);
+            return founder?.faculty === currentUser.faculty;
+        });
+    }
+
+    return facultyFilteredStartups.map(startup => {
+        const founderEmail = startup.studentIds?.[0] || '';
         const founder = founderEmail ? userMap.get(founderEmail) : undefined;
         return {
             ...startup,
@@ -71,7 +91,7 @@ export default function AnalyticsHubPage() {
       const facultyMatch = filterFaculty === 'all' || startup.faculty === filterFaculty;
       return searchMatch && facultyMatch;
     });
-  }, [startups, users, searchTerm, filterFaculty, areStartupsLoading, areUsersLoading]);
+  }, [startups, users, searchTerm, filterFaculty, areStartupsLoading, areUsersLoading, currentUser]);
 
   const totalStartups = processedStartups?.length || 0;
   
@@ -95,6 +115,10 @@ export default function AnalyticsHubPage() {
      }, {} as Record<string, number>);
      return Object.entries(facultyCounts).map(([name, count]) => ({ name, count }));
   }, [processedStartups]);
+
+  if (!firestore) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -152,15 +176,17 @@ export default function AnalyticsHubPage() {
                             className="flex-grow"
                         />
                     </div>
-                    <Select value={filterFaculty} onValueChange={setFilterFaculty}>
-                        <SelectTrigger className="w-full sm:w-[220px]">
-                            <SelectValue placeholder="Filter by Faculty" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">All Faculties</SelectItem>
-                            {FACULTY_OPTIONS.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
+                    {currentUser?.role === 'Admin' && (
+                        <Select value={filterFaculty} onValueChange={setFilterFaculty}>
+                            <SelectTrigger className="w-full sm:w-[220px]">
+                                <SelectValue placeholder="Filter by Faculty" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All Faculties</SelectItem>
+                                {FACULTY_OPTIONS.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    )}
                  </div>
             </CardHeader>
             <CardContent>
@@ -276,3 +302,5 @@ export default function AnalyticsHubPage() {
   </div>
   );
 }
+
+    

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -41,13 +42,14 @@ export default function AnalyticsHubPage() {
 
   const usersQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    if (currentUser?.role === UserRole.ADMIN) {
+    const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
+    if (canViewAll) {
         return collection(firestore, 'users');
     }
     if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
         return query(collection(firestore, 'users'), where('faculty', '==', currentUser.faculty));
     }
-    return null; // Return null if not admin or authorized faculty role
+    return null; // Return null if not authorized
   }, [firestore, currentUser]);
 
   const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersQuery);
@@ -66,8 +68,10 @@ export default function AnalyticsHubPage() {
 
     let facultyFilteredStartups = startups;
     
-    // Further filter startups on the client for faculty-specific roles
-    if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
+    const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
+    
+    // Further filter startups on the client for faculty-specific roles if they cannot view all
+    if (!canViewAll && currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
         facultyFilteredStartups = startups.filter(startup => {
             const founder = userMap.get(startup.studentIds?.[0]);
             return founder?.faculty === currentUser.faculty;
@@ -302,5 +306,3 @@ export default function AnalyticsHubPage() {
   </div>
   );
 }
-
-    

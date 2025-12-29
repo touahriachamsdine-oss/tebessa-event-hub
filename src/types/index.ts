@@ -1,5 +1,4 @@
 
-
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
@@ -11,6 +10,8 @@ export enum UserRole {
   DEPARTMENT_CHIEF = "DepartmentChief",
   FACULTY_HEADMASTER = "FacultyHeadmaster",
   FACULTY_VICE_HEADMASTER = "FacultyViceHeadmaster",
+  COLLEGE_HEADMASTER = "CollegeHeadmaster",
+  COLLEGE_VICE_HEADMASTER = "CollegeViceHeadmaster",
 }
 
 export interface AppUser {

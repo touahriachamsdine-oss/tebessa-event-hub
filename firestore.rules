@@ -38,12 +38,24 @@ service cloud.firestore {
       return userData.role == 'FacultyViceHeadmaster' && userData.faculty == faculty;
     }
 
+    function isCollegeHeadmaster() {
+      let userData = getUserData(request.auth.uid);
+      return userData.role == 'CollegeHeadmaster';
+    }
+
+    function isCollegeViceHeadmaster() {
+      let userData = getUserData(request.auth.uid);
+      return userData.role == 'CollegeViceHeadmaster';
+    }
+
     // USERS
     // Users can read/write their own profile, but cannot change their role.
-    // Admins can read/write any user profile, including changing their role.
-    // Headmasters can view users in their faculty.
+    // Admins and College Headmasters can read/write any user profile, including changing their role.
+    // Faculty Headmasters can view users in their faculty.
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin() || isFacultyHeadmaster(getUserData(userId).faculty) || isFacultyViceHeadmaster(getUserData(userId).faculty);
+      allow read: if isOwner(userId) || isAdmin() || isCollegeHeadmaster() || isCollegeViceHeadmaster() || isFacultyHeadmaster(getUserData(userId).faculty) || isFacultyViceHeadmaster(getUserData(userId).faculty);
+      // Listing users is restricted. Admins & College Headmasters can list all. Headmasters can list users of their faculty.
+      allow list: if isAdmin() || isCollegeHeadmaster() || isCollegeViceHeadmaster() || (isFacultyHeadmaster(request.query.faculty) || isFacultyViceHeadmaster(request.query.faculty));
       // Allow create for any signed-in user creating their own doc.
       allow create: if isOwner(userId);
       // Allow user to update their own doc, BUT NOT their role.

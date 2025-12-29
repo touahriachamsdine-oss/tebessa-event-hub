@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -40,7 +41,9 @@
             "Admin",
             "DepartmentChief",
             "FacultyHeadmaster",
-            "FacultyViceHeadmaster"
+            "FacultyViceHeadmaster",
+            "CollegeHeadmaster",
+            "CollegeViceHeadmaster"
           ]
         },
         "startupAffiliation": {

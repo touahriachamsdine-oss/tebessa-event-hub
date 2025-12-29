@@ -1,4 +1,5 @@
 
+
 export enum UserRole {
   STUDENT = "Student",
   TEACHER = "Teacher",
@@ -7,6 +8,7 @@ export enum UserRole {
   ORGANIZER = "Organizer",
   ENTERPRISE = "Enterprise",
   ADMIN = "Admin",
+  DEPARTMENT_CHIEF = "DepartmentChief",
 }
 
 export interface AppUser {
@@ -17,6 +19,7 @@ export interface AppUser {
   password?: string; 
   role: UserRole;
   faculty?: string;
+  department?: string; // New field for Department Chief
   academicYear?: 'first' | 'second' | 'third';
   dob?: string;
   pob?: string;
@@ -30,6 +33,14 @@ export interface AppUser {
   isMuted?: boolean;
 }
 
+export type ProjectType = 'classic' | 'startup';
+
+export interface ChangeLogEntry {
+  userId: string;
+  timestamp: string; // ISO Date string
+  changes: Record<string, { from: any; to: any }>;
+}
+
 export interface Startup {
   id: string;
   name: string;
@@ -39,7 +50,10 @@ export interface Startup {
   status: 'pending_approval' | 'approved' | 'rejected';
   submittedAt: string; // ISO string, but from server might be Timestamp
   studentIds: string[];
-  teacherIds: string[];
+  teacherIds: string[]; // "Responsible Profs"
+  department: string;
+  projectType: ProjectType;
+  changeLog?: ChangeLogEntry[];
 }
 
 export type AttendanceStatus = 'checked_in' | 'checked_out';

@@ -1,5 +1,6 @@
 
-import type { Startup } from '@/types';
+
+import type { Startup, ChangeLogEntry } from '@/types';
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, serverTimestamp, query, where } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
 import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
@@ -12,6 +13,10 @@ type StartupCreationData = {
     photoUrls?: { value: string }[];
     founderName: string;
     founderEmail: string;
+    department: string;
+    projectType: 'classic' | 'startup';
+    studentIds: string[];
+    teacherIds: string[];
 };
 
 export const getStartups = async (): Promise<Startup[]> => {
@@ -50,18 +55,42 @@ export const addStartup = async (startupData: StartupCreationData): Promise<Star
         photoUrls: (startupData.photoUrls || []).map(p => p.value).filter(Boolean),
         status: 'pending_approval' as const,
         submittedAt: serverTimestamp(),
-        studentIds: [startupData.founderEmail],
-        teacherIds: [],
+        studentIds: startupData.studentIds,
+        teacherIds: startupData.teacherIds,
+        department: startupData.department,
+        projectType: startupData.projectType,
+        changeLog: [],
     };
 
     const docRef = await addDocumentNonBlocking(collection(firestore, 'startups'), newStartup);
     return { id: docRef.id, ...newStartup, submittedAt: new Date().toISOString() };
 };
 
-export const updateStartup = async (startupId: string, updatedDetails: Partial<Startup>): Promise<Startup> => {
+export const updateStartup = async (startupId: string, updatedDetails: Partial<Startup>, userId: string): Promise<Startup> => {
     const startupRef = doc(firestore, 'startups', startupId);
-    await updateDocumentNonBlocking(startupRef, updatedDetails);
-    // Return the updated object by merging details
-    const existing = await getStartupById(startupId);
-    return { ...existing!, ...updatedDetails };
+    
+    const originalDoc = await getDoc(startupRef);
+    const originalData = originalDoc.data() as Startup;
+
+    const changeLogEntry: ChangeLogEntry = {
+        userId,
+        timestamp: new Date().toISOString(),
+        changes: {}
+    };
+
+    for (const key in updatedDetails) {
+        const typedKey = key as keyof Startup;
+        if (originalData[typedKey] !== updatedDetails[typedKey]) {
+            changeLogEntry.changes[typedKey] = {
+                from: originalData[typedKey],
+                to: updatedDetails[typedKey]
+            };
+        }
+    }
+    
+    const newChangeLog = [...(originalData.changeLog || []), changeLogEntry];
+
+    await updateDocumentNonBlocking(startupRef, { ...updatedDetails, changeLog: newChangeLog });
+
+    return { ...originalData, ...updatedDetails, id: startupId, changeLog: newChangeLog };
 };

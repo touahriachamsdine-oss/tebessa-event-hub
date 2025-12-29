@@ -1,4 +1,5 @@
 
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -13,11 +14,19 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
     
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
     function isAdmin() {
-      // Check for the existence of an admin document for the user.
-      // This is more secure than checking a role field on the user document itself during rule evaluation.
+      let userData = getUserData(request.auth.uid);
       return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'Admin';
+             userData.role == 'Admin';
+    }
+
+    function isDepartmentChief(department) {
+      let userData = getUserData(request.auth.uid);
+      return userData.role == 'DepartmentChief' && userData.department == department;
     }
 
     // USERS
@@ -52,19 +61,20 @@ service cloud.firestore {
     }
 
     // STARTUPS
-    // Anyone can read startup information.
-    // Any signed-in user can create a startup submission.
-    // Only Admins can update a startup's status (approve/reject).
-    // The founder of the startup can update its details (description, website, etc).
     match /startups/{startupId} {
       allow get, list: if true;
+      // Any signed-in user can create a startup submission for their department.
       allow create: if isSignedIn();
-      allow update: if isAdmin() || (
+      // Admin can update anything.
+      // Department Chief can update startups in their department.
+      // Founder/lead teacher can update details but not status or department.
+      allow update: if isAdmin() || isDepartmentChief(request.resource.data.department) || (
         isSignedIn() &&
         (request.auth.uid == resource.data.studentIds[0] || resource.data.teacherIds[0] == request.auth.uid) && // isFounder or lead teacher
-        request.resource.data.status == resource.data.status // Founder cannot change status
+        request.resource.data.status == resource.data.status && // Cannot change status
+        request.resource.data.department == resource.data.department // Cannot change department
       );
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() || isDepartmentChief(resource.data.department);
     }
     
     // CONTRACTS
@@ -115,5 +125,3 @@ service cloud.firestore {
     }
   }
 }
-
-    

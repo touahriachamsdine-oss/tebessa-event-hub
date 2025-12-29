@@ -1,4 +1,5 @@
 
+
 import { z } from "zod";
 import { UserRole } from "@/types";
 import { FACULTY_OPTIONS } from "@/constants";
@@ -20,6 +21,7 @@ export const registerSchema = z.object({
   phoneNumber: z.string().min(10, { message: "Phone number must be at least 10 digits." }).regex(/^\+?[0-9\s-()]*$/, "Invalid phone number format."),
   role: z.nativeEnum(UserRole, { errorMap: () => ({ message: "Please select a role."}) }),
   faculty: z.string().optional(),
+  department: z.string().optional(),
   startupAffiliation: z.string().optional(),
   registrationNumber: z.string().optional(),
   rank: z.string().optional(),
@@ -55,21 +57,29 @@ export const registerSchema = z.object({
     message: "Registration number is required for students.",
     path: ["registrationNumber"],
 }).refine(data => {
-    if (data.role === UserRole.TEACHER) {
+    if (data.role === UserRole.TEACHER || data.role === UserRole.DEPARTMENT_CHIEF) {
         return !!data.rank && data.rank.length > 0;
     }
     return true;
 }, {
-    message: "Rank is required for teachers.",
+    message: "Rank is required for this role.",
     path: ["rank"],
 }).refine(data => {
-    if (data.role === UserRole.TEACHER) {
+    if (data.role === UserRole.TEACHER || data.role === UserRole.DEPARTMENT_CHIEF) {
         return !!data.specialization && data.specialization.length > 0;
     }
     return true;
 }, {
-    message: "Specialization is required for teachers.",
+    message: "Specialization is required for this role.",
     path: ["specialization"],
+}).refine(data => {
+    if (data.role === UserRole.DEPARTMENT_CHIEF) {
+        return !!data.department && data.department.length > 0;
+    }
+    return true;
+}, {
+    message: "Department is required for Department Chiefs.",
+    path: ["department"],
 }).refine(data => {
     if (data.role === UserRole.STUDENT) {
         return !!data.academicYear;

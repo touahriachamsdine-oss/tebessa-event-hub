@@ -1,4 +1,5 @@
 
+
 {
   "appName": "Incubateur de l'Université de Tébessa",
   "appNameShort": "Incubateur Univ-Tébessa",
@@ -73,9 +74,9 @@
   "admin.quickStats.totalCheckIns.change": "Pour tous les événements",
   "admin.analytics.backToAdmin": "Retour au panneau d'administration",
   "admin.analytics.title": "Hub d'analyse",
-  "admin.analytics.description": "Affichez les métriques de participation, les tendances de présence et générez des rapports. (Données illustratives)",
+  "admin.analytics.description": "Affichez les métriques de participation, les tendances de présence et générez des rapports.",
   "admin.analytics.totalUsers": "Total des utilisateurs",
-  "admin.analytics.totalUsersChange": "+10% par rapport au mois dernier",
+  "admin.analytics.totalUsersChange": "Tous les utilisateurs enregistrés",
   "admin.analytics.activeEvents": "Événements actifs",
   "admin.analytics.activeEventsChange": "+2 par rapport au mois dernier",
   "admin.analytics.overallAttendanceRate": "Taux de présence global",
@@ -290,6 +291,7 @@
   "registerForm.userRoles.alumni": "Ancien étudiant",
   "registerForm.userRoles.organizer": "Organisateur d'événements",
   "registerForm.userRoles.enterprise": "Entreprise",
+  "registerForm.userRoles.departmentchief": "Chef de département",
   "auth.alreadyHaveAccount": "Vous avez déjà un compte?",
   "auth.signInLink": "Se connecter",
   "loginForm.title": "Ravi de vous revoir!",
@@ -420,7 +422,7 @@
   "admin.users.status.pending": "En attente d'approbation",
   "admin.users.status.disabled": "Désactivé",
   "admin.users.statusText.active": "Actif",
-  "admin.users.statusText.pending_approval": "En attente",
+  "admin.users.statusText.pending_approval": "En attente d'approbation",
   "admin.users.statusText.disabled": "Désactivé",
   "admin.users.noUsersYet": "Aucun utilisateur trouvé.",
   "admin.users.noUsersMatch": "Aucun utilisateur ne correspond à vos critères de recherche.",
@@ -697,5 +699,9 @@
   "registerForm.label.dob": "Date de naissance",
   "registerForm.label.pob": "Lieu de naissance",
   "registerForm.placeholder.pob": "Entrez votre ville de naissance",
-  "registerForm.description.alumni": "Sélectionnez ce rôle si vous êtes un ancien étudiant de l'université."
+  "registerForm.description.alumni": "Sélectionnez ce rôle si vous êtes un ancien étudiant de l'université.",
+  "admin.analytics.totalStartups": "Total des startups",
+  "admin.analytics.totalStartupsDesc": "Tous les projets enregistrés",
+  "registerForm.label.department": "Département",
+  "registerForm.placeholder.department": "Entrez le nom de votre département"
 }

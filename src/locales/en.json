@@ -1,4 +1,5 @@
 
+
 {
   "appName": "Tebessa University Incubator",
   "appNameShort": "Tebessa Uni. Incubator",
@@ -290,6 +291,7 @@
   "registerForm.userRoles.alumni": "Alumni",
   "registerForm.userRoles.organizer": "Event Organizer",
   "registerForm.userRoles.enterprise": "Enterprise",
+  "registerForm.userRoles.departmentchief": "Department Chief",
   "auth.alreadyHaveAccount": "Already have an account?",
   "auth.signInLink": "Sign in",
   "loginForm.title": "Welcome Back!",
@@ -699,5 +701,7 @@
   "registerForm.placeholder.pob": "Enter your city of birth",
   "registerForm.description.alumni": "Select this role if you are a former student of the university.",
   "admin.analytics.totalStartups": "Total Startups",
-  "admin.analytics.totalStartupsDesc": "All registered projects"
+  "admin.analytics.totalStartupsDesc": "All registered projects",
+  "registerForm.label.department": "Department",
+  "registerForm.placeholder.department": "Enter your department name"
 }

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,6 +58,7 @@ export default function RegisterForm() {
       phoneNumber: "",
       role: undefined, 
       faculty: "",
+      department: "",
       startupAffiliation: "",
       registrationNumber: "",
       rank: "",
@@ -109,6 +111,7 @@ export default function RegisterForm() {
         email: user.email!,
         role: values.role,
         faculty: values.faculty,
+        department: values.department,
         startupAffiliation: finalStartupAffiliationName,
         startupId: startupIdToAffiliate,
         registrationNumber: values.registrationNumber,
@@ -323,7 +326,7 @@ export default function RegisterForm() {
                 </FormItem>
               )}
             />
-             {selectedRole && selectedRole !== UserRole.ENTERPRISE && (
+             {(selectedRole && selectedRole !== UserRole.ENTERPRISE) && (
               <FormField
                 control={form.control}
                 name="faculty"
@@ -348,6 +351,22 @@ export default function RegisterForm() {
                   </FormItem>
                 )}
               />
+            )}
+
+            {selectedRole === UserRole.DEPARTMENT_CHIEF && (
+                 <FormField
+                    control={form.control}
+                    name="department"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>{t('registerForm.label.department')}</FormLabel>
+                        <FormControl>
+                          <Input placeholder={t('registerForm.placeholder.department')} {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
             )}
 
             {selectedRole === UserRole.STUDENT && (
@@ -418,7 +437,7 @@ export default function RegisterForm() {
                 </>
             )}
 
-            {selectedRole === UserRole.TEACHER && (
+            {(selectedRole === UserRole.TEACHER || selectedRole === UserRole.DEPARTMENT_CHIEF) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                   control={form.control}

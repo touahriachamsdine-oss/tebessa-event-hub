@@ -1,4 +1,5 @@
 
+
 import { z } from "zod";
 
 export const startupProfileSchema = z.object({
@@ -20,6 +21,10 @@ export const startupSubmissionSchema = z.object({
       value: z.string().url({ message: "Each photo URL must be a valid URL." })
     })
   ).max(5, "You can add a maximum of 5 photos.").optional(),
+  department: z.string().min(1, "Department is required."),
+  projectType: z.enum(['classic', 'startup'], { required_error: "Project type is required." }),
+  studentIds: z.array(z.string().email()).min(1, "At least one student email is required."),
+  teacherIds: z.array(z.string().email()).min(1, "At least one professor email is required."),
 });
 
 export type StartupSubmissionFormData = z.infer<typeof startupSubmissionSchema>;

@@ -1,5 +1,4 @@
 
-
 {
   "appName": "Tebessa University Incubator",
   "appNameShort": "Tebessa Uni. Incubator",
@@ -703,5 +702,14 @@
   "admin.analytics.totalStartups": "Total Startups",
   "admin.analytics.totalStartupsDesc": "All registered projects",
   "registerForm.label.department": "Department",
-  "registerForm.placeholder.department": "Enter your department name"
+  "registerForm.placeholder.department": "Enter your department name",
+  "eventDetail.register": "Register",
+  "eventDetail.unregister": "Unregister",
+  "eventDetail.registered": "You are registered for this event.",
+  "eventDetail.loginToRegister": "Login to Register",
+  "eventDetail.capacity.title": "Attendance",
+  "eventDetail.capacity.spotsLeft": "spots left",
+  "eventDetail.capacity.full": "Event is full",
+  "eventDetail.materials.title": "Event Materials",
+  "eventDetail.materials.download": "Download Materials"
 }

@@ -1,5 +1,4 @@
 
-
 {
   "appName": "Incubateur de l'Université de Tébessa",
   "appNameShort": "Incubateur Univ-Tébessa",
@@ -74,7 +73,7 @@
   "admin.quickStats.totalCheckIns.change": "Pour tous les événements",
   "admin.analytics.backToAdmin": "Retour au panneau d'administration",
   "admin.analytics.title": "Hub d'analyse",
-  "admin.analytics.description": "Affichez les métriques de participation, les tendances de présence et générez des rapports.",
+  "admin.analytics.description": "View participation metrics, attendance trends, and generate reports.",
   "admin.analytics.totalUsers": "Total des utilisateurs",
   "admin.analytics.totalUsersChange": "Tous les utilisateurs enregistrés",
   "admin.analytics.activeEvents": "Événements actifs",
@@ -703,5 +702,14 @@
   "admin.analytics.totalStartups": "Total des startups",
   "admin.analytics.totalStartupsDesc": "Tous les projets enregistrés",
   "registerForm.label.department": "Département",
-  "registerForm.placeholder.department": "Entrez le nom de votre département"
+  "registerForm.placeholder.department": "Entrez le nom de votre département",
+  "eventDetail.register": "S'inscrire",
+  "eventDetail.unregister": "Se désinscrire",
+  "eventDetail.registered": "Vous êtes inscrit à cet événement.",
+  "eventDetail.loginToRegister": "Connectez-vous pour vous inscrire",
+  "eventDetail.capacity.title": "Participation",
+  "eventDetail.capacity.spotsLeft": "places restantes",
+  "eventDetail.capacity.full": "L'événement est complet",
+  "eventDetail.materials.title": "Matériel de l'événement",
+  "eventDetail.materials.download": "Télécharger le matériel"
 }

@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
 import { doc, collection, where, query } from "firebase/firestore";
 import type { Registration } from "@/types";
+import { addRegistration, removeRegistration } from '@/data/registrations';
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -29,6 +30,7 @@ export default function EventDetailPage() {
   
   const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
   const [isRegistered, setIsRegistered] = useState(false);
+  const [isRegistrationLoading, setIsRegistrationLoading] = useState(false);
 
   const eventDocRef = useMemoFirebase(() => {
     if (!firestore || !eventId) return null;
@@ -46,7 +48,9 @@ export default function EventDetailPage() {
   useEffect(() => {
     const userStr = localStorage.getItem('loggedInUser');
     if (userStr) {
-      setCurrentUser(JSON.parse(userStr));
+      // In a real app, we might need to fetch the full user object
+      const parsedUser = JSON.parse(userStr);
+      setCurrentUser(parsedUser);
     }
   }, []);
 
@@ -56,20 +60,31 @@ export default function EventDetailPage() {
     }
   }, [registrations, currentUser]);
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!currentUser || !event) return;
-    // In a real app, you would use `addDoc` to create a registration document in Firestore.
-    // This is simulated in mock data.
-    toast({ title: "Registration Successful", description: `You are now registered for "${event.title}".` });
-    setIsRegistered(true);
+    setIsRegistrationLoading(true);
+    try {
+      await addRegistration(currentUser.email, event);
+      toast({ title: "Registration Successful", description: `You are now registered for "${event.title}".` });
+      // The useCollection hook will automatically update the UI
+    } catch(e) {
+      toast({ title: "Registration Failed", description: "An error occurred.", variant: "destructive" });
+    } finally {
+      setIsRegistrationLoading(false);
+    }
   };
 
-  const handleUnregister = () => {
+  const handleUnregister = async () => {
     if (!currentUser || !event) return;
-    // In a real app, you would query for the registration document and delete it.
-    // This is simulated in mock data.
-    toast({ title: "Unregistered", description: `You are no longer registered for "${event.title}".` });
-    setIsRegistered(false);
+    setIsRegistrationLoading(true);
+    try {
+      await removeRegistration(currentUser.email, event.id);
+      toast({ title: "Unregistered", description: `You are no longer registered for "${event.title}".` });
+    } catch(e) {
+      toast({ title: "Unregistration Failed", description: "An error occurred.", variant: "destructive" });
+    } finally {
+       setIsRegistrationLoading(false);
+    }
   };
   
   const formatTimeToAMPM = (timeStr: string | undefined): string => {
@@ -105,6 +120,7 @@ export default function EventDetailPage() {
   const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
   
   const spotsLeft = (event.capacity && registrations) ? event.capacity - registrations.length : null;
+  const isFull = spotsLeft !== null && spotsLeft <= 0;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -204,10 +220,16 @@ export default function EventDetailPage() {
             isRegistered ? (
               <div className="flex flex-col items-center gap-2">
                 <p className="text-green-600 flex items-center gap-2"><CheckCircle className="h-5 w-5"/> {t('eventDetail.registered')}</p>
-                <Button variant="outline" onClick={handleUnregister} className="w-full sm:w-auto">{t('eventDetail.unregister')}</Button>
+                <Button variant="outline" onClick={handleUnregister} disabled={isRegistrationLoading} className="w-full sm:w-auto">
+                    {isRegistrationLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                    {t('eventDetail.unregister')}
+                </Button>
               </div>
             ) : (
-              <Button onClick={handleRegister} className="w-full sm:w-auto">{t('eventDetail.register')}</Button>
+              <Button onClick={handleRegister} disabled={isRegistrationLoading || isFull} className="w-full sm:w-auto">
+                 {isRegistrationLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                 {isFull ? t('eventDetail.capacity.full') : t('eventDetail.register')}
+              </Button>
             )
           ) : (
             <Button asChild>

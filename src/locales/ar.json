@@ -699,5 +699,16 @@
   "registerForm.placeholder.pob": "أدخل مدينة ميلادك",
   "registerForm.description.alumni": "اختر هذا الدور إذا كنت طالبًا سابقًا في الجامعة.",
   "admin.analytics.totalStartups": "إجمالي الشركات الناشئة",
-  "admin.analytics.totalStartupsDesc": "جميع المشاريع المسجلة"
+  "admin.analytics.totalStartupsDesc": "جميع المشاريع المسجلة",
+  "registerForm.label.department": "القسم",
+  "registerForm.placeholder.department": "أدخل اسم القسم الخاص بك",
+  "eventDetail.register": "تسجيل",
+  "eventDetail.unregister": "إلغاء التسجيل",
+  "eventDetail.registered": "أنت مسجل في هذا الحدث.",
+  "eventDetail.loginToRegister": "تسجيل الدخول للتسجيل",
+  "eventDetail.capacity.title": "الحضور",
+  "eventDetail.capacity.spotsLeft": "مقاعد متبقية",
+  "eventDetail.capacity.full": "الحدث مكتمل",
+  "eventDetail.materials.title": "مواد الحدث",
+  "eventDetail.materials.download": "تنزيل المواد"
 }

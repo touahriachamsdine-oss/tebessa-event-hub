@@ -2,72 +2,80 @@
 import type { Registration } from '@/types';
 import { addNotification } from './notifications';
 import type { Event } from '@/types/event';
+import { collection, query, where, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
+import { addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { serverTimestamp } from 'firebase/firestore';
 
-const REGISTRATIONS_STORAGE_KEY = 'demoRegistrations';
-
-export const getRegistrations = (): Registration[] => {
-    if (typeof window === 'undefined') return [];
-    try {
-        const stored = localStorage.getItem(REGISTRATIONS_STORAGE_KEY);
-        return stored ? JSON.parse(stored) : [];
-    } catch (error) {
-        console.error("Failed to parse registrations from localStorage:", error);
-        return [];
-    }
+export const getRegistrations = async (): Promise<Registration[]> => {
+    const querySnapshot = await getDocs(collection(firestore, "registrations"));
+    const registrations: Registration[] = [];
+    querySnapshot.forEach((doc) => {
+        registrations.push({ id: doc.id, ...doc.data() } as Registration);
+    });
+    return registrations;
 };
 
-export const saveRegistrations = (registrations: Registration[]): void => {
-    if (typeof window !== 'undefined') {
-        localStorage.setItem(REGISTRATIONS_STORAGE_KEY, JSON.stringify(registrations));
-        window.dispatchEvent(new CustomEvent('registrationsUpdated'));
-    }
-};
-
-export const addRegistration = (userId: string, event: Event): Registration | undefined => {
+export const addRegistration = async (userId: string, event: Event): Promise<Registration | undefined> => {
     if (!userId) return undefined;
-    const registrations = getRegistrations();
-    const existingRegistration = registrations.find(r => r.userId === userId && r.eventId === event.id);
+    
+    const registrationsRef = collection(firestore, 'registrations');
+    const q = query(registrationsRef, where("userId", "==", userId), where("eventId", "==", event.id));
+    const querySnapshot = await getDocs(q);
 
-    if (existingRegistration) {
+    if (!querySnapshot.empty) {
         console.warn(`User ${userId} is already registered for event ${event.id}.`);
-        return existingRegistration;
+        return { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() } as Registration;
     }
 
-    const newRegistration: Registration = {
-        id: String(Date.now()),
+    const newRegistrationData = {
         userId,
         eventId: event.id,
-        createdAt: new Date().toISOString(),
+        createdAt: serverTimestamp(),
     };
-    saveRegistrations([...registrations, newRegistration]);
+
+    const docRef = await addDocumentNonBlocking(registrationsRef, newRegistrationData);
     
     // Add a notification for the user
     addNotification(userId, `You have successfully registered for "${event.title}".`, `/events/${event.id}`);
 
-    return newRegistration;
+    return { id: docRef.id, ...newRegistrationData, createdAt: new Date().toISOString() };
 };
 
-export const removeRegistration = (userId: string, eventId: string): boolean => {
+export const removeRegistration = async (userId: string, eventId: string): Promise<boolean> => {
     if (!userId) return false;
-    let registrations = getRegistrations();
-    const initialLength = registrations.length;
-    registrations = registrations.filter(r => !(r.userId === userId && r.eventId === eventId));
     
-    if (registrations.length < initialLength) {
-        saveRegistrations(registrations);
-        return true;
+    const registrationsRef = collection(firestore, 'registrations');
+    const q = query(registrationsRef, where("userId", "==", userId), where("eventId", "==", eventId));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        console.warn(`No registration found for user ${userId} and event ${eventId}.`);
+        return false;
     }
-    return false;
+    
+    const docToDelete = querySnapshot.docs[0];
+    deleteDocumentNonBlocking(doc(firestore, 'registrations', docToDelete.id));
+
+    return true;
 };
 
-export const isUserRegistered = (userId: string | null | undefined, eventId: string): boolean => {
+export const isUserRegistered = async (userId: string | null | undefined, eventId: string): Promise<boolean> => {
     if (!userId) return false;
-    const registrations = getRegistrations();
-    return registrations.some(r => r.userId === userId && r.eventId === eventId);
+    const registrationsRef = collection(firestore, 'registrations');
+    const q = query(registrationsRef, where("userId", "==", userId), where("eventId", "==", eventId));
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty;
 };
 
-export const getRegistrationsForUser = (userId: string): Registration[] => {
+export const getRegistrationsForUser = async (userId: string): Promise<Registration[]> => {
     if (!userId) return [];
-    const registrations = getRegistrations();
-    return registrations.filter(r => r.userId === userId);
+    const registrationsRef = collection(firestore, 'registrations');
+    const q = query(registrationsRef, where("userId", "==", userId));
+    const querySnapshot = await getDocs(q);
+    const registrations: Registration[] = [];
+    querySnapshot.forEach((doc) => {
+        registrations.push({ id: doc.id, ...doc.data() } as Registration);
+    });
+    return registrations;
 }

@@ -199,6 +199,32 @@
         }
       },
       "required": ["id", "startupId", "invitedEmail", "roleToInvite", "status"]
+    },
+    "Registration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Registration",
+      "description": "Represents a user's registration for an event.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the registration."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who registered."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "The ID of the event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the registration was created."
+        }
+      },
+      "required": ["id", "userId", "eventId", "createdAt"]
     }
   },
   "auth": {
@@ -303,6 +329,14 @@
               "description": "The unique identifier for the invitation."
             }
           ]
+        }
+      },
+      {
+        "path": "/registrations/{registrationId}",
+        "definition": {
+          "entityName": "Registration",
+          "schema": { "$ref": "#/backend/entities/Registration" },
+          "description": "Stores user registrations for events."
         }
       }
     ],

@@ -18,9 +18,9 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      let userData = getUserData(request.auth.uid);
+      // Check for existence and role property to prevent errors on non-existent docs
       return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             userData.role == 'Admin';
+             getUserData(request.auth.uid).role == 'Admin';
     }
 
     function isDepartmentChief(department) {
@@ -37,8 +37,7 @@ service cloud.firestore {
       let userData = getUserData(request.auth.uid);
       return userData.role == 'FacultyViceHeadmaster' && userData.faculty == faculty;
     }
-
-    function isCollegeHeadmaster() {
+     function isCollegeHeadmaster() {
       let userData = getUserData(request.auth.uid);
       return userData.role == 'CollegeHeadmaster';
     }
@@ -70,6 +69,17 @@ service cloud.firestore {
     match /events/{eventId} {
       allow get, list: if true;
       allow create, update, delete: if isAdmin();
+    }
+
+    // REGISTRATIONS
+    // Users can create/delete their own registration.
+    // Anyone can list registrations for an event (to see attendee count).
+    match /registrations/{registrationId} {
+        allow list: if true;
+        allow get: if isSignedIn();
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+        allow update: if isAdmin(); // Only admins can modify registrations
     }
 
     // ATTENDANCES

@@ -122,7 +122,7 @@ export default function Header() {
   const navItems = [
     { href: "/", labelKey: "home" },
     { href: "/events", labelKey: "events" },
-    { href: "/startups/submit", labelKey: "submitStartup", icon: Rocket, requiresAuth: true, roles: [UserRole.STUDENT, UserRole.TEACHER, UserRole.ALUMNI] },
+    { href: "/startups/submit", labelKey: "submitStartup", icon: Rocket, requiresAuth: true, roles: [UserRole.TEACHER] },
     { href: "/connect", labelKey: "connect.navLink", icon: Handshake },
     { href: "/chat", labelKey: "chat.navLink", icon: MessageSquare, requiresAuth: true },
     { href: "/scan", labelKey: "scanQr", icon: QrCode },

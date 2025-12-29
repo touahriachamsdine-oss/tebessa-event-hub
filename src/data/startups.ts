@@ -11,8 +11,6 @@ type StartupCreationData = {
     description: string;
     website?: string;
     photoUrls?: { value: string }[];
-    founderName: string;
-    founderEmail: string;
     department: string;
     projectType: 'classic' | 'startup';
     studentIds: string[];

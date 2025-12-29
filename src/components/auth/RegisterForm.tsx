@@ -309,7 +309,7 @@ export default function RegisterForm() {
                     </FormControl>
                     <SelectContent>
                       {Object.values(UserRole)
-                        .filter(role => role !== UserRole.ADMIN) 
+                        .filter(role => ![UserRole.ADMIN, UserRole.FACULTY_HEADMASTER, UserRole.FACULTY_VICE_HEADMASTER].includes(role)) 
                         .map((role) => (
                         <SelectItem key={role} value={role}>
                           {t(`registerForm.userRoles.${role.toLowerCase()}`)}

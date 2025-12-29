@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useMemo } from "react";
@@ -7,7 +8,7 @@ import Link from "next/link";
 import { BarChart as BarChartIcon, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, FileText, Search } from "lucide-react";
 import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, ResponsiveContainer, BarChart, LineChart, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useCollection } from "@/firebase";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
 import { collection } from 'firebase/firestore';
 import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';

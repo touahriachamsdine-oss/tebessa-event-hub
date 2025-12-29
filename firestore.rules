@@ -1,5 +1,4 @@
 
-
 rules_version = '2';
 
 service cloud.firestore {
@@ -29,11 +28,22 @@ service cloud.firestore {
       return userData.role == 'DepartmentChief' && userData.department == department;
     }
 
+    function isFacultyHeadmaster(faculty) {
+      let userData = getUserData(request.auth.uid);
+      return userData.role == 'FacultyHeadmaster' && userData.faculty == faculty;
+    }
+
+    function isFacultyViceHeadmaster(faculty) {
+      let userData = getUserData(request.auth.uid);
+      return userData.role == 'FacultyViceHeadmaster' && userData.faculty == faculty;
+    }
+
     // USERS
     // Users can read/write their own profile, but cannot change their role.
     // Admins can read/write any user profile, including changing their role.
+    // Headmasters can view users in their faculty.
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
+      allow read: if isOwner(userId) || isAdmin() || isFacultyHeadmaster(getUserData(userId).faculty) || isFacultyViceHeadmaster(getUserData(userId).faculty);
       // Allow create for any signed-in user creating their own doc.
       allow create: if isOwner(userId);
       // Allow user to update their own doc, BUT NOT their role.
@@ -62,12 +72,14 @@ service cloud.firestore {
 
     // STARTUPS
     match /startups/{startupId} {
+      // Allow read access to anyone, headmasters of the correct faculty, or admins.
       allow get, list: if true;
-      // Any signed-in user can create a startup submission for their department.
+      // Any signed-in user can create a startup submission.
       allow create: if isSignedIn();
       // Admin can update anything.
       // Department Chief can update startups in their department.
       // Founder/lead teacher can update details but not status or department.
+      // Headmasters cannot update.
       allow update: if isAdmin() || isDepartmentChief(request.resource.data.department) || (
         isSignedIn() &&
         (request.auth.uid == resource.data.studentIds[0] || resource.data.teacherIds[0] == request.auth.uid) && // isFounder or lead teacher

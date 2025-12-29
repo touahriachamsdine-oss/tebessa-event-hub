@@ -9,6 +9,8 @@ export enum UserRole {
   ENTERPRISE = "Enterprise",
   ADMIN = "Admin",
   DEPARTMENT_CHIEF = "DepartmentChief",
+  FACULTY_HEADMASTER = "FacultyHeadmaster",
+  FACULTY_VICE_HEADMASTER = "FacultyViceHeadmaster",
 }
 
 export interface AppUser {

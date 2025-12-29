@@ -29,7 +29,19 @@
         },
         "role": {
           "type": "string",
-          "description": "User's role (e.g., Super Admin, Faculty Admin, Event Organizer, Student, Teacher)."
+          "description": "User's role.",
+          "enum": [
+            "Student",
+            "Teacher",
+            "LabStaff",
+            "Alumni",
+            "Organizer",
+            "Enterprise",
+            "Admin",
+            "DepartmentChief",
+            "FacultyHeadmaster",
+            "FacultyViceHeadmaster"
+          ]
         },
         "startupAffiliation": {
           "type": "string",
@@ -294,5 +306,3 @@
     "reasoning": "The Firestore data structure is designed to support the Tebessa Event Hub application, focusing on user authentication, event management, attendance tracking via QR codes, and an admin panel for analytics and user management. The structure prioritizes authorization independence, clarity, and scalability.\n\n**Users:** User data is stored in a dedicated collection `/users/{userId}`. This path-based ownership simplifies security rules, ensuring that only the user or admins can access/modify user-specific data.  Authorization Independence is achieved because user roles are directly part of the user document. No `get()` calls are needed to resolve a user's role during authorization.\n\n**Events:** Events are managed in `/events/{eventId}`. Event documents contain an `eventOrganizerId` which references the user who created the event. This allows to query events created by a specific user. All users can list all the events, so no specific QAP considerations are needed for the `events` collection itself.\n\n**Attendance:** Attendance records are stored in `/attendances/{attendanceId}`. Each document contains `userId` and `eventId`, referencing the user and event respectively. This allows efficient querying of attendance records by user or event.\n\n**Startups:** Startup information is stored in `/startups/{startupId}`.\n\n**Admin Roles:** Super Admin roles are managed via document existence in the `/roles_admin/{userId}` collection. This existence-based check simplifies admin role verification in security rules.\n\n**QAPs (Rules are not Filters):** The structure ensures secure listing operations by segregating data based on ownership and role. For example, listing events is generally open, but managing or creating them requires specific roles, easily enforced by checking the `eventOrganizerId` against the authenticated user's ID or verifying admin role existence in `/roles_admin/{userId}`.  Path-based ownership for user data (`/users/{userId}`) also guarantees that list operations against a specific user's data are automatically filtered by Firestore's security rules."
   }
 }
-
-    

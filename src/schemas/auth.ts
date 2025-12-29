@@ -41,7 +41,7 @@ export const registerSchema = z.object({
     message: "Enterprise Name must be at least 2 characters.",
     path: ["startupAffiliation"],
 }).refine((data) => {
-    if (data.role !== UserRole.ENTERPRISE) {
+    if (data.role && ![UserRole.ENTERPRISE, UserRole.ADMIN, UserRole.FACULTY_HEADMASTER, UserRole.FACULTY_VICE_HEADMASTER].includes(data.role)) {
         return !!data.faculty && data.faculty.length > 0 && FACULTY_OPTIONS.some(option => option.value === data.faculty);
     }
     return true;

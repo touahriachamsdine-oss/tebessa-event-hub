@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import React, { useState, useMemo, useEffect } from "react";
@@ -9,7 +8,7 @@ import Link from "next/link";
 import { BarChart as BarChartIcon, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, FileText, Search } from "lucide-react";
 import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, ResponsiveContainer, BarChart, LineChart, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useCollection, useUser, useMemoFirebase } from "@/firebase";
+import { useFirestore, useCollection, useUser } from "@/firebase";
 import { collection, query, where } from 'firebase/firestore';
 import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';
@@ -40,7 +39,7 @@ export default function AnalyticsHubPage() {
     }
   }, [authUser]);
 
-  const usersQuery = useMemoFirebase(() => {
+  const usersQuery = useMemo(() => {
     if (!firestore) return null;
     const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
     if (canViewAll) {
@@ -54,7 +53,7 @@ export default function AnalyticsHubPage() {
 
   const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersQuery);
 
-  const startupsQuery = useMemoFirebase(() => {
+  const startupsQuery = useMemo(() => {
     if (!firestore) return null;
     return collection(firestore, 'startups');
   }, [firestore]);

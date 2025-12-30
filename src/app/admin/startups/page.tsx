@@ -8,13 +8,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import type { Startup } from '@/types';
+import type { Startup, ProjectType } from '@/types';
 import { format, parseISO } from 'date-fns';
 import { ArrowLeft, Building, Search, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { collection, doc, updateDoc } from 'firebase/firestore';
 
 export default function StartupApprovalsPage() {
@@ -22,7 +22,7 @@ export default function StartupApprovalsPage() {
   const { toast } = useToast();
   const { t } = useTranslation();
 
-  const startupsCollectionRef = useMemoFirebase(() => {
+  const startupsCollectionRef = useMemo(() => {
     if (!firestore) return null;
     return collection(firestore, 'startups');
   }, [firestore]);
@@ -31,6 +31,7 @@ export default function StartupApprovalsPage() {
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<Startup['status'] | 'all'>('all');
+  const [filterProjectType, setFilterProjectType] = useState<ProjectType | 'all'>('all');
 
   const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
     if (!firestore) return;
@@ -57,6 +58,15 @@ export default function StartupApprovalsPage() {
     const { text, className } = statusMap[status] || { text: status, className: 'bg-gray-100 text-gray-700' };
     return <Badge variant="outline" className={className}>{text}</Badge>;
   };
+  
+  const getProjectTypeComponent = (projectType: ProjectType) => {
+    const typeMap = {
+      startup: { text: 'Startup', className: 'bg-blue-100 text-blue-700 dark:bg-blue-700/20 dark:text-blue-400 border-blue-500/50' },
+      classic: { text: 'Classic', className: 'bg-purple-100 text-purple-700 dark:bg-purple-700/20 dark:text-purple-400 border-purple-500/50' },
+    };
+     const { text, className } = typeMap[projectType] || { text: projectType, className: 'bg-gray-100 text-gray-700' };
+    return <Badge variant="outline" className={className}>{text}</Badge>;
+  }
 
   const filteredStartups = useMemo(() => {
     if (!startups) return [];
@@ -65,10 +75,11 @@ export default function StartupApprovalsPage() {
         const founderEmail = (startup.studentIds && startup.studentIds.length > 0) ? startup.studentIds[0] : '';
         const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) || founderEmail.toLowerCase().includes(searchTerm.toLowerCase());
         const statusMatch = filterStatus === 'all' || startup.status === filterStatus;
-        return searchMatch && statusMatch;
+        const projectTypeMatch = filterProjectType === 'all' || startup.projectType === filterProjectType;
+        return searchMatch && statusMatch && projectTypeMatch;
       })
       .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
-  }, [startups, searchTerm, filterStatus]);
+  }, [startups, searchTerm, filterStatus, filterProjectType]);
 
   if (isLoading) {
     return (
@@ -121,6 +132,16 @@ export default function StartupApprovalsPage() {
                 <SelectItem value="rejected">{t('admin.startups.status.rejected')}</SelectItem>
               </SelectContent>
             </Select>
+            <Select value={filterProjectType} onValueChange={(value) => setFilterProjectType(value as ProjectType | 'all')}>
+              <SelectTrigger className="w-full sm:w-[200px]">
+                <SelectValue placeholder="Filter by Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="startup">Startup</SelectItem>
+                <SelectItem value="classic">Classic</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </CardContent>
       </Card>
@@ -140,14 +161,17 @@ export default function StartupApprovalsPage() {
             ) : (
                 filteredStartups.map((startup) => (
                     <Card key={startup.id} className="shadow-lg animate-subtle-slide-in-up hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 ease-in-out">
-                       <CardHeader className="flex flex-row justify-between items-start">
+                       <CardHeader className="flex flex-col sm:flex-row justify-between items-start gap-2">
                           <div>
-                            <CardTitle>{startup.name}</CardTitle>
+                            <CardTitle className="flex items-center gap-3">{startup.name} {getProjectTypeComponent(startup.projectType)}</CardTitle>
                             <CardDescription>
                               {t('admin.startups.modal.founder')}: {startup.studentIds[0]}
                             </CardDescription>
                             <CardDescription>
                                {t('admin.startups.modal.submitted')}: {format(parseISO(startup.submittedAt), "MMMM d, yyyy 'at' HH:mm")}
+                            </CardDescription>
+                             <CardDescription>
+                               Department: {startup.department}
                             </CardDescription>
                           </div>
                           {getStatusComponent(startup.status)}

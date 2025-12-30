@@ -58,6 +58,12 @@ const nextConfig: NextConfig = {
         hostname: 't4.ftcdn.net', // Adobe Stock CDN
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },

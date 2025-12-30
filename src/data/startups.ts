@@ -1,5 +1,4 @@
 
-
 import type { Startup, ChangeLogEntry } from '@/types';
 import { collection, getDocs, doc, getDoc, addDoc, updateDoc, serverTimestamp, query, where } from 'firebase/firestore';
 import { firestore } from '@/firebase/config';
@@ -91,4 +90,18 @@ export const updateStartup = async (startupId: string, updatedDetails: Partial<S
     await updateDocumentNonBlocking(startupRef, { ...updatedDetails, changeLog: newChangeLog });
 
     return { ...originalData, ...updatedDetails, id: startupId, changeLog: newChangeLog };
+};
+
+// This function was missing its export.
+export const saveStartups = async (updatedStartups: Startup[]): Promise<void> => {
+  // This is inefficient for Firestore. Prefer updating docs individually.
+  // This function can be kept for bulk operations if necessary, but with caution.
+  console.warn("saveStartups is a potentially inefficient operation. Update documents individually where possible.");
+  const batch = [];
+  for (const startup of updatedStartups) {
+    const startupRef = doc(firestore, 'startups', startup.id);
+    batch.push(updateDoc(startupRef, { ...startup }));
+  }
+  await Promise.all(batch);
+  window.dispatchEvent(new CustomEvent('startupsUpdated'));
 };

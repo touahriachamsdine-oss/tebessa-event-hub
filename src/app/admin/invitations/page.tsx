@@ -14,11 +14,13 @@ import { format, parseISO } from 'date-fns';
 import { ArrowLeft, UserPlus, Mail, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Badge } from '@/components/ui/badge';
-import { getStartupById, getStartups, saveStartups } from '@/data/startups';
+import { getStartupById, getStartups, updateStartup } from '@/data/startups';
+import type { AppUser } from '@/types';
 
 export default function TeamInvitationsPage() {
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
 
   const { toast } = useToast();
   const { t } = useTranslation();
@@ -29,6 +31,13 @@ export default function TeamInvitationsPage() {
     setInvitations(fetchedInvitations.filter(inv => inv.status === 'pending_admin_approval'));
     setIsLoading(false);
   };
+  
+  useEffect(() => {
+    const userStr = localStorage.getItem('loggedInUser');
+    if (userStr) {
+      setCurrentUser(JSON.parse(userStr));
+    }
+  }, []);
 
   useEffect(() => {
     loadInvitations();
@@ -41,43 +50,35 @@ export default function TeamInvitationsPage() {
 
   const handleStatusChange = async (invitationId: string, newStatus: 'approved' | 'rejected') => {
     const invitation = invitations.find(inv => inv.id === invitationId);
-    if (!invitation) return;
+    if (!invitation || !currentUser) return;
 
     if (newStatus === 'approved') {
-        const startups = await getStartups();
-        const startupIndex = startups.findIndex(s => s.id === invitation.startupId);
-        if (startupIndex === -1) {
+        const startup = await getStartupById(invitation.startupId);
+        if (!startup) {
             toast({ title: "Error", description: "Startup not found.", variant: "destructive" });
             return;
         }
 
-        const startup = startups[startupIndex];
         const isStudent = invitation.roleToInvite === UserRole.STUDENT;
+        const targetArray = isStudent ? startup.studentIds : startup.teacherIds;
+        const maxLimit = isStudent ? 6 : 3;
 
-        if (isStudent && startup.studentIds.length >= 6) {
-            toast({ title: "Team Full", description: "This startup already has the maximum number of students (6).", variant: "destructive" });
+        if (targetArray.length >= maxLimit) {
+            toast({ title: "Team Full", description: `This startup already has the maximum number of ${isStudent ? 'students' : 'teachers'}.`, variant: "destructive" });
             return;
         }
 
-        if (!isStudent && startup.teacherIds.length >= 3) {
-            toast({ title: "Team Full", description: "This startup already has the maximum number of teachers (3).", variant: "destructive" });
-            return;
-        }
-
-        if (isStudent) {
-            startup.studentIds.push(invitation.invitedEmail);
-        } else {
-            startup.teacherIds.push(invitation.invitedEmail);
-        }
-
-        await saveStartups(startups);
+        const updatedIds = [...targetArray, invitation.invitedEmail];
+        
+        await updateStartup(startup.id, { [isStudent ? 'studentIds' : 'teacherIds']: updatedIds }, currentUser.id);
     }
     
-    updateInvitationStatus(invitationId, newStatus);
+    await updateInvitationStatus(invitationId, newStatus);
     toast({ 
       title: `Invitation ${newStatus}`, 
       description: `The invitation for ${invitation.invitedEmail} to join ${invitation.startupName} has been ${newStatus}.`
     });
+    loadInvitations(); // Re-load invitations to update the list
   };
 
   const getRoleText = (role: UserRole) => {

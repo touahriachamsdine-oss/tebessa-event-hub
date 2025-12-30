@@ -4,7 +4,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getOffers } from '@/data/offers';
 import type { Offer, AppUser } from '@/types';
 import { UserRole } from '@/types';
 import Link from 'next/link';
@@ -13,7 +12,7 @@ import { useTranslation } from '@/hooks/useTranslation';
 import OfferCard from '@/components/connect/OfferCard';
 import CreateOfferForm from '@/components/connect/CreateOfferForm';
 import { Button } from '@/components/ui/button';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore, useCollection } from '@/firebase';
 import { collection } from 'firebase/firestore';
 
 export default function MarketplacePage() {
@@ -23,7 +22,7 @@ export default function MarketplacePage() {
     const [isLoading, setIsLoading] = useState(true);
     const { t } = useTranslation();
 
-    const offersCollectionRef = useMemoFirebase(() => {
+    const offersCollectionRef = useMemo(() => {
         if (!firestore) return null;
         return collection(firestore, 'offers');
     }, [firestore]);

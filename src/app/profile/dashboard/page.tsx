@@ -11,7 +11,7 @@ import type { AppUser, Registration, Event, Startup, Contract } from '@/types';
 import { getRegistrationsForUser } from '@/data/registrations';
 import { getEvents } from '@/data/events';
 import { getStartupById } from '@/data/startups';
-import { getContracts } from '@/data/contracts';
+import { getContractsForUser } from '@/data/contracts';
 import { format } from 'date-fns';
 
 export default function DashboardPage() {
@@ -58,7 +58,7 @@ export default function DashboardPage() {
                 setUserStartup(startup || null);
             }
 
-            const contracts = await getContracts(fullUser.email);
+            const contracts = await getContractsForUser(fullUser.email);
             setUserContracts(contracts.slice(0, 3));
             
             setIsLoading(false);
@@ -196,4 +196,3 @@ export default function DashboardPage() {
         </div>
     );
 }
-

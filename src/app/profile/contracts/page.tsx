@@ -9,7 +9,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { FileText, Eye, Loader2 } from "lucide-react";
 import { useTranslation } from "@/hooks/useTranslation";
 import type { AppUser, Contract, ContractStatus } from '@/types';
-import { getContracts } from '@/data/contracts';
+import { getContractsForUser } from '@/data/contracts';
 import { format } from 'date-fns';
 
 export default function ContractsPage() {
@@ -19,15 +19,17 @@ export default function ContractsPage() {
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
-        const userStr = localStorage.getItem('loggedInUser');
-        if (userStr) {
-            const user: AppUser = JSON.parse(userStr);
-            setCurrentUser(user);
-            const allContracts = getContracts();
-            const userContracts = allContracts.filter(c => c.studentId === user.email || c.enterpriseId === user.email);
-            setContracts(userContracts.sort((a,b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()));
-        }
-        setIsLoading(false);
+        const loadData = async () => {
+            const userStr = localStorage.getItem('loggedInUser');
+            if (userStr) {
+                const user: AppUser = JSON.parse(userStr);
+                setCurrentUser(user);
+                const userContracts = await getContractsForUser(user.email);
+                setContracts(userContracts);
+            }
+            setIsLoading(false);
+        };
+        loadData();
     }, []);
 
     const getStatusText = (status: ContractStatus) => {

@@ -21,14 +21,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon, ArrowLeft, Paperclip, BookOpen } from "lucide-react";
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter, notFound } from "next/navigation";
 import type { Event, EventCategory } from "@/types/event";
 import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useDoc, useMemoFirebase } from "@/firebase";
+import { useFirestore, useDoc } from "@/firebase";
 import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { doc } from "firebase/firestore";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -53,7 +53,7 @@ export default function EditEventPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
 
-  const eventDocRef = useMemoFirebase(() => {
+  const eventDocRef = useMemo(() => {
       if (!firestore || !eventId) return null;
       return doc(firestore, 'events', eventId);
   }, [firestore, eventId]);

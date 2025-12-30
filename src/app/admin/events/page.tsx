@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -25,7 +25,7 @@ import type { Event } from '@/types/event';
 import { format, parseISO } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
 import EventImageDisplay from '@/components/admin/EventImageDisplay'; 
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { collection, doc } from 'firebase/firestore';
 import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
@@ -56,7 +56,7 @@ export default function AdminEventsPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
 
-  const eventsCollectionRef = useMemoFirebase(() => {
+  const eventsCollectionRef = useMemo(() => {
     if (!firestore) return null;
     return collection(firestore, 'events');
   }, [firestore]);

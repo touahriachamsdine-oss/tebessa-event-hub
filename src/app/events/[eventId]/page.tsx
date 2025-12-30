@@ -10,10 +10,10 @@ import { Separator } from "@/components/ui/separator";
 import { notFound, useParams } from "next/navigation"; 
 import type { Event, AppUser } from "@/types"; 
 import { format, parseISO } from "date-fns";
-import React, { useEffect, useState } from 'react'; 
+import React, { useEffect, useState, useMemo } from 'react'; 
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { useFirestore, useDoc, useCollection } from "@/firebase";
 import { doc, collection, where, query } from "firebase/firestore";
 import type { Registration } from "@/types";
 import { addRegistration, removeRegistration } from '@/data/registrations';
@@ -32,12 +32,12 @@ export default function EventDetailPage() {
   const [isRegistered, setIsRegistered] = useState(false);
   const [isRegistrationLoading, setIsRegistrationLoading] = useState(false);
 
-  const eventDocRef = useMemoFirebase(() => {
+  const eventDocRef = useMemo(() => {
     if (!firestore || !eventId) return null;
     return doc(firestore, 'events', eventId);
   }, [firestore, eventId]);
   
-  const registrationsQuery = useMemoFirebase(() => {
+  const registrationsQuery = useMemo(() => {
       if (!firestore || !eventId) return null;
       return query(collection(firestore, 'registrations'), where('eventId', '==', eventId));
   }, [firestore, eventId]);

@@ -8,7 +8,7 @@ import type { Event, EventCategory } from '@/types/event';
 import { format, parseISO } from "date-fns";
 import EventCard from '@/components/events/EventCard';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { collection, query, where, orderBy } from 'firebase/firestore';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -30,7 +30,7 @@ export default function EventsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState<EventCategory | 'all'>('all');
 
-  const eventsQuery = useMemoFirebase(() => {
+  const eventsQuery = useMemo(() => {
     if (!firestore) return null;
     
     const baseQuery = query(collection(firestore, 'events'), orderBy('date', 'desc'));

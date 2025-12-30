@@ -92,7 +92,6 @@ export const updateStartup = async (startupId: string, updatedDetails: Partial<S
     return { ...originalData, ...updatedDetails, id: startupId, changeLog: newChangeLog };
 };
 
-// This function was missing its export.
 export const saveStartups = async (updatedStartups: Startup[]): Promise<void> => {
   // This is inefficient for Firestore. Prefer updating docs individually.
   // This function can be kept for bulk operations if necessary, but with caution.

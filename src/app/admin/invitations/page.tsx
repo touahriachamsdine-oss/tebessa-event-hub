@@ -14,7 +14,7 @@ import { format, parseISO } from 'date-fns';
 import { ArrowLeft, UserPlus, Mail, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 import { Badge } from '@/components/ui/badge';
-import { getStartupById, getStartups, updateStartup } from '@/data/startups';
+import { getStartupById, updateStartup } from '@/data/startups';
 import type { AppUser } from '@/types';
 
 export default function TeamInvitationsPage() {

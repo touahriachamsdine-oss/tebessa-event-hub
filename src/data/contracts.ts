@@ -31,7 +31,7 @@ export const getContractsForUser = async (userId: string): Promise<Contract[]> =
   studentContractsSnap.forEach(addContract);
   enterpriseContractsSnap.forEach(addContract);
   
-  return contracts.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+  return contracts.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(b.updatedAt).getTime());
 };
 
 export const getContractById = async (id: string): Promise<Contract | null> => {
@@ -74,3 +74,5 @@ export const updateContract = (id: string, updates: Partial<Omit<Contract, 'id' 
     const dataToUpdate = { ...updates, updatedAt: serverTimestamp() };
     updateDocumentNonBlocking(docRef, dataToUpdate);
 };
+
+export const getContracts = getContractsForUser; // Alias for backward compatibility

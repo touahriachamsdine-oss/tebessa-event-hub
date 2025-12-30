@@ -26,6 +26,7 @@ export default function MarketplacePage() {
         if (!firestore) return null;
         return collection(firestore, 'offers');
     }, [firestore]);
+
     const { data: offers, isLoading: areOffersLoading } = useCollection<Offer>(offersCollectionRef);
 
     useEffect(() => {

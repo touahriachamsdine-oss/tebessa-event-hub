@@ -1,26 +1,33 @@
 
 import type { Event } from '@/types/event';
+import { collection, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
+import { firestore } from '@/firebase/config';
 
-// This file is now deprecated for data storage.
-// The data is now stored in Firestore.
-// This file is kept for type definitions and potentially for seeding scripts in the future.
-
-export const sampleEventsData: Event[] = [];
-
-// The functions below are no longer the primary source of truth for the application
-// and will be removed or repurposed in subsequent steps.
-
-export const getEvents = (): Promise<Event[]> => {
-  console.warn("getEvents from mock data is deprecated. Data is now fetched from Firestore.");
-  return Promise.resolve([]);
+export const getEvents = async (): Promise<Event[]> => {
+    const eventsCollectionRef = collection(firestore, 'events');
+    const querySnapshot = await getDocs(eventsCollectionRef);
+    const events: Event[] = [];
+    querySnapshot.forEach((doc) => {
+        events.push({ id: doc.id, ...doc.data() } as Event);
+    });
+    return events;
 };
 
-export const getEventById = (id: string): Promise<Event | undefined> => {
-  console.warn("getEventById from mock data is deprecated. Data is now fetched from Firestore.");
-  return Promise.resolve(undefined);
+export const getEventById = async (id: string): Promise<Event | undefined> => {
+    const docRef = doc(firestore, 'events', id);
+    const docSnap = await getDoc(docRef);
+    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Event : undefined;
 };
 
-export const saveEvents = (updatedEvents: Event[]): Promise<void> => {
-  console.warn("saveEvents to mock data is deprecated. Data is now managed in Firestore.");
-  return Promise.resolve();
+export const saveEvents = async (updatedEvents: Event[]): Promise<void> => {
+    // This is inefficient but implemented as requested.
+    // In a real-world scenario, you'd use individual set/update/delete functions.
+    for (const event of updatedEvents) {
+        const eventRef = doc(firestore, 'events', event.id);
+        await setDoc(eventRef, event, { merge: true });
+    }
+
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('eventsUpdated'));
+    }
 };

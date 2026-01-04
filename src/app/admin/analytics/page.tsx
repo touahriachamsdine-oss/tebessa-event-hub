@@ -17,8 +17,24 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FACULTY_OPTIONS } from "@/constants";
 
-
 const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3))', 'hsl(var(--chart-4))', 'hsl(var(--chart-5))'];
+
+const getSampleMonthlyData = (t: (key: string) => string) => [
+  { month: t('month.jan'), users: 65, events: 5, attendance: 350 },
+  { month: t('month.feb'), users: 59, events: 4, attendance: 320 },
+  { month: t('month.mar'), users: 80, events: 7, attendance: 450 },
+  { month: t('month.apr'), users: 81, events: 6, attendance: 400 },
+  { month: t('month.may'), users: 56, events: 5, attendance: 300 },
+  { month: t('month.jun'), users: 55, events: 8, attendance: 420 },
+  { month: t('month.jul'), users: 40, events: 3, attendance: 250 },
+];
+
+const getSampleEventCategories = (t: (key: string) => string) => [
+    { name: t('analytics.category.workshops'), value: 400 },
+    { name: t('analytics.category.meetups'), value: 300 },
+    { name: t('analytics.category.competitions'), value: 300 },
+    { name: t('analytics.category.seminars'), value: 200 },
+];
 
 export default function AnalyticsHubPage() {
   const { t } = useTranslation();
@@ -29,26 +45,32 @@ export default function AnalyticsHubPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
+  const sampleMonthlyData = React.useMemo(() => getSampleMonthlyData(t), [t]);
+  const sampleEventCategories = React.useMemo(() => getSampleEventCategories(t), [t]);
+  
   useEffect(() => {
-    // In a real app, you would fetch this from your user profile collection based on authUser.uid
-    if (authUser) {
-      const allUsersStr = localStorage.getItem('demoUsers');
-      const allUsers = allUsersStr ? JSON.parse(allUsersStr) : [];
-      const userProfile = allUsers.find((u: AppUserType) => u.email === authUser.email);
-      setCurrentUser(userProfile || null);
-    }
-  }, [authUser]);
+    const loadUser = async () => {
+      if (authUser && firestore) {
+        const userDoc = await import('firebase/firestore').then(m => m.doc(firestore, 'users', authUser.uid));
+        const userSnap = await import('firebase/firestore').then(m => m.getDoc(userDoc));
+        if (userSnap.exists()) {
+          setCurrentUser({ id: userSnap.id, ...userSnap.data() } as AppUserType);
+        }
+      }
+    };
+    loadUser();
+  }, [authUser, firestore]);
 
   const usersQuery = useMemo(() => {
-    if (!firestore) return null;
-    const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
+    if (!firestore || !currentUser) return null;
+    const canViewAll = [UserRole.ADMIN, UserRole.COLLEGE_HEADMASTER, UserRole.COLLEGE_VICE_HEADMASTER].includes(currentUser.role);
     if (canViewAll) {
         return collection(firestore, 'users');
     }
-    if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
+    if ([UserRole.FACULTY_HEADMASTER, UserRole.FACULTY_VICE_HEADMASTER].includes(currentUser.role) && currentUser.faculty) {
         return query(collection(firestore, 'users'), where('faculty', '==', currentUser.faculty));
     }
-    return null; // Return null if not authorized
+    return null; // Return null if not authorized or data is missing
   }, [firestore, currentUser]);
 
   const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersQuery);
@@ -61,40 +83,28 @@ export default function AnalyticsHubPage() {
   const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsQuery);
   
   const processedStartups = useMemo(() => {
-    if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
-
-    const userMap = new Map(users.map(user => [user.email, user]));
+    if (areStartupsLoading || !startups) return [];
 
     let facultyFilteredStartups = startups;
+    const canViewAll = currentUser && [UserRole.ADMIN, UserRole.COLLEGE_HEADMASTER, UserRole.COLLEGE_VICE_HEADMASTER].includes(currentUser.role);
     
-    const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
-    
-    // Further filter startups on the client for faculty-specific roles if they cannot view all
-    if (!canViewAll && currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
-        facultyFilteredStartups = startups.filter(startup => {
-            const founder = userMap.get(startup.studentIds?.[0]);
-            return founder?.faculty === currentUser.faculty;
-        });
+    if (!canViewAll && currentUser?.faculty && [UserRole.FACULTY_HEADMASTER, UserRole.FACULTY_VICE_HEADMASTER].includes(currentUser.role)) {
+        facultyFilteredStartups = startups.filter(startup => startup.department.includes(currentUser.faculty!)); // Simple check if faculty name is in department string
     }
 
     return facultyFilteredStartups.map(startup => {
-        const founderEmail = startup.studentIds?.[0] || '';
-        const founder = founderEmail ? userMap.get(founderEmail) : undefined;
         return {
             ...startup,
-            founder: founder,
             studentCount: startup.studentIds?.length || 0,
             teacherCount: startup.teacherIds?.length || 0,
-            faculty: founder?.faculty || 'N/A'
+            faculty: startup.department || 'N/A' // Assuming department holds faculty info
         };
     }).filter(startup => {
-      const founderName = startup.founder ? `${startup.founder.name || ''} ${startup.founder.familyName || ''}`.trim() : '';
-      const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          founderName.toLowerCase().includes(searchTerm.toLowerCase());
+      const searchMatch = startup.name.toLowerCase().includes(searchTerm.toLowerCase());
       const facultyMatch = filterFaculty === 'all' || startup.faculty === filterFaculty;
       return searchMatch && facultyMatch;
     });
-  }, [startups, users, searchTerm, filterFaculty, areStartupsLoading, areUsersLoading, currentUser]);
+  }, [startups, searchTerm, filterFaculty, areStartupsLoading, currentUser]);
 
   const totalStartups = processedStartups?.length || 0;
   
@@ -119,9 +129,11 @@ export default function AnalyticsHubPage() {
      return Object.entries(facultyCounts).map(([name, count]) => ({ name, count }));
   }, [processedStartups]);
 
-  if (!firestore) {
+  if (!firestore || !currentUser) {
     return <div>Loading...</div>;
   }
+  
+  const canViewAllAnalytics = [UserRole.ADMIN, UserRole.COLLEGE_HEADMASTER, UserRole.COLLEGE_VICE_HEADMASTER].includes(currentUser.role);
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -139,7 +151,7 @@ export default function AnalyticsHubPage() {
             <div>
               <CardTitle>{t('admin.analytics.title')}</CardTitle>
               <CardDescription>
-                {t('admin.analytics.description')}
+                {currentUser.role === UserRole.ADMIN ? t('admin.analytics.description') : `Analytics for ${currentUser.faculty}`}
               </CardDescription>
             </div>
           </div>
@@ -179,7 +191,7 @@ export default function AnalyticsHubPage() {
                             className="flex-grow"
                         />
                     </div>
-                    {currentUser?.role === 'Admin' && (
+                    {canViewAllAnalytics && (
                         <Select value={filterFaculty} onValueChange={setFilterFaculty}>
                             <SelectTrigger className="w-full sm:w-[220px]">
                                 <SelectValue placeholder="Filter by Faculty" />
@@ -213,7 +225,7 @@ export default function AnalyticsHubPage() {
                                 processedStartups.map(startup => (
                                     <TableRow key={startup.id}>
                                         <TableCell className="font-medium">{startup.name}</TableCell>
-                                        <TableCell>{startup.founder ? `${startup.founder.name} ${startup.founder.familyName}` : (startup.studentIds && startup.studentIds.length > 0 ? startup.studentIds[0] : 'N/A')}</TableCell>
+                                        <TableCell>{(startup.studentIds && startup.studentIds.length > 0 ? startup.studentIds[0] : 'N/A')}</TableCell>
                                         <TableCell>{startup.faculty}</TableCell>
                                         <TableCell>{startup.studentCount}</TableCell>
                                         <TableCell>{startup.teacherCount}</TableCell>
@@ -226,82 +238,112 @@ export default function AnalyticsHubPage() {
             </CardContent>
         </Card>
 
+        {canViewAllAnalytics ? (
+            <>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
+                    <CardHeader>
+                        <CardTitle>User Role Distribution</CardTitle>
+                    </CardHeader>
+                    <CardContent className="h-[350px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <RechartsPieChart>
+                                <Pie
+                                    data={userRoleDistribution}
+                                    cx="50%"
+                                    cy="50%"
+                                    labelLine={false}
+                                    outerRadius={120}
+                                    fill="hsl(var(--primary))"
+                                    dataKey="value"
+                                    nameKey="name"
+                                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                                >
+                                    {userRoleDistribution.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                                <Legend />
+                            </RechartsPieChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                    </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.4s'}}>
-              <CardHeader>
-                <CardTitle>User Role Distribution</CardTitle>
-              </CardHeader>
-              <CardContent className="h-[350px]">
-                <ResponsiveContainer width="100%" height="100%">
-                    <RechartsPieChart>
-                        <Pie
-                            data={userRoleDistribution}
-                            cx="50%"
-                            cy="50%"
-                            labelLine={false}
-                            outerRadius={120}
-                            fill="hsl(var(--primary))"
-                            dataKey="value"
-                            nameKey="name"
-                            label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                        >
-                            {userRoleDistribution.map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                            ))}
-                        </Pie>
-                        <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
-                        <Legend />
-                    </RechartsPieChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
+                    <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
+                      <CardHeader>
+                        <CardTitle>Event Categories</CardTitle>
+                        <CardDescription>{t('admin.analytics.eventCategoriesDesc')}</CardDescription>
+                      </CardHeader>
+                      <CardContent className="h-[350px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <RechartsPieChart>
+                                <Pie data={sampleEventCategories} cx="50%" cy="50%" labelLine={false} outerRadius={100} fill="hsl(var(--primary))" dataKey="value" nameKey="name" label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
+                                    {sampleEventCategories.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    ))}
+                                </Pie>
+                                <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                                <Legend/>
+                            </RechartsPieChart>
+                        </ResponsiveContainer>
+                      </CardContent>
+                      <CardFooter>
+                         <p className="text-xs text-muted-foreground">{t('admin.analytics.eventCategoriesFooter')}</p>
+                      </CardFooter>
+                    </Card>
+                </div>
+                
+                <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
+                    <CardHeader>
+                    <CardTitle>Projects by Faculty</CardTitle>
+                    </CardHeader>
+                    <CardContent className="h-[400px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={projectsByFaculty} layout="vertical">
+                            <XAxis type="number" stroke="hsl(var(--foreground))" fontSize={12} />
+                            <YAxis type="category" dataKey="name" stroke="hsl(var(--foreground))" fontSize={10} width={150} />
+                            <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
+                            <Legend />
+                            <Bar dataKey="count" name="Projects" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
+                        </BarChart>
+                    </ResponsiveContainer>
+                    </CardContent>
+                </Card>
 
-             <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.5s'}}>
-              <CardHeader>
-                <CardTitle>Startup Approval Status</CardTitle>
-                <CardDescription>More charts coming soon...</CardDescription>
-              </CardHeader>
-              <CardContent className="h-[350px] flex items-center justify-center text-muted-foreground">
-                <BarChartIcon className="h-16 w-16" />
-              </CardContent>
-            </Card>
-          </div>
-          
-           <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
-            <CardHeader>
-              <CardTitle>Projects by Faculty</CardTitle>
-            </CardHeader>
-            <CardContent className="h-[400px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={projectsByFaculty} layout="vertical">
-                    <XAxis type="number" stroke="hsl(var(--foreground))" fontSize={12} />
-                    <YAxis type="category" dataKey="name" stroke="hsl(var(--foreground))" fontSize={10} width={150} />
-                    <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))' }}/>
-                    <Legend />
-                    <Bar dataKey="count" name="Projects" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </CardContent>
-          </Card>
-
-          <Card className="mt-8 shadow-lg animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.7s'}}>
-            <CardHeader className="items-center">
-                <FileText className="h-12 w-12 text-primary" />
-                <CardTitle>{t('admin.analytics.customReportsTitle')}</CardTitle>
-                <CardDescription>{t('admin.analytics.customReportsDesc')}</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
-                <p className="text-muted-foreground max-w-md mx-auto">
-                    {t('admin.analytics.customReportsContent')}
-                </p>
-            </CardContent>
-            <CardFooter className="justify-center">
-                <Button variant="outline" disabled className="transform hover:scale-105 active:scale-95 transition-transform">{t('admin.analytics.exploreComingSoon')}</Button>
-            </CardFooter>
-        </Card>
+                <Card className="mt-8 shadow-lg animate-subtle-slide-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out" style={{animationDelay: '0.7s'}}>
+                    <CardHeader className="items-center">
+                        <FileText className="h-12 w-12 text-primary" />
+                        <CardTitle>{t('admin.analytics.customReportsTitle')}</CardTitle>
+                        <CardDescription>{t('admin.analytics.customReportsDesc')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-center">
+                        <p className="text-muted-foreground max-w-md mx-auto">
+                            {t('admin.analytics.customReportsContent')}
+                        </p>
+                    </CardContent>
+                    <CardFooter className="justify-center">
+                        <Button variant="outline" disabled className="transform hover:scale-105 active:scale-95 transition-transform">{t('admin.analytics.exploreComingSoon')}</Button>
+                    </CardFooter>
+                </Card>
+            </>
+        ) : (
+             <Card className="lg:col-span-3">
+                <CardHeader>
+                    <CardTitle>Faculty Projects</CardTitle>
+                    <CardDescription>
+                        A list of projects associated with your faculty.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {/* The table of projects is already filtered above, so it will correctly show faculty-specific projects. */}
+                </CardContent>
+             </Card>
+        )}
       </CardContent>
     </Card>
   </div>
   );
 }
+
+    

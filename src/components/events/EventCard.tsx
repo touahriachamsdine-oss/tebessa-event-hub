@@ -31,12 +31,16 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
   const [authCheckCompleted, setAuthCheckCompleted] = useState(false);
 
   useEffect(() => {
-    const userStr = localStorage.getItem('loggedInUser');
-    if (userStr) {
-      const currentUser = JSON.parse(userStr);
-      setIsRegisteredForEvent(isUserRegistered(currentUser.email, event.id));
+    async function checkRegistration() {
+      const userStr = localStorage.getItem('loggedInUser');
+      if (userStr) {
+        const currentUser = JSON.parse(userStr);
+        const registered = await isUserRegistered(currentUser.email, event.id);
+        setIsRegisteredForEvent(registered);
+      }
+      setAuthCheckCompleted(true);
     }
-    setAuthCheckCompleted(true);
+    checkRegistration();
   }, [event.id]);
 
   return (
@@ -48,13 +52,13 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
           layout="fill"
           objectFit="cover"
           data-ai-hint={imageHintToDisplay}
-          priority={false} 
+          priority={false}
           onError={(e) => {
             const target = e.target as HTMLImageElement;
-            if (target.src !== fallbackImageUrl) { 
-                target.onerror = null; 
-                target.src = fallbackImageUrl;
-                target.setAttribute('data-ai-hint', 'placeholder image');
+            if (target.src !== fallbackImageUrl) {
+              target.onerror = null;
+              target.src = fallbackImageUrl;
+              target.setAttribute('data-ai-hint', 'placeholder image');
             }
           }}
         />
@@ -83,7 +87,7 @@ const EventCard = memo(function EventCard({ event, formattedDate, formattedTime,
       </CardContent>
       <CardFooter>
         <Button asChild className="w-full transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
-          <Link href={`/events/${event.id}`}>View Details</Link> 
+          <Link href={`/events/${event.id}`}>View Details</Link>
         </Button>
       </CardFooter>
     </Card>

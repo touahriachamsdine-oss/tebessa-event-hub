@@ -293,6 +293,36 @@ export default function AnalyticsHubPage() {
                       </CardFooter>
                     </Card>
                 </div>
+
+                <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <CardTitle>{t('admin.analytics.userGrowthTitle')}</CardTitle>
+                        <CardDescription>{t('admin.analytics.userGrowthDesc')}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="h-[350px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={sampleMonthlyData}>
+                            <XAxis dataKey="month" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                            <YAxis yAxisId="left" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
+                            <YAxis yAxisId="right" orientation="right" stroke="hsl(var(--secondary))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
+                            <Tooltip
+                            contentStyle={{ 
+                                backgroundColor: 'hsl(var(--background))', 
+                                borderColor: 'hsl(var(--border))',
+                                color: 'hsl(var(--foreground))' 
+                            }}
+                            cursor={{ fill: 'hsl(var(--muted))' }}
+                            />
+                            <Legend wrapperStyle={{ color: 'hsl(var(--foreground))' }} />
+                            <Bar yAxisId="left" dataKey="users" fill="hsl(var(--primary))" name={t('admin.analytics.newUsers')} radius={[4, 4, 0, 0]} />
+                            <Bar yAxisId="left" dataKey="events" fill="hsl(var(--secondary))" name={t('admin.analytics.eventsCreated')} radius={[4, 4, 0, 0]} />
+                        </BarChart>
+                        </ResponsiveContainer>
+                    </CardContent>
+                    <CardFooter>
+                        <p className="text-xs text-muted-foreground">{t('admin.analytics.chartsPlaceholderNote')}</p>
+                    </CardFooter>
+                </Card>
                 
                 <Card className="animate-subtle-slide-in-up" style={{animationDelay: '0.6s'}}>
                     <CardHeader>
@@ -345,5 +375,7 @@ export default function AnalyticsHubPage() {
   </div>
   );
 }
+
+    
 
     

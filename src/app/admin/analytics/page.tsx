@@ -297,7 +297,7 @@ export default function AnalyticsHubPage() {
                 <Card className="lg:col-span-2">
                     <CardHeader>
                         <CardTitle>{t('admin.analytics.userGrowthTitle')}</CardTitle>
-                        <CardDescription>{t('admin.analytics.userGrowthDesc')}</CardDescription>
+                        <CardDescription>{t('admin.analytics.userGrowthDesc')}</CardHeader>
                     </CardHeader>
                     <CardContent className="h-[350px]">
                         <ResponsiveContainer width="100%" height="100%">
@@ -319,8 +319,32 @@ export default function AnalyticsHubPage() {
                         </BarChart>
                         </ResponsiveContainer>
                     </CardContent>
+                     <CardFooter>
+                        <p className="text-xs text-muted-foreground">{t('admin.analytics.illustrativeDataNote')}</p>
+                    </CardFooter>
+                </Card>
+
+                 <Card>
+                    <CardHeader>
+                        <CardTitle>{t('admin.analytics.monthlyAttendanceTitle')}</CardTitle>
+                        <CardDescription>{t('admin.analytics.monthlyAttendanceDesc')}</CardHeader>
+                    </CardHeader>
+                    <CardContent className="h-[300px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={sampleMonthlyData}>
+                        <XAxis dataKey="month" stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis stroke="hsl(var(--foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}`} />
+                        <Tooltip
+                            contentStyle={{ backgroundColor: 'hsl(var(--background))', borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))' }}
+                            cursor={{ fill: 'hsl(var(--muted))' }}
+                        />
+                        <Legend wrapperStyle={{ color: 'hsl(var(--foreground))' }} />
+                        <Line type="monotone" dataKey="attendance" stroke="hsl(var(--chart-5))" strokeWidth={2} name={t('admin.analytics.totalAttendance')} dot={{ r: 4, fill: 'hsl(var(--chart-5))' }} activeDot={{ r: 6 }} />
+                        </LineChart>
+                    </ResponsiveContainer>
+                    </CardContent>
                     <CardFooter>
-                        <p className="text-xs text-muted-foreground">{t('admin.analytics.chartsPlaceholderNote')}</p>
+                        <p className="text-xs text-muted-foreground">{t('admin.analytics.illustrativeDataNote')}</p>
                     </CardFooter>
                 </Card>
                 
@@ -345,7 +369,7 @@ export default function AnalyticsHubPage() {
                     <CardHeader className="items-center">
                         <FileText className="h-12 w-12 text-primary" />
                         <CardTitle>{t('admin.analytics.customReportsTitle')}</CardTitle>
-                        <CardDescription>{t('admin.analytics.customReportsDesc')}</CardDescription>
+                        <CardDescription>{t('admin.analytics.customReportsDesc')}</CardHeader>
                     </CardHeader>
                     <CardContent className="text-center">
                         <p className="text-muted-foreground max-w-md mx-auto">
@@ -376,6 +400,5 @@ export default function AnalyticsHubPage() {
   );
 }
 
-    
 
     

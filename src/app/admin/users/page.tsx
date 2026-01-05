@@ -14,7 +14,7 @@ import type { AppUser } from '@/types';
 import { UserRole } from '@/types';
 import { getUsers, saveUsers } from '@/data/users';
 import { format, parseISO } from 'date-fns';
-import { ArrowLeft, Users, Search, MoreVertical, UserCog, UserCheck, UserX, Loader2 } from 'lucide-react';
+import { ArrowLeft, Users, Search, MoreVertical, UserCog, UserCheck, UserX, Loader2, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
 
 export default function UserManagementPage() {
@@ -116,7 +116,7 @@ export default function UserManagementPage() {
       const statusMatch = filterStatus === 'all' || user.status === filterStatus;
       return searchMatch && roleMatch && statusMatch;
     });
-  }, [users, searchTerm, filterRole, filterStatus, t]); // Added t to dependency array
+  }, [users, searchTerm, filterRole, filterStatus]); 
 
   if (isLoading) {
     return (
@@ -137,14 +137,22 @@ export default function UserManagementPage() {
 
       <Card className="shadow-xl animate-fade-in-up hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 ease-in-out">
         <CardHeader>
-          <div className="flex items-center gap-4">
-            <Users className="h-8 w-8 text-primary" />
-            <div>
-              <CardTitle className="text-3xl font-bold text-primary">{t('admin.users.title')}</CardTitle>
-              <CardDescription className="text-foreground/80">
-                {t('admin.users.description')}
-              </CardDescription>
+          <div className="flex justify-between items-start">
+            <div className="flex items-center gap-4">
+              <Users className="h-8 w-8 text-primary" />
+              <div>
+                <CardTitle className="text-3xl font-bold text-primary">{t('admin.users.title')}</CardTitle>
+                <CardDescription className="text-foreground/80">
+                  {t('admin.users.description')}
+                </CardDescription>
+              </div>
             </div>
+             <Button asChild className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
+              <Link href="/admin/users/create">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Create New User
+              </Link>
+            </Button>
           </div>
         </CardHeader>
         <CardContent className="space-y-4">

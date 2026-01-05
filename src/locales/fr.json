@@ -43,6 +43,8 @@
   "admin.goTo": "Aller à {{sectionName}}",
   "admin.sections.userManagement.title": "Gestion des utilisateurs",
   "admin.sections.userManagement.description": "Attribuez des rôles, approuvez de nouveaux utilisateurs et gérez les comptes.",
+  "admin.sections.createUser.title": "Créer un compte utilisateur",
+  "admin.sections.createUser.description": "Créez directement un nouvel utilisateur avec un rôle et des détails spécifiques.",
   "admin.sections.startupApprovals.title": "Approbation des startups",
   "admin.sections.startupApprovals.description": "Examinez et approuvez les affiliations de startups.",
   "admin.sections.teamInvitations.title": "Invitations d'équipe",

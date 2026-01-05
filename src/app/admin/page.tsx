@@ -20,6 +20,12 @@ const adminSectionsData = [
     icon: Users,
   },
   {
+    titleKey: "admin.sections.createUser.title",
+    descriptionKey: "admin.sections.createUser.description",
+    href: "/admin/users/create",
+    icon: UserPlus,
+  },
+  {
     titleKey: "admin.sections.startupApprovals.title",
     descriptionKey: "admin.sections.startupApprovals.description",
     href: "/admin/startups",

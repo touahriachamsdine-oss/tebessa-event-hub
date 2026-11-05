@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { Rocket, FlaskConical, Brain, Code2, Cpu, Atom, Zap, Lightbulb, Sigma, GitFork } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 
@@ -23,7 +24,7 @@ const NUM_ICON_TYPES = iconComponents.length;
 const ICON_INSTANCES_PER_TYPE = 3; // Increased from 2
 const TOTAL_ICONS = NUM_ICON_TYPES * ICON_INSTANCES_PER_TYPE;
 
-const FloatingIconsBackground: React.FC = () => {
+const FloatingIcons: React.FC = () => {
   const [icons, setIcons] = useState<IconInstance[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const animationFrameId = useRef<number | null>(null);
@@ -123,4 +124,12 @@ const FloatingIconsBackground: React.FC = () => {
   );
 };
 
-export default FloatingIconsBackground;
+export default function FloatingIconsBackground() {
+  const pathname = usePathname();
+
+  if (pathname === '/ai' || pathname.startsWith('/ai/')) {
+    return null;
+  }
+
+  return <FloatingIcons />;
+}

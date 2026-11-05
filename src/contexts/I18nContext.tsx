@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react';
 import React, { createContext, useState, useEffect, useCallback } from 'react';
+import en from '@/locales/en.json';
 
 interface I18nContextType {
   language: string;
@@ -26,7 +27,7 @@ const loadTranslations = async (language: string): Promise<Record<string, string
 
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<string>('en');
-  const [translations, setTranslations] = useState<Record<string, string>>({});
+  const [translations, setTranslations] = useState<Record<string, string>>(en as Record<string, string>);
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('language');

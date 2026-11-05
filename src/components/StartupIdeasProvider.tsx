@@ -26,7 +26,7 @@ export function StartupIdeasProvider({
           }`}
           data-startup-ideas="true"
         >
-          <AmbientBackground />
+          {!plain && <AmbientBackground />}
           {children}
           <IdeaChatbot plain={plain} />
         </div>

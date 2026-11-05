@@ -1,0 +1,23 @@
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS history text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS hq_city text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS latitude double precision;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS longitude double precision;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS concept text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS main_sellers jsonb;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS team_rec jsonb;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS build_approach text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS product_issues jsonb;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS algeria_value text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS difficulty_score smallint;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS difficulty_breakdown jsonb;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS source_tier text;
+ALTER TABLE startups ADD COLUMN IF NOT EXISTS source_note text;
+
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS history text;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS hq_city text;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS concept text;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS main_sellers jsonb;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS team_rec jsonb;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS build_approach text;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS product_issues jsonb;
+ALTER TABLE startup_translations ADD COLUMN IF NOT EXISTS algeria_value text;

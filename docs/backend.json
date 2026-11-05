@@ -1,0 +1,345 @@
+
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user in the Tebessa Event Hub system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "User's first name."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "User's last name."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "User's phone number."
+        },
+        "role": {
+          "type": "string",
+          "description": "User's role.",
+          "enum": [
+            "Student",
+            "Teacher",
+            "LabStaff",
+            "Alumni",
+            "Organizer",
+            "Enterprise",
+            "Admin",
+            "DepartmentChief",
+            "FacultyHeadmaster",
+            "FacultyViceHeadmaster",
+            "CollegeHeadmaster",
+            "CollegeViceHeadmaster"
+          ]
+        },
+        "startupAffiliation": {
+          "type": "string",
+          "description": "The startup the user is affiliated with (if any)."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "role"
+      ]
+    },
+    "Event": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Event",
+      "type": "object",
+      "description": "Represents an event in the Tebessa Event Hub system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Event entity."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the event."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the event."
+        },
+        "dateTime": {
+          "type": "string",
+          "description": "Date and time of the event.",
+          "format": "date-time"
+        },
+        "location": {
+          "type": "string",
+          "description": "Location of the event."
+        },
+        "recurring": {
+          "type": "boolean",
+          "description": "Indicates if the event is recurring."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "Maximum capacity of the event."
+        },
+        "eventOrganizerId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Event). The user ID of the event organizer."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "dateTime",
+        "location",
+        "capacity",
+        "eventOrganizerId"
+      ]
+    },
+    "Attendance": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Attendance",
+      "type": "object",
+      "description": "Represents the attendance record for a user at an event.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Attendance entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Attendance). The user ID of the attendee."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "Reference to Event. (Relationship: Event 1:N Attendance). The event ID the user attended."
+        },
+        "checkInTime": {
+          "type": "string",
+          "description": "Timestamp of when the user checked in.",
+          "format": "date-time"
+        },
+        "checkOutTime": {
+          "type": "string",
+          "description": "Timestamp of when the user checked out.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "eventId",
+        "checkInTime"
+      ]
+    },
+    "Startup": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Startup",
+      "type": "object",
+      "description": "Represents a startup affiliated with the Tebessa Event Hub.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Startup entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the startup."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the startup."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Invitation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Invitation",
+      "type": "object",
+      "description": "Represents an invitation for a user to join a startup team.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Invitation."
+        },
+        "startupId": {
+          "type": "string",
+          "description": "The ID of the startup the invitation is for."
+        },
+        "invitedEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email of the user being invited."
+        },
+        "roleToInvite": {
+          "type": "string",
+          "enum": ["Student", "Teacher"],
+          "description": "The role the user is being invited to fill."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending_admin_approval", "pending_user_acceptance", "accepted", "rejected", "revoked"],
+          "description": "The current status of the invitation."
+        }
+      },
+      "required": ["id", "startupId", "invitedEmail", "roleToInvite", "status"]
+    },
+    "Registration": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Registration",
+      "description": "Represents a user's registration for an event.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the registration."
+        },
+        "userId": {
+          "type": "string",
+          "description": "The ID of the user who registered."
+        },
+        "eventId": {
+          "type": "string",
+          "description": "The ID of the event."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the registration was created."
+        }
+      },
+      "required": ["id", "userId", "eventId", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Uses path-based ownership for security.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/events/{eventId}",
+        "definition": {
+          "entityName": "Event",
+          "schema": {
+            "$ref": "#/backend/entities/Event"
+          },
+          "description": "Stores event information. Includes 'eventOrganizerId' to identify the event creator.",
+          "params": [
+            {
+              "name": "eventId",
+              "description": "The unique identifier for the event."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/attendances/{attendanceId}",
+        "definition": {
+          "entityName": "Attendance",
+          "schema": {
+            "$ref": "#/backend/entities/Attendance"
+          },
+          "description": "Stores attendance records for users at events.",
+          "params": [
+            {
+              "name": "attendanceId",
+              "description": "The unique identifier for the attendance record."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/startups/{startupId}",
+        "definition": {
+          "entityName": "Startup",
+          "schema": {
+            "$ref": "#/backend/entities/Startup"
+          },
+          "description": "Stores information about startups.",
+          "params": [
+            {
+              "name": "startupId",
+              "description": "The unique identifier for the startup."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "roles_admin",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Collection used to store admin roles using document existence. If a document exists for a userId in this collection, the user is an admin.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+       {
+        "path": "/invitations/{invitationId}",
+        "definition": {
+          "entityName": "Invitation",
+          "schema": {
+            "$ref": "#/backend/entities/Invitation"
+          },
+          "description": "Stores invitations for users to join startups.",
+          "params": [
+            {
+              "name": "invitationId",
+              "description": "The unique identifier for the invitation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/registrations/{registrationId}",
+        "definition": {
+          "entityName": "Registration",
+          "schema": { "$ref": "#/backend/entities/Registration" },
+          "description": "Stores user registrations for events."
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support the Tebessa Event Hub application, focusing on user authentication, event management, attendance tracking via QR codes, and an admin panel for analytics and user management. The structure prioritizes authorization independence, clarity, and scalability.\n\n**Users:** User data is stored in a dedicated collection `/users/{userId}`. This path-based ownership simplifies security rules, ensuring that only the user or admins can access/modify user-specific data.  Authorization Independence is achieved because user roles are directly part of the user document. No `get()` calls are needed to resolve a user's role during authorization.\n\n**Events:** Events are managed in `/events/{eventId}`. Event documents contain an `eventOrganizerId` which references the user who created the event. This allows to query events created by a specific user. All users can list all the events, so no specific QAP considerations are needed for the `events` collection itself.\n\n**Attendance:** Attendance records are stored in `/attendances/{attendanceId}`. Each document contains `userId` and `eventId`, referencing the user and event respectively. This allows efficient querying of attendance records by user or event.\n\n**Startups:** Startup information is stored in `/startups/{startupId}`.\n\n**Admin Roles:** Super Admin roles are managed via document existence in the `/roles_admin/{userId}` collection. This existence-based check simplifies admin role verification in security rules.\n\n**QAPs (Rules are not Filters):** The structure ensures secure listing operations by segregating data based on ownership and role. For example, listing events is generally open, but managing or creating them requires specific roles, easily enforced by checking the `eventOrganizerId` against the authenticated user's ID or verifying admin role existence in `/roles_admin/{userId}`.  Path-based ownership for user data (`/users/{userId}`) also guarantees that list operations against a specific user's data are automatically filtered by Firestore's security rules."
+  }
+}

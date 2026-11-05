@@ -127,7 +127,7 @@ const FloatingIcons: React.FC = () => {
 export default function FloatingIconsBackground() {
   const pathname = usePathname();
 
-  if (pathname === '/ai' || pathname.startsWith('/ai/')) {
+  if (pathname === '/' || pathname === '/ai' || pathname.startsWith('/ai/')) {
     return null;
   }
 

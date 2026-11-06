@@ -80,6 +80,14 @@ export async function GET(_request: NextRequest, context: Context) {
     if (!publicCollections.has(collection) && user && !canAccessDocument(collection, result.rows[0].data, user)) {
       return NextResponse.json({ error: 'forbidden' }, { status: 403 });
     }
+    if (collection === 'startups' && !adminRoles.has(user?.role ?? '') &&
+      result.rows[0].data.status !== 'approved' &&
+      !(user && canAccessDocument(collection, result.rows[0].data, user))) {
+      return NextResponse.json(
+        { error: user ? 'forbidden' : 'not_found' },
+        { status: user ? 403 : 404 },
+      );
+    }
     return NextResponse.json({ ...result.rows[0].data, id });
   } catch (error) {
     console.error('[app-data:get]', error);

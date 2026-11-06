@@ -19,6 +19,7 @@ export interface AppUser {
   name: string;
   familyName: string;
   email: string;
+  phoneNumber?: string;
   password?: string;
   role: UserRole;
   faculty?: string;

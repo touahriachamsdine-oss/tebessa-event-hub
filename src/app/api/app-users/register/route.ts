@@ -45,7 +45,6 @@ export async function POST(request: NextRequest) {
     const {
       password: _password,
       confirmPassword: _confirmPassword,
-      phoneNumber: _phoneNumber,
       ...profile
     } = parsed.data;
     await createAppUser({

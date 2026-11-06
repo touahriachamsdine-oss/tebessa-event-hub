@@ -115,6 +115,9 @@ export async function GET(request: NextRequest, context: Context) {
   if (collection === 'chat' && !user) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
+  if (collection === 'startups' && !adminRoles.has(user?.role ?? '')) {
+    predicates.push(`data ->> 'status' = 'approved'`);
+  }
 
   const orderBy = request.nextUrl.searchParams.get('orderBy');
   const direction = request.nextUrl.searchParams.get('direction') === 'desc' ? 'DESC' : 'ASC';

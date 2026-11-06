@@ -5,8 +5,10 @@ and in the deployment platform's secret settings for production. Do not commit t
 connection string. Use the pooled connection endpoint for the app.
 
 Apply [`db/003-neon-app-data.sql`](../db/003-neon-app-data.sql) to create the
-application user and document tables. This migration is intentionally separate
-from the existing startup schema and does not import any Firebase data.
+application user and document tables, then
+[`db/004-startup-interests.sql`](../db/004-startup-interests.sql) to create the
+startup interest board. These migrations are intentionally separate from the
+existing startup schema and do not import any Firebase data.
 
 The app's authentication now uses NextAuth credentials backed by `app_users`.
 New accounts are stored as `pending_approval` and must be activated by an

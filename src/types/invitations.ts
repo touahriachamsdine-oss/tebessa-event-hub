@@ -1,7 +1,7 @@
 
 import type { UserRole } from ".";
 
-export type InvitationStatus = 'pending_admin_approval' | 'pending_user_acceptance' | 'accepted' | 'rejected' | 'revoked';
+export type InvitationStatus = 'pending_admin_approval' | 'pending_user_acceptance' | 'approved' | 'accepted' | 'rejected' | 'revoked';
 
 export interface Invitation {
     id: string;

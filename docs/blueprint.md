@@ -2,7 +2,7 @@
 
 ## Core Features:
 
-- User Authentication: User authentication and registration with multi-role support (Super Admin, Faculty Admin, Event Organizer, Student, Teacher) via Firebase Auth, including email/password, Google Sign-In, and phone number verification. Includes a registration page with fields for personal information, startup affiliation, and role selection, along with validation to prevent duplicate startups and enforce strong passwords.
+- User Authentication: User authentication and registration with multi-role support via NextAuth credentials backed by Neon PostgreSQL. App-user passwords are hashed, new accounts require approval, and privileged roles are assigned by an administrator.
 - Event Management: Event management module allowing admins and organizers to create, edit, and manage events. Features include setting event titles, descriptions, dates/times, locations (with Google Maps integration), recurring event options, capacity limits with waitlists, and uploading of event materials.
 - QR code attendance tracking: QR code scanning for tracking the event check-ins. Generates a QR code upon the start of the event, and stores the attendance along with a timestamp to provide metrics on how long users attended the events
 - Admin Panel: Admin panel with user management features (assigning roles, approving startups, resetting passwords) and an analytics hub to compare participation across faculties and startups, predict attendance trends, and generate custom reports.

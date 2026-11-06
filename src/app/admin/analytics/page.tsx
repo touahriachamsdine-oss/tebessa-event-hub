@@ -1,15 +1,16 @@
 
 "use client";
 
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo } from "react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { BarChart as BarChartIcon, ArrowLeft, Users, Calendar, Building, Activity, UserCheck, FileText, Search } from "lucide-react";
 import { Bar, XAxis, YAxis, Tooltip, Legend, Pie, Cell, Line, ResponsiveContainer, BarChart, LineChart, PieChart as RechartsPieChart } from "recharts";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useCollection, useUser } from "@/firebase";
-import { collection, query, where } from 'firebase/firestore';
+import { useAppSession } from '@/providers/app-session-provider';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
+import type { CollectionFilter } from '@/lib/neon-client';
 import type { Startup, AppUser as AppUserType } from '@/types';
 import { UserRole } from '@/types';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -22,43 +23,27 @@ const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))', 'hsl(var(--chart-3
 
 export default function AnalyticsHubPage() {
   const { t } = useTranslation();
-  const firestore = useFirestore();
-  const { user: authUser } = useUser();
-  const [currentUser, setCurrentUser] = useState<AppUserType | null>(null);
+  const { user: currentUser } = useAppSession();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterFaculty, setFilterFaculty] = useState('all');
 
-  useEffect(() => {
-    // In a real app, you would fetch this from your user profile collection based on authUser.uid
-    if (authUser) {
-      const allUsersStr = localStorage.getItem('demoUsers');
-      const allUsers = allUsersStr ? JSON.parse(allUsersStr) : [];
-      const userProfile = allUsers.find((u: AppUserType) => u.email === authUser.email);
-      setCurrentUser(userProfile || null);
-    }
-  }, [authUser]);
-
-  const usersQuery = useMemo(() => {
-    if (!firestore) return null;
-    const canViewAll = currentUser?.role === UserRole.ADMIN || currentUser?.role === UserRole.COLLEGE_HEADMASTER || currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
-    if (canViewAll) {
-        return collection(firestore, 'users');
-    }
-    if (currentUser?.faculty && (currentUser.role === UserRole.FACULTY_HEADMASTER || currentUser.role === UserRole.FACULTY_VICE_HEADMASTER)) {
-        return query(collection(firestore, 'users'), where('faculty', '==', currentUser.faculty));
-    }
-    return null; // Return null if not authorized
-  }, [firestore, currentUser]);
-
-  const { data: users, isLoading: areUsersLoading } = useCollection<AppUserType>(usersQuery);
-
-  const startupsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'startups');
-  }, [firestore]);
-  
-  const { data: startups, isLoading: areStartupsLoading } = useCollection<Startup>(startupsQuery);
+  const canViewAllUsers = currentUser?.role === UserRole.ADMIN ||
+    currentUser?.role === UserRole.COLLEGE_HEADMASTER ||
+    currentUser?.role === UserRole.COLLEGE_VICE_HEADMASTER;
+  const canViewFacultyUsers = Boolean(currentUser?.faculty) &&
+    (currentUser?.role === UserRole.FACULTY_HEADMASTER ||
+      currentUser?.role === UserRole.FACULTY_VICE_HEADMASTER);
+  const userFilters = useMemo<CollectionFilter>(
+    (): CollectionFilter => {
+      if (canViewFacultyUsers && currentUser?.faculty) return { faculty: currentUser.faculty };
+      return {};
+    },
+    [canViewFacultyUsers, currentUser?.faculty]
+  );
+  const { data: users, isLoading: areUsersLoading } =
+    useNeonCollection<AppUserType>(canViewAllUsers || canViewFacultyUsers ? 'users' : null, userFilters);
+  const { data: startups, isLoading: areStartupsLoading } = useNeonCollection<Startup>('startups');
   
   const processedStartups = useMemo(() => {
     if (areStartupsLoading || areUsersLoading || !startups || !users) return [];
@@ -118,10 +103,6 @@ export default function AnalyticsHubPage() {
      }, {} as Record<string, number>);
      return Object.entries(facultyCounts).map(([name, count]) => ({ name, count }));
   }, [processedStartups]);
-
-  if (!firestore) {
-    return <div>Loading...</div>;
-  }
 
   return (
     <div className="space-y-6 animate-fade-in">

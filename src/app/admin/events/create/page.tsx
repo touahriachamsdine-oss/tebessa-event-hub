@@ -26,9 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore } from "@/firebase";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { collection } from "firebase/firestore";
+import { createEvent } from "@/data/events";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { EventCategory } from "@/types/event";
 
@@ -48,8 +46,6 @@ export default function CreateEventPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
-  const firestore = useFirestore();
-
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
     defaultValues: {
@@ -77,8 +73,7 @@ export default function CreateEventPage() {
         imageHint: values.imageHint || DEFAULT_EVENT_IMAGE_HINT,
       };
       
-      const eventsCollectionRef = collection(firestore, 'events');
-      await addDocumentNonBlocking(eventsCollectionRef, newEventData);
+      await createEvent(newEventData);
 
       toast({
         title: t('eventForm.toast.eventCreated.title'),

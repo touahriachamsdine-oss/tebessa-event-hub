@@ -21,16 +21,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon, ArrowLeft, Paperclip, BookOpen } from "lucide-react";
-import React, { useEffect, useMemo } from "react";
+import React, { useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useParams, useRouter, notFound } from "next/navigation";
 import type { Event, EventCategory } from "@/types/event";
 import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useFirestore, useDoc } from "@/firebase";
-import { setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { doc } from "firebase/firestore";
+import { useNeonDoc } from "@/hooks/use-neon-doc";
+import { updateDocument } from "@/lib/neon-client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
@@ -51,14 +50,7 @@ export default function EditEventPage() {
   const params = useParams();
   const eventId = params.eventId as string;
   const { t } = useTranslation();
-  const firestore = useFirestore();
-
-  const eventDocRef = useMemo(() => {
-      if (!firestore || !eventId) return null;
-      return doc(firestore, 'events', eventId);
-  }, [firestore, eventId]);
-
-  const { data: eventToEdit, isLoading, error } = useDoc<Event>(eventDocRef);
+  const { data: eventToEdit, isLoading, error } = useNeonDoc<Event>('events', eventId);
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
@@ -92,7 +84,7 @@ export default function EditEventPage() {
 
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
-    if (!eventDocRef) {
+    if (!eventId) {
         toast({ title: "Error", description: "Database connection not found.", variant: "destructive"});
         setIsSubmitting(false);
         return;
@@ -107,7 +99,7 @@ export default function EditEventPage() {
         imageHint: values.imageHint || (values.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
       };
       
-      setDocumentNonBlocking(eventDocRef, updatedEventData, { merge: true });
+      await updateDocument('events', eventId, updatedEventData);
 
       toast({
         title: t('eventForm.toast.eventUpdated.title'),

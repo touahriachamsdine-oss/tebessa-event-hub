@@ -23,8 +23,7 @@ import { format } from "date-fns";
 import { CalendarIcon, Loader2, Link as LinkIcon } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
-import type { Event } from "@/types/event";
-import { getEvents, saveEvents } from "@/data/events";
+import { createEvent } from "@/data/events";
 import { useRouter } from "next/navigation";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -55,9 +54,7 @@ export default function CreateEventPage() {
   async function onSubmit(values: EventFormData) {
     setIsSubmitting(true);
     try {
-      const currentEvents = getEvents();
-      const newEvent: Event = {
-        id: String(Date.now()), 
+      const newEvent = {
         ...values,
         date: format(values.date, "yyyy-MM-dd"), 
         capacity: values.capacity ?? undefined,
@@ -65,8 +62,7 @@ export default function CreateEventPage() {
         imageHint: values.imageHint || DEFAULT_EVENT_IMAGE_HINT,
       };
       
-      const updatedEvents = [...currentEvents, newEvent];
-      saveEvents(updatedEvents); 
+      await createEvent(newEvent);
 
       toast({
         title: t('eventForm.toast.eventCreated.title'),

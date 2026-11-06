@@ -508,6 +508,7 @@
   "loadingAdminArea": "Loading Admin Area...",
   "loadingLabArea": "Loading Lab Area...",
   "unauthorizedAccess": "Unauthorized. Redirecting to login...",
+  "profile.dashboard.description": "Your personal hub for events, your startup, and contracts.",
   "profile.myStartup": "My Startup",
   "profile.startup.description": "Manage your startup profile: {{startupName}}.",
   "profile.startup.defaultDescription": "Initial description for {{startupName}}.",

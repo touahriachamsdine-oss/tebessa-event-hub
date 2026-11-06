@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -25,9 +25,8 @@ import type { Event } from '@/types/event';
 import { format, parseISO } from 'date-fns';
 import { useTranslation } from '@/hooks/useTranslation';
 import EventImageDisplay from '@/components/admin/EventImageDisplay'; 
-import { useFirestore, useCollection } from '@/firebase';
-import { collection, doc } from 'firebase/firestore';
-import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
+import { deleteDocument } from '@/lib/neon-client';
 
 const formatTimeToAMPM = (timeStr: string | undefined, t: (key: string) => string): string => {
   if (!timeStr) return t('admin.events.general.na');
@@ -54,20 +53,19 @@ export default function AdminEventsPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
-  const firestore = useFirestore();
+  const { data: events, isLoading } = useNeonCollection<Event>('events');
 
-  const eventsCollectionRef = useMemo(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'events');
-  }, [firestore]);
-
-  const { data: events, isLoading } = useCollection<Event>(eventsCollectionRef);
-
-  const handleDeleteEvent = (eventId: string, eventTitle?: string) => {
-    if (!firestore) return;
-    const eventDocRef = doc(firestore, 'events', eventId);
-    deleteDocumentNonBlocking(eventDocRef);
-    
+  const handleDeleteEvent = async (eventId: string, eventTitle?: string) => {
+    try {
+      await deleteDocument('events', eventId);
+    } catch (error) {
+      toast({
+        title: t('admin.events.toast.eventDeleteFailed.title'),
+        description: error instanceof Error ? error.message : 'Failed to delete event.',
+        variant: 'destructive'
+      });
+      return;
+    }
     toast({
       title: t('admin.events.toast.eventDeleted.title'),
       description: t('admin.events.toast.eventDeleted.description', { eventTitle: eventTitle || eventId }),

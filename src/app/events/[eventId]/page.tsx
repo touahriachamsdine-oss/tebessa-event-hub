@@ -7,16 +7,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { CalendarDays, MapPin, QrCode, ArrowLeft, ImageOff, CheckCircle, Loader2, Download, Users, UserCheck } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
-import { notFound, useParams } from "next/navigation"; 
-import type { Event, AppUser } from "@/types"; 
+import { notFound, useParams } from "next/navigation";
+import type { Event } from "@/types";
 import { format, parseISO } from "date-fns";
-import React, { useEffect, useState, useMemo } from 'react'; 
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from "@/hooks/useTranslation";
 import { useToast } from "@/hooks/use-toast";
-import { useFirestore, useDoc, useCollection } from "@/firebase";
-import { doc, collection, where, query } from "firebase/firestore";
+import { useNeonDoc } from '@/hooks/use-neon-doc';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
+import { useAppSession } from '@/providers/app-session-provider';
 import type { Registration } from "@/types";
 import { addRegistration, removeRegistration } from '@/data/registrations';
+import { getRegistrationCount } from '@/lib/neon-client';
 
 const DEFAULT_EVENT_IMAGE_URL = "https://placehold.co/800x600.png";
 const DEFAULT_EVENT_IMAGE_HINT = "startup illustration";
@@ -26,33 +28,28 @@ export default function EventDetailPage() {
   const eventId = params.eventId as string;
   const { t } = useTranslation();
   const { toast } = useToast();
-  const firestore = useFirestore();
-  
-  const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
+  const { user: currentUser } = useAppSession();
   const [isRegistered, setIsRegistered] = useState(false);
   const [isRegistrationLoading, setIsRegistrationLoading] = useState(false);
-
-  const eventDocRef = useMemo(() => {
-    if (!firestore || !eventId) return null;
-    return doc(firestore, 'events', eventId);
-  }, [firestore, eventId]);
-  
-  const registrationsQuery = useMemo(() => {
-      if (!firestore || !eventId) return null;
-      return query(collection(firestore, 'registrations'), where('eventId', '==', eventId));
-  }, [firestore, eventId]);
-
-  const { data: event, isLoading: isEventLoading } = useDoc<Event>(eventDocRef);
-  const { data: registrations, isLoading: areRegistrationsLoading } = useCollection<Registration>(registrationsQuery);
+  const [registrationCount, setRegistrationCount] = useState<number | null>(null);
+  const { data: event, isLoading: isEventLoading } = useNeonDoc<Event>('events', eventId);
+  const { data: registrations, isLoading: areRegistrationsLoading } =
+    useNeonCollection<Registration>('registrations', { eventId });
 
   useEffect(() => {
-    const userStr = localStorage.getItem('loggedInUser');
-    if (userStr) {
-      // In a real app, we might need to fetch the full user object
-      const parsedUser = JSON.parse(userStr);
-      setCurrentUser(parsedUser);
-    }
-  }, []);
+    let active = true;
+    getRegistrationCount(eventId)
+      .then((count) => {
+        if (active) setRegistrationCount(count);
+      })
+      .catch((error) => {
+        console.error('Failed to load registration count', error);
+        if (active) setRegistrationCount(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [eventId]);
 
   useEffect(() => {
     if (registrations && currentUser) {
@@ -60,13 +57,23 @@ export default function EventDetailPage() {
     }
   }, [registrations, currentUser]);
 
+  const refreshRegistrationCount = async () => {
+    try {
+      const count = await getRegistrationCount(eventId);
+      setRegistrationCount(count);
+    } catch (error) {
+      console.error('Failed to refresh registration count', error);
+    }
+  };
+
   const handleRegister = async () => {
     if (!currentUser || !event) return;
     setIsRegistrationLoading(true);
     try {
       await addRegistration(currentUser.email, event);
+      setIsRegistered(true);
+      await refreshRegistrationCount();
       toast({ title: "Registration Successful", description: `You are now registered for "${event.title}".` });
-      // The useCollection hook will automatically update the UI
     } catch(e) {
       toast({ title: "Registration Failed", description: "An error occurred.", variant: "destructive" });
     } finally {
@@ -79,6 +86,8 @@ export default function EventDetailPage() {
     setIsRegistrationLoading(true);
     try {
       await removeRegistration(currentUser.email, event.id);
+      setIsRegistered(false);
+      await refreshRegistrationCount();
       toast({ title: "Unregistered", description: `You are no longer registered for "${event.title}".` });
     } catch(e) {
       toast({ title: "Unregistration Failed", description: "An error occurred.", variant: "destructive" });
@@ -119,7 +128,7 @@ export default function EventDetailPage() {
   const imageUrlToDisplay = event.imageUrl || DEFAULT_EVENT_IMAGE_URL;
   const imageHintToDisplay = event.imageHint || DEFAULT_EVENT_IMAGE_HINT;
   
-  const spotsLeft = (event.capacity && registrations) ? event.capacity - registrations.length : null;
+  const spotsLeft = (event.capacity && registrationCount !== null) ? event.capacity - registrationCount : null;
   const isFull = spotsLeft !== null && spotsLeft <= 0;
 
   return (
@@ -178,7 +187,7 @@ export default function EventDetailPage() {
                 {event.capacity && (
                     <div className="text-center p-4 bg-muted/50 rounded-lg">
                         <h3 className="text-lg font-semibold text-foreground/90 flex items-center justify-center gap-2 mb-2"><Users />{t('eventDetail.capacity.title')}</h3>
-                        <p className="text-3xl font-bold text-primary">{registrations ? registrations.length : 0} / {event.capacity}</p>
+                        <p className="text-3xl font-bold text-primary">{registrationCount ?? '—'} / {event.capacity}</p>
                         {spotsLeft !== null && <p className="text-sm text-muted-foreground">{spotsLeft > 0 ? `${spotsLeft} ${t('eventDetail.capacity.spotsLeft')}` : t('eventDetail.capacity.full')}</p>}
                     </div>
                 )}

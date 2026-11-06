@@ -1,15 +1,15 @@
 
 "use client"; 
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CalendarDays, Search } from "lucide-react";
 import type { Event, EventCategory } from '@/types/event'; 
 import { format, parseISO } from "date-fns";
 import EventCard from '@/components/events/EventCard';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useFirestore, useCollection } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
+import type { CollectionFilter } from '@/lib/neon-client';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
@@ -25,24 +25,17 @@ const eventCategories: { value: EventCategory | 'all', labelKey: string }[] = [
 
 export default function EventsPage() {
   const { t } = useTranslation();
-  const firestore = useFirestore();
-
   const [searchTerm, setSearchTerm] = useState('');
   const [filterCategory, setFilterCategory] = useState<EventCategory | 'all'>('all');
-
-  const eventsQuery = useMemo(() => {
-    if (!firestore) return null;
-    
-    const baseQuery = query(collection(firestore, 'events'), orderBy('date', 'desc'));
-    
-    if (filterCategory !== 'all') {
-        return query(baseQuery, where('category', '==', filterCategory));
-    }
-
-    return baseQuery;
-  }, [firestore, filterCategory]);
-
-  const { data: allEvents, isLoading } = useCollection<Event>(eventsQuery);
+  const filters = useMemo<CollectionFilter>(
+    (): CollectionFilter => {
+      if (filterCategory === 'all') return {};
+      return { category: filterCategory };
+    },
+    [filterCategory]
+  );
+  const { data: allEvents, isLoading } =
+    useNeonCollection<Event>('events', filters, 'date', 'desc');
 
   const filteredAndSortedEvents = useMemo(() => {
     if (!allEvents) return [];

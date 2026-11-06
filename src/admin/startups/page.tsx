@@ -2,7 +2,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -15,30 +15,21 @@ import { ArrowLeft, Building, Search, CheckCircle, XCircle, Loader2 } from 'luci
 import { useTranslation } from '@/hooks/useTranslation';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, doc, updateDoc } from 'firebase/firestore';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
+import { updateDocument } from '@/lib/neon-client';
 
 export default function StartupApprovalsPage() {
-  const firestore = useFirestore();
   const { toast } = useToast();
   const { t } = useTranslation();
-
-  const startupsCollectionRef = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, 'startups');
-  }, [firestore]);
-
-  const { data: startups, isLoading } = useCollection<Startup>(startupsCollectionRef);
+  const { data: startups, isLoading } = useNeonCollection<Startup>('startups');
 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<Startup['status'] | 'all'>('all');
   const [filterProjectType, setFilterProjectType] = useState<ProjectType | 'all'>('all');
 
   const handleStatusChange = async (startupId: string, newStatus: Startup['status']) => {
-    if (!firestore) return;
-    const startupDocRef = doc(firestore, 'startups', startupId);
     try {
-      await updateDoc(startupDocRef, { status: newStatus });
+      await updateDocument('startups', startupId, { status: newStatus });
       const startupToUpdate = startups?.find(s => s.id === startupId);
       toast({
         title: t('admin.startups.toast.statusUpdated.title'),

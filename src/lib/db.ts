@@ -9,6 +9,10 @@ export const pool =
     connectionString: process.env.DATABASE_URL
   });
 
+pool.on('connect', (client) => {
+  void client.query('SET search_path TO public');
+});
+
 if (process.env.NODE_ENV !== 'production') {
   globalForPg._startupIdeasDbPool = pool;
 }

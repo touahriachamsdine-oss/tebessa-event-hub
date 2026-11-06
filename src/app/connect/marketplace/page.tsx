@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Offer, AppUser } from '@/types';
@@ -12,46 +12,19 @@ import { useTranslation } from '@/hooks/useTranslation';
 import OfferCard from '@/components/connect/OfferCard';
 import CreateOfferForm from '@/components/connect/CreateOfferForm';
 import { Button } from '@/components/ui/button';
-import { useUser, useFirestore, useCollection } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { useAppSession } from '@/providers/app-session-provider';
+import { useNeonCollection } from '@/hooks/use-neon-collection';
 
 export default function MarketplacePage() {
-    const { user: authUser, isUserLoading: isAuthLoading } = useUser();
-    const firestore = useFirestore();
-    const [currentUser, setCurrentUser] = useState<AppUser | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const { user: currentUser, isUserLoading: isLoading } = useAppSession();
     const { t } = useTranslation();
-
-    const offersCollectionRef = useMemo(() => {
-        if (!firestore) return null;
-        return collection(firestore, 'offers');
-    }, [firestore]);
-
-    const { data: offers, isLoading: areOffersLoading } = useCollection<Offer>(offersCollectionRef);
-
-    useEffect(() => {
-        const loadUser = async () => {
-            if (authUser) {
-                // In a real app, fetch full user profile from Firestore using authUser.uid
-                const allUsersStr = localStorage.getItem('demoUsers');
-                 if (allUsersStr) {
-                    const allUsers: AppUser[] = JSON.parse(allUsersStr);
-                    const fullUser = allUsers.find(u => u.email === authUser.email);
-                     if (fullUser) setCurrentUser(fullUser);
-                 }
-            } else {
-                setCurrentUser(null);
-            }
-            setIsLoading(isAuthLoading);
-        };
-        loadUser();
-    }, [authUser, isAuthLoading]);
+    const { data: offers, isLoading: areOffersLoading } = useNeonCollection<Offer>('offers');
 
     const { requests, services } = useMemo(() => {
         if (!offers) return { requests: [], services: [] };
         const sortedOffers = [...offers].sort((a, b) => {
-            const dateA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
-            const dateB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            const dateA = new Date(a.createdAt).getTime() || 0;
+            const dateB = new Date(b.createdAt).getTime() || 0;
             return dateB - dateA;
         });
         return {

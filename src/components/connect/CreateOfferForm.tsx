@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -22,10 +22,7 @@ import { offerFormSchema, type OfferFormData } from '@/schemas/offer';
 import type { AppUser, OfferType } from '@/types';
 import { UserRole } from '@/types';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useFirestore } from '@/firebase';
-import { collection } from 'firebase/firestore';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import { serverTimestamp } from 'firebase/firestore';
+import { createDocument } from '@/lib/neon-client';
 
 interface CreateOfferFormProps {
     currentUser: AppUser;
@@ -35,9 +32,8 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const { toast } = useToast();
     const { t } = useTranslation();
-    const firestore = useFirestore();
-
-    const canOfferService = [UserRole.ENTERPRISE, UserRole.TEACHER, UserRole.ALUMNI].includes(currentUser.role);
+    const serviceRoles = new Set<UserRole>([UserRole.ENTERPRISE, UserRole.TEACHER, UserRole.ALUMNI]);
+    const canOfferService = serviceRoles.has(currentUser.role);
     const offerType: OfferType = canOfferService ? 'service' : 'request';
 
     const form = useForm<OfferFormData>({
@@ -50,21 +46,11 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
         },
     });
 
-    const { fields, append, remove } = useFieldArray({
-        control: form.control,
-        name: "photoUrls",
-    });
+    const photoUrls = useWatch({ control: form.control, name: 'photoUrls' }) ?? [];
 
     const onSubmit = async (values: OfferFormData) => {
         setIsSubmitting(true);
-        if (!firestore) {
-            toast({ title: "Error", description: "Database not available", variant: "destructive" });
-            setIsSubmitting(false);
-            return;
-        }
-
         try {
-            const offersCollectionRef = collection(firestore, 'offers');
             const newOfferData = {
                 ...values,
                 type: offerType,
@@ -73,10 +59,10 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                 authorRole: currentUser.role,
                 authorFaculty: currentUser.faculty || null,
                 authorAffiliation: currentUser.startupAffiliation || null,
-                createdAt: serverTimestamp(),
+                createdAt: new Date().toISOString(),
             };
             
-            await addDocumentNonBlocking(offersCollectionRef, newOfferData);
+            await createDocument('offers', newOfferData);
 
             toast({
                 title: t('connect.offerCreated.title'),
@@ -155,8 +141,8 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                              <div>
                                 <FormLabel>{t('connect.form.photos.label')}</FormLabel>
                                 <div className="space-y-2 mt-1">
-                                    {fields.map((item, index) => (
-                                        <div key={item.id} className="flex items-center gap-2">
+                                    {photoUrls.map((_, index) => (
+                                        <div key={index} className="flex items-center gap-2">
                                         <FormField
                                             control={form.control}
                                             name={`photoUrls.${index}`}
@@ -172,14 +158,14 @@ export default function CreateOfferForm({ currentUser }: CreateOfferFormProps) {
                                             </FormItem>
                                             )}
                                         />
-                                        <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
+                                        <Button type="button" variant="destructive" size="icon" onClick={() => form.setValue('photoUrls', photoUrls.filter((__, itemIndex) => itemIndex !== index), { shouldDirty: true })} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                                             <Trash2 className="h-4 w-4" />
                                             <span className="sr-only">{t('profile.startup.button.removePhoto')}</span>
                                         </Button>
                                         </div>
                                     ))}
-                                    {fields.length < 3 && (
-                                        <Button type="button" variant="outline" onClick={() => append("")} disabled={fields.length >= 3} className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
+                                    {photoUrls.length < 3 && (
+                                        <Button type="button" variant="outline" onClick={() => form.setValue('photoUrls', [...photoUrls, ''], { shouldDirty: true })} disabled={photoUrls.length >= 3} className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
                                             <PlusCircle className="mr-2 h-4 w-4" /> {t('connect.form.photos.add')}
                                         </Button>
                                     )}

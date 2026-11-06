@@ -35,46 +35,65 @@ export default function ContractDetailPage() {
     const [price, setPrice] = useState<number | string>('');
 
     useEffect(() => {
-        const userStr = localStorage.getItem('loggedInUser');
-        if (userStr && contractId) {
-            const user: AppUser = JSON.parse(userStr);
-            setCurrentUser(user);
-            const fetchedContract = getContractById(contractId);
-            if (fetchedContract) {
-                setContract(fetchedContract);
-                setDetails(fetchedContract.contractDetails || '');
-                setPrice(fetchedContract.price || '');
+        async function loadContract() {
+            try {
+                const userStr = localStorage.getItem('loggedInUser');
+                if (userStr && contractId) {
+                    const user: AppUser = JSON.parse(userStr);
+                    setCurrentUser(user);
+                    const fetchedContract = await getContractById(contractId);
+                    if (fetchedContract) {
+                        setContract(fetchedContract);
+                        setDetails(fetchedContract.contractDetails || '');
+                        setPrice(fetchedContract.price || '');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load contract', error);
+                toast({ title: 'Unable to load contract', description: String(error), variant: 'destructive' });
+            } finally {
+                setIsLoading(false);
             }
         }
-        setIsLoading(false);
-    }, [contractId]);
+        void loadContract();
+    }, [contractId, toast]);
 
-    const handleEnterpriseSubmit = () => {
+    const handleEnterpriseSubmit = async () => {
         if (!contract) return;
         setIsSubmitting(true);
-        updateContract(contract.id, {
-            contractDetails: details,
-            price: Number(price),
-            status: 'pending_student_acceptance'
-        });
-        toast({ title: "Contract Updated", description: "The contract details have been sent to the student for approval." });
-        setContract(prev => prev ? {...prev, status: 'pending_student_acceptance', contractDetails: details, price: Number(price)} : null);
-        setIsSubmitting(false);
+        try {
+            await updateContract(contract.id, {
+                contractDetails: details,
+                price: Number(price),
+                status: 'pending_student_acceptance'
+            });
+            toast({ title: "Contract Updated", description: "The contract details have been sent to the student for approval." });
+            setContract(prev => prev ? {...prev, status: 'pending_student_acceptance', contractDetails: details, price: Number(price)} : null);
+        } catch (error) {
+            toast({ title: 'Unable to update contract', description: String(error), variant: 'destructive' });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handleStudentAgreement = () => {
+    const handleStudentAgreement = async () => {
         if (!contract) return;
         setIsSubmitting(true);
-        updateContract(contract.id, {
-            status: 'active',
-            studentAgreedAt: new Date().toISOString()
-        });
-        toast({ title: "Contract Accepted!", description: "The agreement is now active." });
-        setContract(prev => prev ? {...prev, status: 'active'} : null);
-        setIsSubmitting(false);
+        try {
+            await updateContract(contract.id, {
+                status: 'active',
+                studentAgreedAt: new Date().toISOString()
+            });
+            toast({ title: "Contract Accepted!", description: "The agreement is now active." });
+            setContract(prev => prev ? {...prev, status: 'active'} : null);
+        } catch (error) {
+            toast({ title: 'Unable to update contract', description: String(error), variant: 'destructive' });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handlePaymentConfirmation = () => {
+    const handlePaymentConfirmation = async () => {
         if (!contract || !currentUser) return;
         setIsSubmitting(true);
         
@@ -94,12 +113,15 @@ export default function ContractDetailPage() {
             updates.status = 'completed';
         }
         
-        updateContract(contract.id, updates);
-
-        setContract(prev => prev ? {...prev, ...updates} : null);
-
-        toast({ title: "Payment Confirmed", description: "Your payment confirmation has been recorded." });
-        setIsSubmitting(false);
+        try {
+            await updateContract(contract.id, updates);
+            setContract(prev => prev ? {...prev, ...updates} : null);
+            toast({ title: "Payment Confirmed", description: "Your payment confirmation has been recorded." });
+        } catch (error) {
+            toast({ title: 'Unable to update contract', description: String(error), variant: 'destructive' });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
     
     const getStatusText = (status: ContractStatus) => {

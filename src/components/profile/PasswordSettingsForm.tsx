@@ -9,7 +9,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2, KeyRound, Eye, EyeOff, ShieldAlert } from "lucide-react";
 import { useTranslation } from '@/hooks/useTranslation';
 import type { AppUser } from '@/types';
-import { getUsers, saveUsers } from '@/data/users'; 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { changePasswordSchema, type ChangePasswordFormData } from '@/schemas/profile';
@@ -40,25 +39,34 @@ export default function PasswordSettingsForm({ currentUser }: PasswordSettingsFo
     const handlePasswordSubmit = async (values: ChangePasswordFormData) => {
         if (!currentUser) return;
         setIsPasswordSubmitting(true);
-        await new Promise(resolve => setTimeout(resolve, 1000));
-
-        const users = await getUsers();
-        const userIndex = users.findIndex(u => u.email === currentUser.email);
-
-        // In a real app, this check would be done securely on a server
-        if (userIndex === -1 || users[userIndex].password !== values.currentPassword) {
-            passwordForm.setError("currentPassword", { type: "manual", message: t('profileSettings.toast.invalidCurrentPassword.description') });
-            toast({ title: t('profileSettings.toast.passwordChangeFailed.title'), description: t('profileSettings.toast.invalidCurrentPassword.description'), variant: "destructive" });
+        try {
+            const response = await fetch(`/api/app-users/${encodeURIComponent(currentUser.id)}/password`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(values)
+            });
+            const result = await response.json() as { error?: string };
+            if (!response.ok) {
+                if (result.error === 'invalid_current_password') {
+                    passwordForm.setError('currentPassword', {
+                        type: 'manual',
+                        message: t('profileSettings.toast.invalidCurrentPassword.description')
+                    });
+                    throw new Error(t('profileSettings.toast.invalidCurrentPassword.description'));
+                }
+                throw new Error(result.error || t('profileSettings.toast.passwordChangeFailed.description'));
+            }
+            toast({ title: t('profileSettings.toast.passwordChanged.title'), description: t('profileSettings.toast.passwordChanged.description') });
+            passwordForm.reset();
+        } catch (error) {
+            toast({
+                title: t('profileSettings.toast.passwordChangeFailed.title'),
+                description: error instanceof Error ? error.message : t('profileSettings.toast.passwordChangeFailed.description'),
+                variant: 'destructive'
+            });
+        } finally {
             setIsPasswordSubmitting(false);
-            return;
         }
-
-        users[userIndex].password = values.newPassword;
-        await saveUsers(users);
-
-        toast({ title: t('profileSettings.toast.passwordChanged.title'), description: t('profileSettings.toast.passwordChanged.description') });
-        passwordForm.reset();
-        setIsPasswordSubmitting(false);
     };
 
     return (

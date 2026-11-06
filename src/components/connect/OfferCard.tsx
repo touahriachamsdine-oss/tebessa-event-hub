@@ -45,12 +45,20 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
     const canDelete = isAuthor || isAdmin;
     const canStartAgreement = isEnterprise && isStudentRequest && !isAuthor;
 
-    const handleDelete = () => {
-        deleteOffer(offer.id);
-        toast({
-            title: t('connect.offerDeleted.title'),
-            description: t('connect.offerDeleted.description'),
-        });
+    const handleDelete = async () => {
+        try {
+            await deleteOffer(offer.id);
+            toast({
+                title: t('connect.offerDeleted.title'),
+                description: t('connect.offerDeleted.description'),
+            });
+        } catch (error) {
+            toast({
+                title: t('connect.offerFailed.title'),
+                description: error instanceof Error ? error.message : String(error),
+                variant: 'destructive',
+            });
+        }
     };
 
     const handleStartAgreement = async () => {
@@ -148,7 +156,7 @@ export default function OfferCard({ offer, currentUser }: OfferCardProps) {
             <CardFooter className="flex justify-between items-center text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    <span>{offer.createdAt?.toDate ? format(offer.createdAt.toDate(), "MMM d, yyyy") : 'Just now'}</span>
+                    <span>{offer.createdAt && !Number.isNaN(parseISO(offer.createdAt).getTime()) ? format(parseISO(offer.createdAt), "MMM d, yyyy") : 'Just now'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                     {renderAction()}

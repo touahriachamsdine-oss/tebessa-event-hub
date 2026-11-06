@@ -64,7 +64,7 @@ export default function ScanQrPage() {
     setError(null);
     setProcessedEventInfo(null);
 
-    const event = getEventById(eventId);
+    const event = await getEventById(eventId);
     if (!event) {
       const eventNotFoundMsg = t('scanQr.error.eventNotFound.description', { eventId });
       setError(eventNotFoundMsg);
@@ -78,14 +78,14 @@ export default function ScanQrPage() {
       return;
     }
 
-    const latestRecord = getLatestUserAttendanceForEvent(userId, eventId);
+    const latestRecord = await getLatestUserAttendanceForEvent(userId, eventId);
     const newStatus: AttendanceStatus =
       !latestRecord || latestRecord.status === 'checked_out' ? 'checked_in' : 'checked_out';
 
     try {
       // Simulate network delay
       await new Promise(resolve => setTimeout(resolve, 700)); 
-      addAttendanceEntry(userId, eventId, newStatus);
+      await addAttendanceEntry(userId, eventId, newStatus);
       const statusMsg = newStatus === 'checked_in' ? t('scanQr.success.checkedIn') : t('scanQr.success.checkedOut');
       setProcessedEventInfo({ eventName: event.title, status: newStatus });
       toast({

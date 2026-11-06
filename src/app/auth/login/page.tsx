@@ -22,9 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { UserRole, type AppUser } from "@/types";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useAuth, useFirestore } from '@/firebase';
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { signIn, getSession } from 'next-auth/react';
 
 
 export default function LoginPage() {
@@ -33,9 +31,6 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const { t } = useTranslation();
-  const auth = useAuth();
-  const firestore = useFirestore();
-
   const form = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -46,75 +41,39 @@ export default function LoginPage() {
 
   async function onSubmit(values: LoginFormData) {
     setIsSubmitting(true);
-    if (!auth || !firestore) {
-        toast({ title: "Error", description: "Firebase not initialized.", variant: "destructive" });
-        setIsSubmitting(false);
-        return;
-    }
-
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
-
-      // Fetch user profile from Firestore
-      const userDocRef = doc(firestore, "users", user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-
-      if (!userDocSnap.exists()) {
-        // This case can happen if auth user exists but firestore doc doesn't
-        // Could log them out or create a profile, here we throw an error
-        await auth.signOut();
-        throw new Error("User profile not found in database.");
+      const result = await signIn('app-user-credentials', {
+        email: values.email,
+        password: values.password,
+        redirect: false
+      });
+      if (!result || result.error) {
+        toast({
+          title: t('loginForm.toast.loginFailed.title'),
+          description: t('loginForm.toast.invalidCredentials.description'),
+          variant: 'destructive'
+        });
+        return;
       }
-      
-      const userData = userDocSnap.data() as AppUser;
 
-      if (userData.status !== 'active') {
-         let messageKey = "loginForm.toast.accountNotActive.description";
-         if (userData.status === 'pending_approval') {
-            messageKey = "loginForm.toast.accountPendingApproval.description";
-         }
-         await auth.signOut();
-         toast({ title: t('loginForm.toast.loginFailed.title'), description: t(messageKey), variant: "destructive" });
-         setIsSubmitting(false);
-         return;
-      }
-      
-      const userToStore = {
-        uid: user.uid,
-        email: user.email,
-        role: userData.role,
-        startupAffiliation: userData.startupAffiliation,
-        startupId: userData.startupId,
-      };
+      const session = await getSession();
+      const userData = session?.user.appUser;
+      const redirectPath = userData?.role === UserRole.ADMIN ? '/admin' : '/events';
 
-      localStorage.setItem('loggedInUser', JSON.stringify(userToStore));
-      window.dispatchEvent(new CustomEvent('authChange'));
-
-      let redirectPath = "/events";
-      if (userData.role === UserRole.ADMIN) {
-        redirectPath = "/admin";
-      }
-      
       toast({
         title: t('loginForm.toast.loginSuccess.title'),
-        description: `Welcome back, ${userData.name}!`,
+        description: `Welcome back, ${userData?.name ?? session?.user.name ?? ''}!`,
       });
       
       router.push(redirectPath);
 
-    } catch (error: any) {
-      let messageKey = "loginForm.toast.loginFailed.description";
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-          messageKey = "loginForm.toast.invalidCredentials.description";
-      } else if (error.message.includes("User profile not found")) {
-          messageKey = "loginForm.toast.loginFailed.description"; // Or a more specific message
-      }
+    } catch {
       toast({
         title: t('loginForm.toast.loginFailed.title'),
-        description: t(messageKey),
+        description: t('loginForm.toast.loginFailed.description'),
         variant: "destructive",
       });
+    } finally {
       setIsSubmitting(false);
     }
   }

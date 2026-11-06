@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -45,10 +45,7 @@ export default function ManageStartupPage() {
     },
   });
 
-  const { fields, append, remove } = useFieldArray({
-    control: form.control,
-    name: "photoUrls",
-  });
+  const photoUrls = useWatch({ control: form.control, name: 'photoUrls' }) ?? [];
 
   useEffect(() => {
     const loadData = async () => {
@@ -93,7 +90,7 @@ export default function ManageStartupPage() {
         photoUrls: values.photoUrls || [],
       };
       
-      const result = await updateStartup(startup.id, updatedData);
+      const result = await updateStartup(startup.id, updatedData, currentUser.id);
       if (result) {
         setStartup(result); 
          toast({
@@ -153,20 +150,6 @@ export default function ManageStartupPage() {
             <p className="text-sm text-muted-foreground">
                 {t('profile.startup.noAffiliation.adminNote')}
             </p>
-            {currentUser.startupAffiliation && startup?.status === 'pending_approval' && (
-                 <Alert variant="default" className="mt-4 text-left bg-primary/10 border-primary/30">
-                    <Info className="h-4 w-4 !text-primary" />
-                    <AlertTitle className="!text-primary">{t('profile.startup.status.pending_approval')}</AlertTitle>
-                    <AlertDescription>{t('profile.startup.status.pending_approval_desc')}</AlertDescription>
-                </Alert>
-            )}
-             {currentUser.startupAffiliation && startup?.status === 'rejected' && (
-                 <Alert variant="destructive" className="mt-4 text-left">
-                    <Info className="h-4 w-4" />
-                    <AlertTitle>{t('profile.startup.status.rejected')}</AlertTitle>
-                    <AlertDescription>{t('profile.startup.status.rejected_desc')}</AlertDescription>
-                </Alert>
-            )}
           </CardContent>
         </Card>
       </div>
@@ -253,8 +236,8 @@ export default function ManageStartupPage() {
               <div>
                 <FormLabel>{t('profile.startup.label.photos')}</FormLabel>
                 <div className="space-y-3 mt-1">
-                  {fields.map((item, index) => (
-                    <div key={item.id} className="flex items-center gap-2">
+                  {photoUrls.map((_, index) => (
+                    <div key={index} className="flex items-center gap-2">
                       <FormField
                         control={form.control}
                         name={`photoUrls.${index}`}
@@ -270,23 +253,23 @@ export default function ManageStartupPage() {
                           </FormItem>
                         )}
                       />
-                      <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)} disabled={startup.status === 'rejected'} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
+                      <Button type="button" variant="destructive" size="icon" onClick={() => form.setValue('photoUrls', photoUrls.filter((__, itemIndex) => itemIndex !== index), { shouldDirty: true })} disabled={startup.status === 'rejected'} className="transform hover:scale-110 hover:-translate-y-0.5 active:scale-90 transition-all duration-200 ease-in-out">
                         <Trash2 className="h-4 w-4" />
                          <span className="sr-only">{t('profile.startup.button.removePhoto')}</span>
                       </Button>
                     </div>
                   ))}
-                  {fields.length < 5 && (
-                    <Button type="button" variant="outline" onClick={() => append("")} disabled={startup.status === 'rejected' || fields.length >= 5} className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
+                  {photoUrls.length < 5 && (
+                    <Button type="button" variant="outline" onClick={() => form.setValue('photoUrls', [...photoUrls, ''], { shouldDirty: true })} disabled={startup.status === 'rejected' || photoUrls.length >= 5} className="transform hover:scale-105 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 ease-in-out">
                       <PlusCircle className="mr-2 h-4 w-4" /> {t('profile.startup.button.addPhotoUrl')}
                     </Button>
                   )}
-                  {fields.length > 0 && (
+                  {photoUrls.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-4">
-                        {fields.map((item, index) => form.getValues(`photoUrls.${index}`) && (
-                            <div key={`preview-${item.id}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in hover:scale-105 transition-transform duration-200 ease-in-out" style={{animationDelay: `${index * 0.1}s`}}>
+                        {photoUrls.map((url, index) => url && (
+                            <div key={`preview-${index}`} className="relative aspect-video rounded-md overflow-hidden border animate-scale-in hover:scale-105 transition-transform duration-200 ease-in-out" style={{animationDelay: `${index * 0.1}s`}}>
                                 <Image 
-                                    src={form.getValues(`photoUrls.${index}`) || "https://placehold.co/200x150.png"} 
+                                    src={url || "https://placehold.co/200x150.png"}
                                     alt={`${t('profile.startup.photoPreviewAltText', { startupName: startup.name, number: index + 1})}`}
                                     layout="fill"
                                     objectFit="cover"

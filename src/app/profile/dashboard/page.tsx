@@ -31,15 +31,7 @@ export default function DashboardPage() {
                 return;
             }
 
-            const allUsersStr = localStorage.getItem('demoUsers');
-            const allUsers = allUsersStr ? JSON.parse(allUsersStr) : [];
-            const parsedUser: {email: string} = JSON.parse(userStr);
-            const fullUser = allUsers.find((u: AppUser) => u.email === parsedUser.email);
-            
-            if (!fullUser) {
-                 setIsLoading(false);
-                 return;
-            }
+            const fullUser: AppUser = JSON.parse(userStr);
             setCurrentUser(fullUser);
 
             // Fetch user specific data

@@ -507,6 +507,7 @@
   "loadingAdminArea": "جاري تحميل منطقة الإدارة...",
   "loadingLabArea": "جاري تحميل منطقة المختبر...",
   "unauthorizedAccess": "غير مصرح به. جاري التوجيه لتسجيل الدخول...",
+  "profile.dashboard.description": "مساحتك الشخصية للفعاليات وشركتك الناشئة وعقودك.",
   "profile.myStartup": "شركتي الناشئة",
   "profile.startup.description": "إدارة ملف شركتك الناشئة: {{startupName}}.",
   "profile.startup.defaultDescription": "وصف أولي لـ {{startupName}}.",

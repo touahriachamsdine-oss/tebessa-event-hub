@@ -9,7 +9,7 @@ import Footer from '@/components/layout/Footer';
 import { I18nProvider } from '@/contexts/I18nContext';
 import HtmlUpdaterClient from '@/components/layout/HtmlUpdaterClient';
 import FloatingIconsBackground from '@/components/layout/FloatingIconsBackground';
-import { FirebaseClientProvider } from '@/firebase';
+import { AppSessionProvider } from '@/providers/app-session-provider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -43,7 +43,7 @@ export default function RootLayout({
       <html lang="en" dir="ltr">
         <body className={`${geistSans.variable} ${geistMono.variable} ${notoSansArabic.variable} antialiased`}>
           <HtmlUpdaterClient />
-          <FirebaseClientProvider>
+          <AppSessionProvider>
             <FloatingIconsBackground />
             <div className="flex flex-col min-h-screen relative z-0">
               <Header />
@@ -53,7 +53,7 @@ export default function RootLayout({
               <Footer />
             </div>
             <Toaster />
-          </FirebaseClientProvider>
+          </AppSessionProvider>
         </body>
       </html>
     </I18nProvider>

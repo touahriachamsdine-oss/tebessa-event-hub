@@ -508,6 +508,7 @@
   "loadingAdminArea": "Chargement de la zone d'administration...",
   "loadingLabArea": "Chargement de la zone de laboratoire...",
   "unauthorizedAccess": "Non autorisé. Redirection vers la connexion...",
+  "profile.dashboard.description": "Votre espace personnel pour les événements, votre startup et vos contrats.",
   "profile.myStartup": "Ma Startup",
   "profile.startup.description": "Gérez le profil de votre startup: {{startupName}}.",
   "profile.startup.defaultDescription": "Description initiale pour {{startupName}}.",

@@ -1,51 +1,38 @@
+import type { AppUser } from '@/types';
 
-import type { AppUser, Startup } from '@/types';
-import { UserRole } from '@/types';
-import { addNotification } from './notifications'; // Import notification helper
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
-import { firestore } from '@/firebase/config';
-
-const DEFAULT_PASSWORD = "Password123!";
-
-export const getUsers = async (): Promise<AppUser[]> => {
-    const usersCollectionRef = collection(firestore, 'users');
-    const querySnapshot = await getDocs(usersCollectionRef);
-    const users: AppUser[] = [];
-    querySnapshot.forEach((doc) => {
-        users.push({ id: doc.id, ...doc.data() } as AppUser);
-    });
-    return users;
-};
-
-export const getUserById = async (id: string): Promise<AppUser | undefined> => {
-    const docRef = doc(firestore, 'users', id);
-    const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as AppUser : undefined;
+async function requestUsers<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, {
+    ...init,
+    headers: {
+      ...(init?.body ? { 'content-type': 'application/json' } : {}),
+      ...init?.headers
+    }
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(body?.error || `User request failed (${response.status})`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
 }
 
+export const getUsers = () => requestUsers<AppUser[]>('/api/app-users');
 
-export const saveUsers = async (updatedUsers: AppUser[]): Promise<void> => {
-  // This is inefficient for Firestore. Prefer updating docs individually.
-  // This function can be kept for bulk operations if necessary, but with caution.
-  console.warn("saveUsers is a potentially inefficient operation. Update documents individually where possible.");
-  const batch = [];
-  for (const user of updatedUsers) {
-    const userRef = doc(firestore, 'users', user.id);
-    // Spreading password is a security risk if it ever exists on the object.
-    const { password, ...userData } = user;
-    batch.push(setDoc(userRef, userData, { merge: true }));
-  }
-  await Promise.all(batch);
-  window.dispatchEvent(new CustomEvent('usersUpdated'));
-};
+export const getUserById = (id: string) =>
+  requestUsers<AppUser>(`/api/app-users/${encodeURIComponent(id)}`);
 
-export const findUserByEmail = async (email: string): Promise<AppUser | undefined> => {
-    const users = await getUsers();
-    return users.find(user => user.email.toLowerCase() === email.toLowerCase());
-};
+export async function saveUsers(updatedUsers: AppUser[]): Promise<void> {
+  await Promise.all(updatedUsers.map(({ id, ...user }) => updateUser(id, user)));
+}
 
-export const updateUser = async (userId: string, updates: Partial<AppUser>): Promise<void> => {
-    const userRef = doc(firestore, 'users', userId);
-    await updateDoc(userRef, updates);
-    window.dispatchEvent(new CustomEvent('usersUpdated'));
-};
+export async function findUserByEmail(email: string): Promise<AppUser | undefined> {
+  const users = await getUsers();
+  return users.find((user) => user.email.toLowerCase() === email.toLowerCase());
+}
+
+export function updateUser(userId: string, updates: Partial<AppUser>): Promise<void> {
+  return requestUsers<void>(`/api/app-users/${encodeURIComponent(userId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(updates)
+  });
+}

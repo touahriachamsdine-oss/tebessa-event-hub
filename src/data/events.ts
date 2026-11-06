@@ -1,30 +1,12 @@
-
 import type { Event } from '@/types/event';
-import { collection, getDocs, doc, getDoc, setDoc } from 'firebase/firestore';
-import { firestore } from '@/firebase/config';
+import { createDocument, getDocument, listDocuments, updateDocument } from '@/lib/neon-client';
 
-export const getEvents = async (): Promise<Event[]> => {
-    const eventsCollectionRef = collection(firestore, 'events');
-    const querySnapshot = await getDocs(eventsCollectionRef);
-    const events: Event[] = [];
-    querySnapshot.forEach((doc) => {
-        events.push({ id: doc.id, ...doc.data() } as Event);
-    });
-    return events;
-};
+export const getEvents = () => listDocuments<Event>('events', {}, 'date', 'desc');
 
-export const getEventById = async (id: string): Promise<Event | undefined> => {
-    const docRef = doc(firestore, 'events', id);
-    const docSnap = await getDoc(docRef);
-    return docSnap.exists() ? { id: docSnap.id, ...docSnap.data() } as Event : undefined;
-};
+export const getEventById = (id: string) => getDocument<Event>('events', id);
 
-export const saveEvents = async (updatedEvents: Event[]): Promise<void> => {
-    const batch = [];
-    for (const event of updatedEvents) {
-        const eventRef = doc(firestore, 'events', event.id);
-        batch.push(setDoc(eventRef, event, { merge: true }));
-    }
-    await Promise.all(batch);
-    window.dispatchEvent(new CustomEvent('eventsUpdated'));
-};
+export const createEvent = (event: Omit<Event, 'id'>) => createDocument('events', event);
+
+export async function saveEvents(updatedEvents: Event[]): Promise<void> {
+  await Promise.all(updatedEvents.map(({ id, ...event }) => updateDocument('events', id, event)));
+}

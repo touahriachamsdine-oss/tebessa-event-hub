@@ -119,7 +119,7 @@ export interface Offer {
   authorFaculty?: string;
   authorAffiliation?: string;
   photoUrls?: string[];
-  createdAt: any; // Can be string or Firestore Timestamp
+  createdAt: string;
 }
 
 export interface Registration {

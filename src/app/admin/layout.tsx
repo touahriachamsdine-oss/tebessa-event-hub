@@ -3,11 +3,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { UserRole, type AppUser } from '@/types';
+import { UserRole } from '@/types';
 import { Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
-import { useUser, useFirestore } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { useAppSession } from '@/providers/app-session-provider';
 
 export default function AdminLayout({
   children,
@@ -16,47 +15,27 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const { t } = useTranslation();
-  const firestore = useFirestore();
-  const { user, isUserLoading } = useUser(); // Use the hook to get auth state
+  const { user, isUserLoading } = useAppSession();
 
   const [isAuthorized, setIsAuthorized] = useState(false);
   const [isVerifying, setIsVerifying] = useState(true);
 
   useEffect(() => {
-    // If Firebase is still checking the user, do nothing yet.
     if (isUserLoading) {
       return;
     }
 
-    // If no user is logged in, redirect immediately.
     if (!user) {
       router.push('/auth/login');
       return;
     }
-
-    // User is logged in, now verify their role from Firestore.
-    const verifyAdminRole = async () => {
-      const userDocRef = doc(firestore, "users", user.uid);
-      const userDocSnap = await getDoc(userDocRef);
-
-      if (userDocSnap.exists()) {
-        const userData = userDocSnap.data() as AppUser;
-        if (userData.role === UserRole.ADMIN) {
-          setIsAuthorized(true);
-        } else {
-          // User is valid but not an admin.
-          router.push('/events'); // Or a dedicated "unauthorized" page
-        }
-      } else {
-        // Logged in user has no corresponding document in Firestore.
-        router.push('/auth/login');
-      }
-      setIsVerifying(false);
-    };
-
-    verifyAdminRole();
-
-  }, [user, isUserLoading, firestore, router]);
+    if (user.role === UserRole.ADMIN) {
+      setIsAuthorized(true);
+    } else {
+      router.push('/events');
+    }
+    setIsVerifying(false);
+  }, [user, isUserLoading, router]);
 
   if (isVerifying || isUserLoading) {
     return (

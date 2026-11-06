@@ -4,7 +4,10 @@ import Credentials from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { getUserByEmail } from '@/lib/admin';
 import { getMemberByEmail } from '@/lib/members';
+import { getAppUserByEmail } from '@/lib/app-users';
 import { rateLimit } from '@/lib/rate-limit';
+import type { AppRole } from '@/types/next-auth';
+import type { AppUser } from '@/types';
 
 function allowLogin(email: string): boolean {
   return rateLimit(`login:${email}`, 25, 15 * 60_000).allowed;
@@ -99,25 +102,51 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           teamDomain: null
         };
       }
+    }),
+    Credentials({
+      name: 'app-user-credentials',
+      id: 'app-user-credentials',
+      credentials: {
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Password', type: 'password' }
+      },
+      async authorize(credentials) {
+        const email = typeof credentials?.email === 'string' ? credentials.email.trim().toLowerCase() : '';
+        const password = typeof credentials?.password === 'string' ? credentials.password : '';
+        if (!email || !password || !allowLogin(email)) return null;
+
+        const appUser = await getAppUserByEmail(email);
+        if (!appUser || appUser.status !== 'active') return null;
+        if (!await bcrypt.compare(password, appUser.passwordHash)) return null;
+
+        const { passwordHash: _passwordHash, ...profile } = appUser;
+        return {
+          id: appUser.id,
+          name: `${appUser.name} ${appUser.familyName}`.trim(),
+          email: appUser.email,
+          role: appUser.role,
+          teamDomain: null,
+          appUser: profile
+        };
+      }
     })
   ],
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as { role?: string }).role ?? 'team';
-        token.teamDomain = (user as { teamDomain?: string | null }).teamDomain ?? null;
+        token.role = (user.role as AppRole | undefined) ?? 'team';
+        token.teamDomain = user.teamDomain ?? null;
+        if (user.appUser) token.appUser = user.appUser as AppUser;
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.role = ((token.role as string | undefined) ?? 'team') as
-          | 'team'
-          | 'reviewer'
-          | 'admin';
+        session.user.role = (token.role as AppRole | undefined) ?? 'team';
         session.user.teamDomain = (token.teamDomain as string | null) ?? null;
+        if (token.appUser) session.user.appUser = token.appUser as AppUser;
       }
       return session;
     }

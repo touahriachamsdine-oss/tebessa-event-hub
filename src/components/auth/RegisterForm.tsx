@@ -30,12 +30,15 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useAuth, useFirestore } from '@/firebase';
-import { createUserWithEmailAndPassword } from "firebase/auth";
-import { doc, setDoc } from "firebase/firestore";
-import type { AppUser } from "@/types";
+
+const selfServiceRoles = new Set<UserRole>([
+  UserRole.STUDENT,
+  UserRole.TEACHER,
+  UserRole.ALUMNI,
+  UserRole.ORGANIZER,
+  UserRole.ENTERPRISE,
+]);
 import { getStartupByName } from "@/data/startups";
-import { addNotification } from "@/data/notifications";
 
 
 export default function RegisterForm() {
@@ -44,9 +47,6 @@ export default function RegisterForm() {
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
-  const auth = useAuth();
-  const firestore = useFirestore();
-
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -74,16 +74,7 @@ export default function RegisterForm() {
   async function onSubmit(values: RegisterFormData) {
     setIsSubmitting(true);
 
-    if (!auth || !firestore) {
-        toast({ title: "Error", description: "Firebase not initialized.", variant: "destructive" });
-        setIsSubmitting(false);
-        return;
-    }
-
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
-
       let startupIdToAffiliate: string | undefined = undefined;
       let finalStartupAffiliationName = values.startupAffiliation;
 
@@ -95,7 +86,6 @@ export default function RegisterForm() {
                 description: `The startup "${values.startupAffiliation}" does not exist. Please double-check the name or have the founder create it first.`,
                 variant: "destructive"
             });
-           await user.delete(); // Rollback user creation
            setIsSubmitting(false);
            return;
         } else {
@@ -104,42 +94,25 @@ export default function RegisterForm() {
         }
       }
 
-      const newUserPayload: Omit<AppUser, 'password'> = {
-        id: user.uid,
-        name: values.name,
-        familyName: values.familyName,
-        email: user.email!,
-        role: values.role,
-        faculty: values.faculty,
-        department: values.department,
-        startupAffiliation: finalStartupAffiliationName,
-        startupId: startupIdToAffiliate,
-        registrationNumber: values.registrationNumber,
-        rank: values.rank,
-        specialization: values.specialization,
-        academicYear: values.academicYear,
-        dob: values.dob,
-        pob: values.pob,
-        status: 'pending_approval',
-        createdAt: new Date().toISOString(),
-      };
-      
-      // Remove optional fields if they are empty
-      Object.keys(newUserPayload).forEach(key => {
-        const typedKey = key as keyof typeof newUserPayload;
-        if (newUserPayload[typedKey] === undefined || newUserPayload[typedKey] === '') {
-            delete newUserPayload[typedKey];
-        }
+      const response = await fetch('/api/app-users/register', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          ...values,
+          startupAffiliation: finalStartupAffiliationName,
+          startupId: startupIdToAffiliate
+        })
       });
-
-      await setDoc(doc(firestore, "users", user.uid), newUserPayload);
-      
-      // Notify admins
-       addNotification(
-        'admins', // Special ID for admin channel
-        `New user "${values.name} ${values.familyName}" registered as a ${values.role} and is awaiting approval.`,
-        '/admin/users'
-      );
+      const result = await response.json() as { error?: string };
+      if (!response.ok) {
+        if (result.error === 'email_taken') {
+          throw new Error('This email address is already in use by another account.');
+        }
+        if (result.error === 'role_requires_administrator') {
+          throw new Error('This role must be assigned by an administrator.');
+        }
+        throw new Error('Registration could not be completed. Please try again.');
+      }
 
 
       toast({
@@ -149,11 +122,10 @@ export default function RegisterForm() {
       });
       form.reset();
       
-    } catch (error: any) {
-       let message = t('registerForm.toast.registrationFailed.description');
-        if (error.code === 'auth/email-already-in-use') {
-            message = "This email address is already in use by another account.";
-        }
+    } catch (error) {
+       const message = error instanceof Error
+         ? error.message
+         : t('registerForm.toast.registrationFailed.description');
       toast({
         title: t('registerForm.toast.registrationFailed.title'),
         description: message,
@@ -309,7 +281,7 @@ export default function RegisterForm() {
                     </FormControl>
                     <SelectContent>
                       {Object.values(UserRole)
-                        .filter(role => ![UserRole.ADMIN, UserRole.FACULTY_HEADMASTER, UserRole.FACULTY_VICE_HEADMASTER, UserRole.COLLEGE_HEADMASTER, UserRole.COLLEGE_VICE_HEADMASTER].includes(role)) 
+                        .filter(role => selfServiceRoles.has(role))
                         .map((role) => (
                         <SelectItem key={role} value={role}>
                           {t(`registerForm.userRoles.${role.toLowerCase()}`)}

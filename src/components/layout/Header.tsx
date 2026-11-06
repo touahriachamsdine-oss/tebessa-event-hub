@@ -26,7 +26,8 @@ import { useTranslation } from "@/hooks/useTranslation";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getNotifications, markAllNotificationsAsRead } from "@/data/notifications";
 import { formatDistanceToNow } from "date-fns";
-import { useUser } from "@/firebase";
+import { useAppSession } from '@/providers/app-session-provider';
+import { signOut } from 'next-auth/react';
 
 
 export default function Header() {
@@ -44,8 +45,7 @@ export default function Header() {
     return () => media.removeEventListener('change', update);
   }, []);
 
-  const { user } = useUser();
-  const [currentUser, setCurrentUser] = React.useState<AppUser | null>(null);
+  const { user: currentUser } = useAppSession();
 
   const [profileImageUrl, setProfileImageUrl] = React.useState<string | null>(null);
 
@@ -64,40 +64,11 @@ export default function Header() {
   }, [currentUser]);
   
   React.useEffect(() => {
-    const fetchUserAndData = () => {
-        try {
-            const userStr = localStorage.getItem('loggedInUser');
-            if (userStr) {
-              const parsedUser = JSON.parse(userStr);
-              // In a real app, you'd fetch the full user profile with the UID.
-              // We'll simulate this by finding them in our localstorage "DB".
-              const allUsersStr = localStorage.getItem('demoUsers');
-              if (allUsersStr) {
-                const allUsers: AppUser[] = JSON.parse(allUsersStr);
-                const fullUser = allUsers.find(u => u.email === parsedUser.email);
-                setCurrentUser(fullUser || null);
-              }
-            } else {
-                setCurrentUser(null);
-            }
-            const savedImage = localStorage.getItem('profilePictureUrl');
-            setProfileImageUrl(savedImage);
-        } catch (error) {
-            console.error("Error fetching user data on auth change:", error);
-            setCurrentUser(null);
-            setProfileImageUrl(null);
-        }
-    };
-
-    fetchUserAndData(); // Initial load
-    window.addEventListener('authChange', fetchUserAndData);
-    window.addEventListener('storage', fetchUserAndData); // For cross-tab sync
-
-    return () => {
-        window.removeEventListener('authChange', fetchUserAndData);
-        window.removeEventListener('storage', fetchUserAndData);
-    };
-  }, [user]);
+    const updateProfileImage = () => setProfileImageUrl(localStorage.getItem('profilePictureUrl'));
+    updateProfileImage();
+    window.addEventListener('storage', updateProfileImage);
+    return () => window.removeEventListener('storage', updateProfileImage);
+  }, []);
 
   React.useEffect(() => {
     updateNotifications();
@@ -107,17 +78,15 @@ export default function Header() {
     };
   }, [currentUser, updateNotifications]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('loggedInUser');
+  const handleLogout = async () => {
+    await signOut({ redirect: false });
     localStorage.removeItem('profilePictureUrl');
-    setCurrentUser(null);
     setProfileImageUrl(null);
     toast({
       title: t('loggedOutTitle'),
       description: t('loggedOutDescription'),
     });
     router.push('/auth/login');
-    window.dispatchEvent(new CustomEvent('authChange'));
   };
   
   const handleMarkAllRead = () => {

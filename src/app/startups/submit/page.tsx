@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -40,11 +40,7 @@ export default function SubmitStartupPage() {
   useEffect(() => {
     const userStr = localStorage.getItem('loggedInUser');
     if (userStr) {
-      const allUsersStr = localStorage.getItem('demoUsers');
-      const allUsers = allUsersStr ? JSON.parse(allUsersStr) : [];
-      const parsedUser = JSON.parse(userStr);
-      const fullUser = allUsers.find((u:AppUser) => u.email === parsedUser.email);
-      setCurrentUser(fullUser || null); 
+      setCurrentUser(JSON.parse(userStr) as AppUser);
     }
     setIsLoading(false);
   }, []);
@@ -61,15 +57,18 @@ export default function SubmitStartupPage() {
     },
   });
 
-  const { fields: studentFields, append: appendStudent, remove: removeStudent } = useFieldArray({
-    control: form.control,
-    name: "studentIds"
-  });
-
-  const { fields: teacherFields, append: appendTeacher, remove: removeTeacher } = useFieldArray({
-    control: form.control,
-    name: "teacherIds"
-  });
+  const studentIds = useWatch({ control: form.control, name: 'studentIds' });
+  const teacherIds = useWatch({ control: form.control, name: 'teacherIds' });
+  const appendStudent = () => form.setValue('studentIds', [...form.getValues('studentIds'), '']);
+  const removeStudent = (index: number) => form.setValue(
+    'studentIds',
+    form.getValues('studentIds').filter((_, itemIndex) => itemIndex !== index),
+  );
+  const appendTeacher = () => form.setValue('teacherIds', [...form.getValues('teacherIds'), '']);
+  const removeTeacher = (index: number) => form.setValue(
+    'teacherIds',
+    form.getValues('teacherIds').filter((_, itemIndex) => itemIndex !== index),
+  );
 
   useEffect(() => {
     if (currentUser && form.getValues('teacherIds').length === 0) {
@@ -162,29 +161,29 @@ export default function SubmitStartupPage() {
 
                <div className="space-y-4 p-4 border rounded-lg">
                   <h3 className="text-lg font-medium text-primary flex items-center"><User className="mr-2 h-5 w-5" /> Responsible Professors</h3>
-                  {teacherFields.map((field, index) => (
-                    <div key={field.id} className="flex items-center gap-2">
+                  {teacherIds.map((_, index) => (
+                    <div key={index} className="flex items-center gap-2">
                        <FormField control={form.control} name={`teacherIds.${index}`} render={({ field }) => (
                           <FormItem className="flex-grow"><FormLabel className="sr-only">Professor Email</FormLabel><FormControl><Input placeholder="professor@email.com" {...field} disabled={index === 0} /></FormControl><FormMessage /></FormItem>
                        )} />
                        {index > 0 && <Button type="button" variant="destructive" size="icon" onClick={() => removeTeacher(index)}><Trash2 className="h-4 w-4" /></Button>}
                     </div>
                   ))}
-                  <Button type="button" variant="outline" size="sm" onClick={() => appendTeacher("")}><PlusCircle className="mr-2 h-4 w-4" /> Add Professor</Button>
+                  <Button type="button" variant="outline" size="sm" onClick={appendTeacher}><PlusCircle className="mr-2 h-4 w-4" /> Add Professor</Button>
                </div>
 
                <div className="space-y-4 p-4 border rounded-lg">
                   <h3 className="text-lg font-medium text-primary flex items-center"><Users className="mr-2 h-5 w-5" /> Student Team</h3>
                   <FormDescription>Add between 1 and 6 students to your team.</FormDescription>
-                   {studentFields.map((field, index) => (
-                    <div key={field.id} className="flex items-center gap-2">
+                   {studentIds.map((_, index) => (
+                    <div key={index} className="flex items-center gap-2">
                        <FormField control={form.control} name={`studentIds.${index}`} render={({ field }) => (
                           <FormItem className="flex-grow"><FormLabel className="sr-only">Student Email</FormLabel><FormControl><Input placeholder="student@email.com" {...field} /></FormControl><FormMessage /></FormItem>
                        )} />
                        <Button type="button" variant="destructive" size="icon" onClick={() => removeStudent(index)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   ))}
-                   <Button type="button" variant="outline" size="sm" onClick={() => appendStudent("")} disabled={studentFields.length >= 6}><PlusCircle className="mr-2 h-4 w-4" /> Add Student</Button>
+                   <Button type="button" variant="outline" size="sm" onClick={appendStudent} disabled={studentIds.length >= 6}><PlusCircle className="mr-2 h-4 w-4" /> Add Student</Button>
                    <FormMessage>{form.formState.errors.studentIds?.root?.message}</FormMessage>
                </div>
 

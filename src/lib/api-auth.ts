@@ -10,6 +10,9 @@ export async function getActor(roles: UserRole[]): Promise<Actor> {
   if (authRole === 'member') {
     throw new ForbiddenError('Insufficient permissions');
   }
+  if (authRole !== 'team' && authRole !== 'reviewer' && authRole !== 'admin') {
+    throw new ForbiddenError('Insufficient permissions');
+  }
   const actor: Actor = {
     id: session.user.id,
     role: authRole,

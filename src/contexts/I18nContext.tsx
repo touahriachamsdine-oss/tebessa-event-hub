@@ -14,6 +14,13 @@ interface I18nContextType {
 
 export const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
+const SUPPORTED_LANGUAGES = ['en', 'ar', 'fr'] as const;
+
+export type InitialLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+const isSupportedLanguage = (value: string | undefined): value is InitialLanguage =>
+  !!value && (SUPPORTED_LANGUAGES as readonly string[]).includes(value);
+
 const loadTranslations = async (language: string): Promise<Record<string, string>> => {
   try {
     const module = await import(`@/locales/${language}.json`);
@@ -25,9 +32,20 @@ const loadTranslations = async (language: string): Promise<Record<string, string
   }
 };
 
-export const I18nProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<string>('ar');
-  const [translations, setTranslations] = useState<Record<string, string>>(ar as Record<string, string>);
+export const I18nProvider = ({
+  children,
+  initialLanguage = 'ar',
+  initialTranslations
+}: {
+  children: ReactNode;
+  initialLanguage?: string;
+  initialTranslations?: Record<string, string>;
+}) => {
+  const serverLanguage = isSupportedLanguage(initialLanguage) ? initialLanguage : 'ar';
+  const [language, setLanguageState] = useState<string>(serverLanguage);
+  const [translations, setTranslations] = useState<Record<string, string>>(
+    initialTranslations ?? (ar as Record<string, string>)
+  );
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('language');
@@ -35,20 +53,21 @@ export const I18nProvider = ({ children }: { children: ReactNode }) => {
       .split('; ')
       .find((cookie) => cookie.startsWith('NEXT_LOCALE='))
       ?.split('=')[1];
-    const storedPreference =
-      storedLanguage && ['en', 'ar', 'fr'].includes(storedLanguage)
-        ? storedLanguage
-        : undefined;
-    const cookiePreference =
-      cookieLocale && ['en', 'ar', 'fr'].includes(cookieLocale) ? cookieLocale : undefined;
-    const preferredLanguage = storedPreference ?? cookiePreference ?? 'ar';
+    const storedPreference = isSupportedLanguage(storedLanguage ?? undefined)
+      ? (storedLanguage as InitialLanguage)
+      : undefined;
+    const cookiePreference = isSupportedLanguage(cookieLocale) ? cookieLocale : undefined;
+    // The cookie is what the server rendered with, so it wins during hydration.
+    const preferredLanguage = cookiePreference ?? storedPreference ?? serverLanguage;
 
     setLanguageState(preferredLanguage);
-    if (storedLanguage === preferredLanguage && cookieLocale !== preferredLanguage) {
-      document.cookie = `NEXT_LOCALE=${preferredLanguage};path=/;max-age=31536000;SameSite=Lax`;
-      window.location.reload();
+    if (storedLanguage !== preferredLanguage) {
+      localStorage.setItem('language', preferredLanguage);
     }
-  }, []);
+    if (!cookiePreference) {
+      document.cookie = `NEXT_LOCALE=${preferredLanguage};path=/;max-age=31536000;SameSite=Lax`;
+    }
+  }, [serverLanguage]);
 
   useEffect(() => {
     loadTranslations(language).then(setTranslations);

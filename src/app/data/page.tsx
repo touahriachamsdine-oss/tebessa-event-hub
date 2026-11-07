@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Download, FileJson, Database } from 'lucide-react';
 import { getPublicStats } from '@/lib/public-startups';
 import { DATASET_LICENSE, DATASET_SCHEMA, DATASET_VERSION } from '@/lib/dataset';
@@ -6,17 +6,16 @@ import type { Locale } from '@/i18n/routing';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Data' });
+export async function generateMetadata() {
+  const t = await getTranslations('Data');
   return { title: t('title'), description: t('subtitle') };
 }
 
-export default async function DataPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Data' });
+export default async function DataPage() {
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations('Data');
   const stats = await getPublicStats();
-  const number = new Intl.NumberFormat(locale as Locale).format;
+  const number = new Intl.NumberFormat(locale).format;
 
   const tiles = [
     { label: t('entriesLabel'), value: number(stats.entries) },

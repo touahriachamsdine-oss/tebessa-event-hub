@@ -331,16 +331,13 @@ export async function query<T = Record<string, unknown>>(
   values?: (string | number | boolean | null)[]
 ): Promise<T[]> {
   if (!process.env.DATABASE_URL) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('DATABASE_URL is required for PostgreSQL queries in production.');
+    }
     return getFallbackQueryResults<T>(text, values);
   }
-  try {
-    const result = await pool.query(text, values as never[]);
-    return result.rows as T[];
-  } catch (error: unknown) {
-    const err = error as { message?: string };
-    console.warn(`[PostgreSQL Notice] Query failed (${err?.message || 'Connection error'}). Using fallback dataset.`);
-    return getFallbackQueryResults<T>(text, values);
-  }
+  const result = await pool.query(text, values as never[]);
+  return result.rows as T[];
 }
 
 export { mapPublicStartup, mapAdminStartup, mapAdminUser };

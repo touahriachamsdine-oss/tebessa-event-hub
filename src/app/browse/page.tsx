@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { browseStartups, getDirectoryFacets } from '@/lib/public-startups';
 import { getMemberSavedIdsSafe } from '@/lib/savedIds';
@@ -39,13 +39,11 @@ function toYear(value?: string): number | undefined {
 
 export default async function BrowsePage({
   searchParams,
-  params
 }: {
   searchParams: Promise<BrowseSearchParams>;
-  params: Promise<{ locale: string }>;
 }) {
   const t = await getTranslations('Browse');
-  const { locale } = await params;
+  const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
 
   const filters: DirectoryParams = {
@@ -73,7 +71,7 @@ export default async function BrowsePage({
         buildable: filters.buildable
       },
       page,
-      locale as Locale
+      locale
     ),
     getDirectoryFacets(),
     getMemberSavedIdsSafe()

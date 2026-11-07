@@ -11,7 +11,7 @@ export default async function StartupIdeasLayout({
   const messages = await getMessages();
 
   return (
-    <StartupIdeasProvider messages={messages} locale={locale}>
+    <StartupIdeasProvider messages={messages} locale={locale} plain>
       {children}
     </StartupIdeasProvider>
   );

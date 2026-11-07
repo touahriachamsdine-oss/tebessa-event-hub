@@ -25,8 +25,8 @@ function buildQuery(params: DirectoryParams, page?: number): string {
   if (params.country && params.country !== 'all') search.set('country', params.country);
   if (params.priority && params.priority !== 'all') search.set('priority', params.priority);
   if (params.buildable && params.buildable !== 'all') search.set('buildable', params.buildable);
-  if (params.from) search.set('from', params.from);
-  if (params.to) search.set('to', params.to);
+  if (params.from && params.from !== 'all') search.set('from', params.from);
+  if (params.to && params.to !== 'all') search.set('to', params.to);
   if (params.sort && params.sort !== 'default') search.set('sort', params.sort);
   if (page && page > 1) search.set('page', String(page));
   const qs = search.toString();
@@ -67,8 +67,8 @@ export async function StartupDirectory({
   for (let y = facets.maxYear; y >= facets.minYear; y -= 1) years.push(y);
 
   return (
-    <div className="mt-6">
-      <form action={basePath} method="get" className="rounded-[10px] border border-line/50 p-3 sm:p-4">
+    <div className="browse-directory mt-6">
+      <form action={basePath} method="get" className="rounded-[10px] p-3 sm:p-4">
         {lockedDomain && <input type="hidden" name="domain" value={params.domain} />}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
@@ -176,7 +176,7 @@ export async function StartupDirectory({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
             type="submit"
-            className="ring-focus rounded-[3px] border border-signal bg-signal px-3 py-1.5 text-sm font-medium text-paper transition-transform duration-[var(--dur-base)] ease-[var(--ease-standard)] active:scale-[0.99] motion-reduce:active:scale-100"
+            className="ring-focus rounded-[3px] bg-signal px-3 py-1.5 text-sm font-medium text-paper transition-transform duration-[var(--dur-base)] ease-[var(--ease-standard)] active:scale-[0.99] motion-reduce:active:scale-100"
           >
             {t('searchButton')}
           </button>
@@ -213,14 +213,14 @@ export async function StartupDirectory({
       </p>
 
       {startups.length === 0 ? (
-        <div className="mt-6 rounded-[10px] border border-line/50 p-8 text-center">
+        <div className="mt-6 rounded-[10px] p-8 text-center">
           <p className="text-base font-medium text-ink">{t('emptyTitle')}</p>
           <p className="mt-1 text-sm text-ink/60">{t('emptyText')}</p>
         </div>
       ) : (
         <ResultsGrid preset="directory" className="mt-4">
           {startups.map((startup) => (
-            <StartupRow key={startup.id} startup={startup} similar={similar[startup.id]} />
+            <StartupRow key={startup.id} startup={startup} similar={similar[startup.id]} plain />
           ))}
         </ResultsGrid>
       )}
@@ -230,7 +230,7 @@ export async function StartupDirectory({
           {page > 1 ? (
             <Link
               href={`${basePath}${buildQuery(params, page - 1)}`}
-              className="ring-focus rounded-[3px] border border-line/60 px-3 py-1.5 text-sm text-ink/70 hover:text-ink"
+              className="ring-focus rounded-[3px] px-3 py-1.5 text-sm text-ink/70 hover:text-ink"
             >
               <span aria-hidden>←</span> {t('previous')}
             </Link>
@@ -247,7 +247,7 @@ export async function StartupDirectory({
           {page < pageCount ? (
             <Link
               href={`${basePath}${buildQuery(params, page + 1)}`}
-              className="ring-focus rounded-[3px] border border-line/60 px-3 py-1.5 text-sm text-ink/70 hover:text-ink"
+              className="ring-focus rounded-[3px] px-3 py-1.5 text-sm text-ink/70 hover:text-ink"
             >
               {t('next')} <span aria-hidden>→</span>
             </Link>

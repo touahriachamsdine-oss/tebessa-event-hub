@@ -1,11 +1,16 @@
 import { getRequestConfig } from 'next-intl/server';
+import { cookies } from 'next/headers';
 import { routing } from './routing';
 
 export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
-  if (!locale || !routing.locales.includes(locale as any)) {
-    locale = routing.defaultLocale;
-  }
+  const [requestedLocale, cookieStore] = await Promise.all([requestLocale, cookies()]);
+  const cookieLocale = cookieStore.get('NEXT_LOCALE')?.value;
+  const locale =
+    cookieLocale && routing.locales.includes(cookieLocale as (typeof routing.locales)[number])
+      ? cookieLocale
+      : requestedLocale && routing.locales.includes(requestedLocale as (typeof routing.locales)[number])
+        ? requestedLocale
+        : routing.defaultLocale;
 
   return {
     locale,

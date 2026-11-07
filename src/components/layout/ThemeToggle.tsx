@@ -47,17 +47,11 @@ export function ThemeToggle({ textOnly = false }: { textOnly?: boolean }) {
           variant="ghost"
           size={textOnly ? 'sm' : 'icon'}
           aria-label={t('theme.toggle')}
-          className={textOnly ? 'h-9 px-2 text-[13px] font-medium text-ink/60 hover:bg-ink/[0.04] hover:text-ink' : undefined}
+          className={textOnly ? 'h-9 w-9 p-0 text-ink/60 hover:bg-ink/[0.04] hover:text-ink' : undefined}
         >
-          {textOnly ? (
-            <span>{t('theme.toggle')}</span>
-          ) : (
-            <>
-              <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-              <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-              <span className="sr-only">{t('theme.toggle')}</span>
-            </>
-          )}
+          <Sun className="h-5 w-5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
+          <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+          <span className="sr-only">{t('theme.toggle')}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

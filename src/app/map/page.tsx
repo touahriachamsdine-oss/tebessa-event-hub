@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { auth } from '@/auth';
 import { Link } from '@/i18n/navigation';
 import { getMemberProfile } from '@/lib/members';
@@ -13,22 +13,19 @@ import { MapCanvas } from '@/components/MapCanvas';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Map' });
+export async function generateMetadata() {
+  const t = await getTranslations('Map');
   return { title: t('title'), description: t('subtitle') };
 }
 
 export default async function MapPage({
-  params,
   searchParams
 }: {
-  params: Promise<{ locale: string }>;
   searchParams: Promise<{ country?: string; city?: string }>;
 }) {
-  const { locale } = await params;
+  const locale = (await getLocale()) as string;
   const sp = await searchParams;
-  const t = await getTranslations({ locale, namespace: 'Map' });
+  const t = await getTranslations('Map');
 
   const [countries, cities, session] = await Promise.all([
     getMapCountries(),
@@ -45,7 +42,7 @@ export default async function MapPage({
   const college = profile?.collegeId ? getCollege(profile.collegeId) : null;
   const nearCity = college ? matchCityByPlace(cities, college.wilaya) : null;
 
-  const prefix = locale === 'ar' ? '' : `/${locale}`;
+  const prefix = '';
   const topLocations = [...clusters].sort((a, b) => b.count - a.count).slice(0, 8);
 
   return (

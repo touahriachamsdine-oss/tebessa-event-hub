@@ -1,21 +1,29 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import LanguageSwitcher from '@/components/layout/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { useTranslation } from '@/hooks/useTranslation';
 
 const navItems = [
-  { href: '/startup-ideas', labelKey: 'aiNavIdeas' },
-  { href: '/browse', labelKey: 'aiNavBrowse' },
-  { href: '#how', labelKey: 'aiNavHow' },
-  { href: '/', labelKey: 'aiNavIncubator' }
+  {
+    href: '/ai',
+    labelKey: 'aiNavIdeas',
+    activeRoutes: ['/ai', '/startup-ideas', '/domain', '/startup']
+  },
+  { href: '/browse', labelKey: 'aiNavBrowse', activeRoutes: ['/browse'] },
+  { href: '/ai#how', labelKey: 'aiNavHow', activeRoutes: [] },
+  { href: '/', labelKey: 'aiNavIncubator', activeRoutes: [] }
 ];
 
 export function StartupHubHeader() {
   const { t } = useTranslation();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const isActive = (routes: string[]) =>
+    routes.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 
   return (
     <header className="sticky top-0 z-50 bg-paper">
@@ -35,7 +43,10 @@ export function StartupHubHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="rounded-lg px-3 py-2 text-[13px] font-medium text-ink/60 transition-colors hover:bg-ink/[0.04] hover:text-ink"
+              aria-current={isActive(item.activeRoutes) ? 'page' : undefined}
+              className={`rounded-lg px-3 py-2 text-[13px] font-medium transition-colors hover:bg-ink/[0.04] hover:text-ink ${
+                isActive(item.activeRoutes) ? 'bg-ink/[0.04] text-ink' : 'text-ink/60'
+              }`}
             >
               {t(item.labelKey)}
             </Link>
@@ -48,7 +59,7 @@ export function StartupHubHeader() {
             <LanguageSwitcher textOnly />
           </div>
           <Link
-            href="#ask"
+            href="/ai#ask"
             className="ring-focus hidden h-9 items-center rounded-lg bg-signal px-4 text-[13px] font-medium text-paper transition-colors hover:bg-signal/90 sm:inline-flex"
           >
             {t('aiNavAsk')}
@@ -73,7 +84,10 @@ export function StartupHubHeader() {
                 key={item.href}
                 href={item.href}
                 onClick={() => setOpen(false)}
-                className="rounded-lg px-2.5 py-2.5 text-sm font-medium text-ink/70 transition-colors hover:bg-ink/[0.04] hover:text-ink"
+                aria-current={isActive(item.activeRoutes) ? 'page' : undefined}
+                className={`rounded-lg px-2.5 py-2.5 text-sm font-medium transition-colors hover:bg-ink/[0.04] hover:text-ink ${
+                  isActive(item.activeRoutes) ? 'bg-ink/[0.04] text-ink' : 'text-ink/70'
+                }`}
               >
                 {t(item.labelKey)}
               </Link>
@@ -85,7 +99,7 @@ export function StartupHubHeader() {
               <LanguageSwitcher textOnly />
             </div>
             <Link
-              href="#ask"
+              href="/ai#ask"
               onClick={() => setOpen(false)}
               className="ring-focus inline-flex h-9 items-center rounded-lg bg-signal px-4 text-[13px] font-medium text-paper"
             >

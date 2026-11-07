@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getVerifiedByIds } from '@/lib/public-startups';
 import { ComparePicker } from '@/components/ComparePicker';
 import { Link } from '@/i18n/navigation';
@@ -6,28 +6,25 @@ import type { Locale } from '@/i18n/routing';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Compare' });
+export async function generateMetadata() {
+  const t = await getTranslations('Compare');
   return { title: t('title'), description: t('subtitle') };
 }
 
 export default async function ComparePage({
-  params,
   searchParams
 }: {
-  params: Promise<{ locale: string }>;
   searchParams: Promise<{ a?: string; b?: string }>;
 }) {
-  const { locale } = await params;
+  const locale = (await getLocale()) as Locale;
   const sp = await searchParams;
-  const t = await getTranslations({ locale, namespace: 'Compare' });
-  const detail = await getTranslations({ locale, namespace: 'StartupDetail' });
-  const names = await getTranslations({ locale, namespace: 'domainNames' });
-  const priorityT = await getTranslations({ locale, namespace: 'Priority' });
+  const t = await getTranslations('Compare');
+  const detail = await getTranslations('StartupDetail');
+  const names = await getTranslations('domainNames');
+  const priorityT = await getTranslations('Priority');
 
   const ids = [sp.a, sp.b].filter((id): id is string => Boolean(id));
-  const startups = ids.length > 0 ? await getVerifiedByIds(ids, locale as Locale) : [];
+  const startups = ids.length > 0 ? await getVerifiedByIds(ids, locale) : [];
   const byId = new Map(startups.map((startup) => [startup.id, startup]));
   const a = sp.a ? byId.get(sp.a) ?? null : null;
   const b = sp.b ? byId.get(sp.b) ?? null : null;

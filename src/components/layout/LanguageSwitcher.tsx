@@ -15,7 +15,10 @@ export default function LanguageSwitcher({ textOnly = false }: { textOnly?: bool
   const { language, setLanguage, t } = useTranslation();
 
   const handleLanguageChange = (lang: string) => {
+    if (!["en", "ar", "fr"].includes(lang)) return;
     setLanguage(lang);
+    document.cookie = `NEXT_LOCALE=${lang};path=/;max-age=31536000;SameSite=Lax`;
+    window.location.reload();
   };
 
   return (

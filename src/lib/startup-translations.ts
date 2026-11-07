@@ -8,13 +8,13 @@ export interface StartupTranslationRow {
   short_description: string;
   technology: string;
   why_relevant: string;
-  history: string | null;
-  hq_city: string | null;
+  history?: string | null;
+  hq_city?: string | null;
   concept?: string | null;
   main_sellers?: unknown;
   team_rec?: unknown;
   build_approach?: string | null;
-  product_issues?: string | null;
+  product_issues?: unknown;
   algeria_value?: string | null;
 }
 
@@ -24,6 +24,15 @@ function mapTeamRec(value: unknown): Array<{ role: string; count: number }> | nu
     const pair = Array.isArray(r) ? (r as unknown[]) : [r];
     return { role: String(pair[0] ?? ''), count: Number(pair[1]) || 1 };
   });
+}
+
+function mapProductIssues(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (Array.isArray(value)) {
+    const items = value.map(String).filter(Boolean);
+    return items.length ? items.join('\n') : undefined;
+  }
+  return undefined;
 }
 
 export function applyStartupTranslation(
@@ -47,7 +56,7 @@ export function applyStartupTranslation(
       : startup.mainSellers,
     teamRec: mapTeamRec(tr.team_rec) ?? startup.teamRec,
     buildApproach: tr.build_approach ?? startup.buildApproach,
-    productIssues: tr.product_issues ?? startup.productIssues,
+    productIssues: mapProductIssues(tr.product_issues) ?? startup.productIssues,
     algeriaValue: tr.algeria_value ?? startup.algeriaValue
   };
 }

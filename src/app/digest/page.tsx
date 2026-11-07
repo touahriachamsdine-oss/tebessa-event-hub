@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { auth } from '@/auth';
 import { getMemberProfile } from '@/lib/members';
@@ -6,24 +6,24 @@ import { getMemberInterests } from '@/lib/interests';
 import { getDigestPreview } from '@/lib/digest';
 import { Link } from '@/i18n/navigation';
 import { Mail } from 'lucide-react';
+import type { Locale } from '@/i18n/routing';
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Digest' });
+export async function generateMetadata() {
+  const t = await getTranslations('Digest');
   return { title: t('title'), description: t('subtitle') };
 }
 
-export default async function DigestPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export default async function DigestPage() {
+  const locale = (await getLocale()) as Locale;
   const session = await auth();
   if (!session?.user?.id) {
     return redirect({ href: '/login?callbackUrl=%2Fdigest', locale });
   }
 
-  const t = await getTranslations({ locale, namespace: 'Digest' });
-  const names = await getTranslations({ locale, namespace: 'domainNames' });
+  const t = await getTranslations('Digest');
+  const names = await getTranslations('domainNames');
   const profile = await getMemberProfile(session.user.id);
   if (!profile) {
     return redirect({ href: '/login?callbackUrl=%2Fdigest', locale });

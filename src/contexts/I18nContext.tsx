@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 import React, { createContext, useState, useEffect, useCallback } from 'react';
-import en from '@/locales/en.json';
+import ar from '@/locales/ar.json';
 
 interface I18nContextType {
   language: string;
@@ -26,13 +26,27 @@ const loadTranslations = async (language: string): Promise<Record<string, string
 };
 
 export const I18nProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguageState] = useState<string>('en');
-  const [translations, setTranslations] = useState<Record<string, string>>(en as Record<string, string>);
+  const [language, setLanguageState] = useState<string>('ar');
+  const [translations, setTranslations] = useState<Record<string, string>>(ar as Record<string, string>);
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('language');
-    if (storedLanguage && ['en', 'ar', 'fr'].includes(storedLanguage)) {
-      setLanguageState(storedLanguage);
+    const cookieLocale = document.cookie
+      .split('; ')
+      .find((cookie) => cookie.startsWith('NEXT_LOCALE='))
+      ?.split('=')[1];
+    const storedPreference =
+      storedLanguage && ['en', 'ar', 'fr'].includes(storedLanguage)
+        ? storedLanguage
+        : undefined;
+    const cookiePreference =
+      cookieLocale && ['en', 'ar', 'fr'].includes(cookieLocale) ? cookieLocale : undefined;
+    const preferredLanguage = storedPreference ?? cookiePreference ?? 'ar';
+
+    setLanguageState(preferredLanguage);
+    if (storedLanguage === preferredLanguage && cookieLocale !== preferredLanguage) {
+      document.cookie = `NEXT_LOCALE=${preferredLanguage};path=/;max-age=31536000;SameSite=Lax`;
+      window.location.reload();
     }
   }, []);
 

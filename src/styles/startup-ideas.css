@@ -155,6 +155,10 @@ html[lang="ar"] :where(h1, h2, h3, h4, h5, h6, p, a, li, span) {
   backdrop-filter: blur(14px);
 }
 
+.browse-directory .field-glass {
+  border: 0;
+}
+
 .panel-glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);

@@ -199,7 +199,21 @@ export default function Header() {
     </DropdownMenu>
   );
 
-  if (pathname === '/ai' || pathname.startsWith('/ai/')) {
+  const startupHubRoutes = [
+    '/ai',
+    '/startup-ideas',
+    '/browse',
+    '/domain',
+    '/startup',
+    '/map',
+    '/data',
+    '/saved',
+    '/compare',
+    '/analytics',
+    '/collaborate',
+    '/digest'
+  ];
+  if (startupHubRoutes.some((route) => pathname === route || pathname.startsWith(`${route}/`))) {
     return <StartupHubHeader />;
   }
 

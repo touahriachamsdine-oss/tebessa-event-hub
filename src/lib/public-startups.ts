@@ -44,7 +44,11 @@ async function withTranslations(
             technology, why_relevant, history, hq_city,
             concept, main_sellers, team_rec, build_approach, product_issues, algeria_value
      FROM startup_translations
-     WHERE locale = $1 AND startup_id = ANY($2::text[])`,
+     WHERE locale = $1 AND startup_id = ANY($2::text[])
+       AND (name IS NOT NULL OR short_description IS NOT NULL OR technology IS NOT NULL
+         OR why_relevant IS NOT NULL OR concept IS NOT NULL OR main_sellers IS NOT NULL
+         OR team_rec IS NOT NULL OR build_approach IS NOT NULL OR product_issues IS NOT NULL
+         OR algeria_value IS NOT NULL)`,
     [safeLocale, ids] as (string | number | boolean | null)[]
   );
   const byId = new Map(translations.map((tr) => [tr.startup_id, tr]));
@@ -155,11 +159,11 @@ export interface DirectoryFilters {
 }
 
 const DIRECTORY_ORDER: Record<string, string> = {
-  default: 'year_founded NULLS LAST, name',
-  newest: 'year_founded DESC NULLS LAST, name',
-  name: 'name ASC',
-  priority: "CASE priority WHEN 'A' THEN 0 WHEN 'B' THEN 1 ELSE 2 END, name",
-  easiest: 'difficulty_score NULLS LAST, name'
+  default: 'startups.year_founded NULLS LAST, startups.name',
+  newest: 'startups.year_founded DESC NULLS LAST, startups.name',
+  name: 'startups.name ASC',
+  priority: "CASE startups.priority WHEN 'A' THEN 0 WHEN 'B' THEN 1 ELSE 2 END, startups.name",
+  easiest: 'startups.difficulty_score NULLS LAST, startups.name'
 };
 
 export interface DirectoryResult {
@@ -178,42 +182,34 @@ export async function browseStartups(
   locale: Locale = 'en',
   perPage = DIRECTORY_PAGE_SIZE
 ): Promise<DirectoryResult> {
-  const values: (string | number)[] = [];
-  const clauses = [PUBLIC_WHERE];
-
-  const term = filters.q?.trim();
-  if (term) {
-    values.push(`%${term}%`);
-    const i = `$${values.length}`;
-    clauses.push(`(name ILIKE ${i} OR short_description ILIKE ${i} OR technology ILIKE ${i} OR country ILIKE ${i})`);
-  }
+  const { joins, clauses, values } = buildVerifiedSearchPlan(PUBLIC_WHERE, filters.q, undefined, locale);
   if (filters.domain && filters.domain !== 'all') {
     values.push(filters.domain);
-    clauses.push(`domain = $${values.length}`);
+    clauses.push(`startups.domain = $${values.length}`);
   }
   if (filters.country && filters.country !== 'all') {
     values.push(filters.country);
-    clauses.push(`country = $${values.length}`);
+    clauses.push(`startups.country = $${values.length}`);
   }
   if (filters.priority && ['A', 'B', 'C'].includes(filters.priority)) {
     values.push(filters.priority);
-    clauses.push(`priority = $${values.length}`);
+    clauses.push(`startups.priority = $${values.length}`);
   }
   if (typeof filters.yearMin === 'number' && Number.isFinite(filters.yearMin)) {
     values.push(filters.yearMin);
-    clauses.push(`year_founded >= $${values.length}`);
+    clauses.push(`startups.year_founded >= $${values.length}`);
   }
   if (typeof filters.yearMax === 'number' && Number.isFinite(filters.yearMax)) {
     values.push(filters.yearMax);
-    clauses.push(`year_founded <= $${values.length}`);
+    clauses.push(`startups.year_founded <= $${values.length}`);
   }
   if (filters.buildable === 'open-hardware') {
-    clauses.push(`id LIKE 'oh-%'`);
+    clauses.push(`startups.id LIKE 'oh-%'`);
   } else if (filters.buildable === 'easy') {
-    clauses.push(`difficulty_score IS NOT NULL AND difficulty_score <= 40`);
+    clauses.push(`startups.difficulty_score IS NOT NULL AND startups.difficulty_score <= 40`);
   } else if (filters.buildable === 'complete') {
     clauses.push(
-      `team_rec IS NOT NULL AND product_issues IS NOT NULL AND build_approach IS NOT NULL AND latitude IS NOT NULL`
+      `startups.team_rec IS NOT NULL AND startups.product_issues IS NOT NULL AND startups.build_approach IS NOT NULL AND startups.latitude IS NOT NULL`
     );
   }
 
@@ -221,7 +217,7 @@ export async function browseStartups(
   const safePerPage = Math.min(Math.max(perPage, 1), 100);
 
   const countRows = await query<{ count: string }>(
-    `SELECT COUNT(*)::text AS count FROM startups WHERE ${where}`,
+    `SELECT COUNT(*)::text AS count FROM startups ${joins.join(' ')} WHERE ${where}`,
     values
   );
   const total = Number(countRows[0]?.count ?? 0);
@@ -230,7 +226,7 @@ export async function browseStartups(
   const offset = (safePage - 1) * safePerPage;
 
   const pageRows = await query(
-    `SELECT ${selectColumns()} FROM startups WHERE ${where}
+    `SELECT ${selectColumns('startups')} FROM startups ${joins.join(' ')} WHERE ${where}
      ORDER BY ${DIRECTORY_ORDER[filters.sort ?? 'default'] ?? DIRECTORY_ORDER.default}
      LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
     [...values, safePerPage, offset] as (string | number | boolean | null)[]

@@ -26,6 +26,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import { createEvent } from "@/data/events";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { EventCategory } from "@/types/event";
@@ -56,7 +57,7 @@ export default function CreateEventPage() {
       location: "",
       category: undefined,
       capacity: undefined,
-      imageUrl: DEFAULT_EVENT_IMAGE_URL,
+      imageUrl: "",
       imageHint: DEFAULT_EVENT_IMAGE_HINT,
       materialsUrl: "",
     },
@@ -244,12 +245,16 @@ export default function CreateEventPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('eventForm.label.imageUrl')}</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
-                        <Input placeholder={t('eventForm.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
-                      </div>
-                    </FormControl>
+                    <div className="space-y-3">
+                      <ImageUploadField value={field.value} onChange={(url) => field.onChange(url)} />
+                      <p className="text-sm text-muted-foreground">{t('eventForm.upload.orUrl')}</p>
+                      <FormControl>
+                        <div className="relative">
+                          <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
+                          <Input placeholder={t('eventForm.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
+                        </div>
+                      </FormControl>
+                    </div>
                      <FormDescription>
                       {t('eventForm.description.imageUrl')}
                     </FormDescription>

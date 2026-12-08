@@ -28,6 +28,7 @@ import type { Event, EventCategory } from "@/types/event";
 import Link from "next/link";
 import { eventFormSchema, type EventFormData } from "@/schemas/event";
 import { useTranslation } from "@/hooks/useTranslation";
+import ImageUploadField from "@/components/admin/ImageUploadField";
 import { useNeonDoc } from "@/hooks/use-neon-doc";
 import { updateDocument } from "@/lib/neon-client";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -74,7 +75,7 @@ export default function EditEventPage() {
         ...eventToEdit,
         date: eventToEdit.date ? parseISO(eventToEdit.date) : undefined,
         capacity: eventToEdit.capacity ?? undefined,
-        imageUrl: eventToEdit.imageUrl || DEFAULT_EVENT_IMAGE_URL,
+        imageUrl: eventToEdit.imageUrl?.includes("placehold.co") ? "" : (eventToEdit.imageUrl || ""),
         imageHint: eventToEdit.imageHint || (eventToEdit.imageUrl ? DEFAULT_EVENT_IMAGE_HINT : ""),
         materialsUrl: eventToEdit.materialsUrl || "",
       });
@@ -285,12 +286,16 @@ export default function EditEventPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>{t('eventForm.label.imageUrl')}</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
-                        <Input placeholder={t('eventForm.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
-                      </div>
-                    </FormControl>
+                    <div className="space-y-3">
+                      <ImageUploadField value={field.value} onChange={(url) => field.onChange(url)} />
+                      <p className="text-sm text-muted-foreground">{t('eventForm.upload.orUrl')}</p>
+                      <FormControl>
+                        <div className="relative">
+                          <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground rtl:right-3 rtl:left-auto" />
+                          <Input placeholder={t('eventForm.placeholder.imageUrl')} {...field} className="pl-10 rtl:pr-10 rtl:pl-3" />
+                        </div>
+                      </FormControl>
+                    </div>
                      <FormDescription>
                       {t('eventForm.description.imageUrl')}
                     </FormDescription>

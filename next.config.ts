@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      // Admins can paste an image link from any HTTPS site.
+      {
+        protocol: 'https',
+        hostname: '**',
+        port: '',
+        pathname: '/**',
+      },
       {
         protocol: 'https',
         hostname: 'placehold.co',

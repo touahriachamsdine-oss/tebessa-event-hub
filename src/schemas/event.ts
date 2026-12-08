@@ -10,7 +10,14 @@ export const eventFormSchema = z.object({
   category: z.enum(['workshop', 'meetup', 'competition', 'seminar', 'other'], { required_error: "Please select a category." }),
   materialsUrl: z.string().url({ message: "Please enter a valid URL for the materials." }).optional().or(z.literal('')),
   capacity: z.coerce.number().int().positive().optional(),
-  imageUrl: z.string().url({ message: "Please enter a valid URL for the image." }).optional().or(z.literal('')),
+  imageUrl: z
+    .string()
+    .refine(
+      (value) => value.startsWith('/api/images/') || z.string().url().safeParse(value).success,
+      { message: "Please upload an image or enter a valid image URL." },
+    )
+    .optional()
+    .or(z.literal('')),
   imageHint: z.string().max(50, "Hint should be 1-2 words and less than 50 characters.").optional().or(z.literal('')),
 });
 
